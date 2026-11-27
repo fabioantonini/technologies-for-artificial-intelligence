@@ -392,6 +392,56 @@ if table[100.0][1] >= table["none"][1]:
 checks += 1
 
 
+# ------------------- 6.1 and 6.2, scikit-learn's alpha against the course's lambda
+#
+# The handout states Ridge alpha = 2 m lambda and Lasso alpha = lambda for the
+# cost J = SSE / (2m). Neither conversion is evaluated here as a formula: Ridge
+# is solved from the course's own cost by the centred closed form of 6.2, and
+# compared with what scikit-learn's Ridge(alpha=0.01) returns on the same
+# degree-12 design; Lasso is tested by the optimality conditions of J + lambda
+# |w|_1 at the coefficients scikit-learn's Lasso(alpha=lambda) returns.
+m_poly = len(r_train)
+same("6.1 the degree-12 fit has 21 training days", m_poly, 21, tolerance=0)
+lam_poly = 0.01 / (2 * m_poly)
+same("6.1 Ridge(alpha=0.01) on 21 days is lambda = 0.01/42 = 2.4e-4",
+     lam_poly / 1e-4, 2.4, tolerance=0.03)
+
+poly_scaled = StandardScaler().fit_transform(
+    PolynomialFeatures(12, include_bias=False).fit_transform(r_train.reshape(-1, 1)))
+x_mean, y_mean = poly_scaled.mean(axis=0), u_train.mean()
+X_c, y_c = poly_scaled - x_mean, u_train - y_mean
+w_course = np.linalg.solve(X_c.T @ X_c + 2 * m_poly * lam_poly * np.eye(X_c.shape[1]),
+                           X_c.T @ y_c)
+b_course = y_mean - x_mean @ w_course
+by_sklearn = Ridge(alpha=0.01).fit(poly_scaled, u_train)
+same("6.2 the centred closed form at 2m*lambda equals Ridge(alpha=0.01)",
+     np.max(np.abs(w_course - by_sklearn.coef_)) / np.max(np.abs(by_sklearn.coef_)), 0,
+     tolerance=1e-6)
+same("6.2 and its intercept, from the means", b_course, by_sklearn.intercept_, tolerance=1e-6)
+same("6.4 Ridge(alpha=0.01) leaves a largest coefficient of 365",
+     np.abs(w_course).max(), 365, tolerance=0.5)
+same("6.4 from approximately 3.1 billion", table["none"][2] / 1e9, 3.1, tolerance=0.01)
+
+from sklearn.linear_model import Lasso                                  # noqa: E402
+
+X_tr, _, y_tr, _ = train_test_split(houses[features], houses["price"], test_size=0.25,
+                                    random_state=RANDOM_STATE)
+Z = StandardScaler().fit_transform(X_tr)
+Z_c, p_c = Z - Z.mean(axis=0), (y_tr - y_tr.mean()).to_numpy(float)
+for lam_lasso, kept in ((1_000, 6), (10_000, 5)):
+    w_l = Lasso(alpha=lam_lasso, max_iter=20_000, tol=1e-10).fit(Z, y_tr).coef_
+    gradient = Z_c.T @ (Z_c @ w_l - p_c) / len(Z_c)        # of J = SSE / (2m)
+    on = np.abs(w_l) > 1e-8
+    violation = max(np.max(np.abs(gradient[on] + lam_lasso * np.sign(w_l[on])), initial=0),
+                    np.max(np.abs(gradient[~on]), initial=0) - lam_lasso)
+    same(f"6.1 Lasso(alpha={lam_lasso:,}) solves J + lambda |w|_1 at lambda = alpha",
+         violation / lam_lasso, 0, tolerance=1e-4)
+    same(f"6.5 and keeps {kept} features", int(on.sum()), kept, tolerance=0)
+
+same("7.3 Ridge(alpha=10) on 450 rows is lambda = 10/900 = 0.011",
+     10 / (2 * len(X_tr)), 0.011, tolerance=0.001)
+
+
 # ------------------------------- Section 2.4, the baseline and what R^2 is
 #
 # The section reports two RMSEs and a ratio. Rebuilt here from the generator and

@@ -233,14 +233,15 @@ def bias_variance_trade():
 
     best = penalties[np.argmin(test)]
     ax.axvline(best, ls=":", lw=1.5, color=SLATE)
-    ax.text(best * 1.6, test.max() * 0.55, f"best: λ = {best:g}",
+    ax.text(best * 1.6, test.max() * 0.55, f"best: alpha = {best:g}",
             fontsize=10, color=SLATE)
     ax.annotate("too flexible", xy=(penalties[0], test[0]), xytext=(1.4e-8, test[0] * 0.35),
                 fontsize=9.5, color=SLATE)
     ax.annotate("too rigid", xy=(penalties[-1], test[-1]),
                 xytext=(2.0, test[-1] * 0.45), fontsize=9.5, color=SLATE)
 
-    ax.set_xlabel("penalty λ (log scale)")
+    # scikit-learn's alpha, not lambda: Ridge(alpha) is 2m*lambda, m = 21 here.
+    ax.set_xlabel("Ridge alpha = 2mλ, m = 21 (log scale)")
     ax.set_ylabel("RMSE (kWh, log scale)")
     ax.set_title("The penalty buys generalisation, until it does not",
                  fontsize=12.5, weight="bold")

@@ -79,8 +79,9 @@ column only. Report whether it helped.
 
 ### 4. Choose a penalty — without using the test set
 
-Fit `Ridge` for at least six values of the penalty λ — the `alpha=` argument in
-scikit-learn — spanning several orders of magnitude.
+Fit `Ridge` for at least six values of the penalty strength λ — set through the
+`alpha=` argument in scikit-learn, which for `Ridge` is $2m\lambda$ (handout Section
+6.1) — spanning several orders of magnitude.
 
 You may **not** choose λ by looking at test performance. Instead, hold out a
 **validation** set from your training data, choose λ on that, and only then
@@ -152,7 +153,7 @@ which coefficients mean anything beats a better one presented uncritically.
 
 ## Hints
 
-- `np.logspace(-3, 4, 8)` gives a reasonable sweep of λ to pass as `alpha=`.
+- `np.logspace(-3, 4, 8)` gives a reasonable sweep of values to pass as `alpha=`.
 - For task 4, a second `train_test_split` on your training data is enough. You
   are hand-rolling what `GridSearchCV` will do for you in Lesson 5.
 - For task 6, the handout's Section 7.2 table is the model to imitate: put the

@@ -918,18 +918,19 @@ size?
 
 # Charge for size
 
-$$J_{\text{ridge}} = \text{MSE} + \lambda\sum_j w_j^2 \qquad J_{\text{lasso}} = \text{MSE} + \lambda\sum_j |w_j|$$
+$$J_{\text{ridge}} = J + \lambda\sum_j w_j^2 \qquad J_{\text{lasso}} = J + \lambda\sum_j |w_j|$$
 
 ::: notes
-Two penalties, one difference: squares or absolute values. MSE here is the
-mean squared error from the first half of the lesson. Lambda sets the exchange
-rate between fitting the data and keeping coefficients small; at lambda = 0
-both are ordinary least squares.
+Two penalties, one difference: squares or absolute values. J here is the cost
+from the first half of the lesson, the sum of squared errors divided by 2m.
+Lambda sets the exchange rate between fitting the data and keeping coefficients
+small; at lambda = 0 both are ordinary least squares.
 
 Say the naming trap out loud, because they will hit it in five minutes: we
 write the penalty strength as lambda, and reserve alpha for the learning rate.
-scikit-learn calls the penalty `alpha`. So `Ridge(alpha=0.01)` in code is
-lambda = 0.01 on this slide.
+scikit-learn calls its penalty argument `alpha`, and that argument is not our
+lambda. The next slide gives the conversion; every number today is quoted as
+the scikit-learn value, the way the notebook writes it.
 
 Ridge charges the sum of the squared coefficients, Lasso the sum of their
 absolute values; the next slide gives the two rules both of them need.
@@ -939,8 +940,9 @@ absolute values; the next slide gives the two rules both of them need.
 
 - The **intercept is never penalised**: it is not a claim about any feature
 - Features **must be scaled first**, or the penalty is arbitrary
-- In code: `make_pipeline(StandardScaler(), Ridge(alpha=0.01))`; scikit-learn
-  calls λ `alpha`
+- In code: `make_pipeline(StandardScaler(), Ridge(alpha=0.01))`
+- `alpha` is not λ: `Ridge` takes 2mλ, `Lasso` takes λ; on 21 days,
+  `alpha=0.01` is λ = 0.01 ÷ 42 ≈ 2.4 × 10⁻⁴
 
 ::: notes
 Both of these are things students get wrong, and both produce results that look
@@ -962,7 +964,17 @@ Say the contrast with lesson 2 explicitly, because it is the point: there,
 scaling was about optimisation speed and you could skip it and still be right.
 Here it is correctness. Skip it and the model answers a different question.
 
-Handout section 6.1.
+The last bullet is the name trap made exact. scikit-learn's `Ridge` minimises
+the sum of squared errors plus `alpha` times the sum of squared coefficients,
+with no division by 2m. Multiply our cost J plus lambda times the squares by 2m
+and you get the same thing with `alpha` = 2m times lambda. `Lasso` divides the
+squared errors by 2m itself, exactly as J does, so there `alpha` is lambda, as
+long as the target stays in the same units. On notebook 3's 21 training days, m
+is 21, so `Ridge(alpha=0.01)` is lambda = 0.01 divided by 42, about 2.4 times
+ten to the minus four. The notebook's values are the ones to remember, because
+they are what you type; lambda is what the formula sees.
+
+Handout sections 6.1 and 6.2.
 :::
 
 # What a penalty buys
@@ -970,13 +982,15 @@ Handout section 6.1.
 | Model | Train RMSE | Test RMSE | max \|w\| |
 |---|---|---|---|
 | none | 13.6 | 24,655.7 | 3,097,038,010 |
-| λ = 0.01 | 18.0 | **22.8** | 365 |
-| λ = 1 | 44.5 | 105.2 | 156 |
-| λ = 100 | 96.0 | 227.6 | 6 |
+| `Ridge(alpha=0.01)` | 18.0 | **22.8** | 365 |
+| `Ridge(alpha=1)` | 44.5 | 105.2 | 156 |
+| `Ridge(alpha=100)` | 96.0 | 227.6 | 6 |
 
 ::: notes
-Read the last column first: three billion down to 365, from a penalty of one
-hundredth. And the test error falls from 24,656 to 23, which is the noise floor: the
+Read the last column first: `Ridge(alpha=0.01)` reduces the largest coefficient
+from approximately 3.1 billion to 365. That is lambda of about 2.4 times ten to
+the minus four on these 21 days, but the number to remember is the one the code
+takes. And the test error falls from 24,656 to 23, which is the noise floor: the
 noise we added to each day has a standard deviation of 22 kWh, and no model can
 predict below it. A thousandfold improvement, bought with one number.
 
@@ -984,13 +998,13 @@ Now the training column, which is the honest part: it gets WORSE at every step.
 13.6, 18, 45, 96. That is the trade being made deliberately - a worse fit on the
 data we have, in exchange for a better fit on data we do not.
 
-And it stops paying. The test error rises from 22.8 at lambda 0.01, to 105 at
-lambda 1, to 228 at lambda 100 - a tenfold loss against the best penalty,
+And it stops paying. The test error rises from 22.8 at `alpha=0.01`, to 105 at
+`alpha=1`, to 228 at `alpha=100` - a tenfold loss against the best penalty,
 because the model is now too rigid to follow the curve.
 
-The table runs lambda from 0.01 to 100, four orders of magnitude, and the test
-error changes tenfold across them. That is why lambda cannot be guessed: it has
-to be searched for, which lesson 5 does properly.
+The table runs `alpha` from 0.01 to 100, four orders of magnitude, and the test
+error changes tenfold across them. That is why the penalty cannot be guessed: it
+has to be searched for, which lesson 5 does properly.
 :::
 
 # The unpenalised fit leaves the picture
@@ -1006,10 +1020,10 @@ bottom between the training points, and it only comes back where a point is
 sitting there to pull it. That is what a coefficient of three billion looks
 like from the outside.
 
-Middle panel, lambda one hundredth: on top of the true curve, the dashed line.
+Middle panel, `alpha=0.01`: on top of the true curve, the dashed line.
 You cannot separate them by eye.
 
-Right panel, lambda one hundred: a nearly flat line. It misses the curve
+Right panel, `alpha=100`: a nearly flat line. It misses the curve
 completely - but look at how it misses. It is wrong by a few hundred kilowatt
 hours, on a plot where the left panel is wrong by thousands.
 
@@ -1030,29 +1044,33 @@ This shape has a name - the bias-variance trade-off - and lesson 5 treats it ful
 honestly. Today the point is only that the bottom exists and is not where either
 extreme is.
 
-If someone asks how to choose lambda: not by looking at this test curve, because
+The horizontal axis is scikit-learn's `alpha`, the value the notebook passes to
+`Ridge`; lambda is that divided by 42.
+
+If someone asks how to choose the penalty: not by looking at this test curve, because
 that would be selecting on the test set. Cross-validation, lesson 5.
 :::
 
 # Ridge has an exact solution too
 
-$$\theta = (X^\top X + \lambda I)^{-1}X^\top y$$
+$$w = (X_c^\top X_c + 2m\lambda I)^{-1}X_c^\top y_c \qquad b = \bar{y} - \bar{x}^\top w$$
 
 ::: notes
 Put this next to the normal equation from before the break and ask what changed.
-The answer is: one term. Add lambda down the diagonal of the matrix you invert,
-and that is the entire modification.
+The answer is: one term. Add 2m lambda down the diagonal of the matrix you
+invert, and that is the entire modification. The 2m is there because our cost
+divides the squared errors by 2m and the penalty by nothing; in scikit-learn's
+spelling, 2m lambda is exactly `alpha`.
 
 Everything else is identical - same derivation, same projection idea, same four
 lines of NumPy. Ridge is not a different method; it is
 least squares with a price on large coefficients.
 
-Two small print points, for anyone who checks it against the cost on the earlier
-slide. Written with theta, the formula penalises the intercept too; in practice
-the intercept's entry of I is set to zero, or the data are centred first so the
-intercept drops out, which is what scikit-learn does. And with the cost written
-as MSE plus lambda times the sum of squares, the lambda in this formula is that
-lambda times 2m. Handout section 6.2 shows where the factor comes from.
+One small print point, for anyone who checks it against the normal equation:
+the intercept must not be penalised, so it is kept out of the matrix. The c
+means centred: subtract each feature's mean and the target's mean, solve for
+the coefficients w, and the intercept b comes back from the means afterwards.
+That is what scikit-learn does. Handout section 6.2 derives it.
 
 Note that Lasso has no such formula. The absolute value has a corner, so it
 cannot be differentiated at zero, and the solution has to be found iteratively.
@@ -1064,7 +1082,7 @@ the corner is exactly what produces the zeros, as two slides from now show.
 
 - Least squares fails when a direction costs nothing: the valley is flat
 - The penalty makes **every** direction cost something
-- Every eigenvalue of XᵀX shifts up by λ, so none of them can be zero
+- Every eigenvalue of XᵀX shifts up by 2mλ, so none of them can be zero
 
 ::: notes
 Come back to the ravine picture from before the break. The reason two identical
@@ -1078,8 +1096,8 @@ flat direction is no longer free, the flatness acquires a slope, and a single
 lowest point appears.
 
 The algebraic version is the third bullet and it is worth one sentence: adding
-lambda to the diagonal shifts every eigenvalue up by lambda, and a matrix is
-singular exactly when one of its eigenvalues is zero. So for any lambda above
+2m lambda to the diagonal shifts every eigenvalue up by 2m lambda, and a matrix
+is singular exactly when one of its eigenvalues is zero. So for any lambda above
 zero, it cannot be singular. **Ridge always has a unique answer, even where
 least squares has none at all.**
 
@@ -1117,16 +1135,17 @@ tolerance, not a numerical accident - the shape of the budget.
 
 ::: notes
 From notebook 3. Left: ridge coefficients approach zero smoothly and never
-arrive. Right: lasso coefficients hit zero at a finite lambda and stay.
+arrive. Right: lasso coefficients hit zero at a finite penalty and stay.
 
-The housing data again, with all six features scaled, and lambda growing from
-left to right. Point at the right panel: one by one the lasso lines reach the
+The housing data again, with all six features scaled, and scikit-learn's
+`alpha` growing from left to right; each panel's axis is its own estimator's
+`alpha`. Point at the right panel: one by one the lasso lines reach the
 zero line and stay on it. The next slide reads off the order.
 :::
 
 # The order Lasso drops features
 
-| λ | Features kept |
+| `Lasso(alpha=…)` | Features kept |
 |---|---|
 | 1,000 | all six |
 | 10,000 | five: `garage` dropped |
@@ -1134,7 +1153,9 @@ zero line and stay on it. The next slide reads off the order.
 | 40,000 | one: `area_sqm` |
 
 ::: notes
-The previous picture, now as numbers. Read down the right column.
+The previous picture, now as numbers. Read down the right column. For Lasso
+the scikit-learn `alpha` is lambda itself, in euros, because `Lasso` divides the
+squared errors by 2m just as our cost does.
 
 The order is not arbitrary and it is worth asking the room to explain it before
 you do. `garage` goes first because, once every feature is on a common scale, it
@@ -1146,8 +1167,8 @@ spend it well, and this ranking fell out of that - which is genuinely
 remarkable and is why Lasso is used as a feature selector at all.
 
 Now the warning, and it is the part that gets forgotten in practice: **the
-selection depends entirely on lambda**. "Lasso chose these three features" is not
-a complete statement - at a different lambda it chooses differently. Presenting
+selection depends entirely on the penalty**. "Lasso chose these three features"
+is not a complete statement - at a different penalty it chooses differently. Presenting
 lasso output as an objective ranking of importance is one of the commonest
 misuses of it.
 
@@ -1191,7 +1212,7 @@ sum stays within about 2% of the true 2,400 (the notebook prints 2,424 for its
 own split). It is the EXPLANATION that is noise.
 
 Anyone reading these coefficients to learn what drives house prices would draw
-nonsense, confidently. With ridge at lambda 10 the same four splits give 38,000
+nonsense, confidently. With `Ridge(alpha=10)` the same four splits give 38,000
 to 41,000 on both columns, split evenly. Say the units, or the comparison
 misleads: ridge runs on scaled features, so these are euros per standard
 deviation of area, not euros per square metre, and they cannot be set against
@@ -1282,7 +1303,7 @@ Notebooks/atoms.ipynb, in the same time: each asks for a prediction, then runs.
 - An iterative one: walk downhill, mind your stride
 - Flexibility helps until it does not
 - Charging for size buys generalisation, and readable coefficients
-- **365** against billions: what a penalty of 0.01 costs, and buys
+- **365** against 3.1 billion: what `Ridge(alpha=0.01)` costs, and buys
 
 ::: notes
 Connect the lessons. Lesson 2 prepared data honestly; today we fitted something to
@@ -1291,9 +1312,9 @@ it and found that fitting well and explaining well are different goals.
 The one sentence to leave them with: the model that fits your training data best
 is usually not the one you want.
 
-And the number to leave them with, repeated from slide 42: a penalty of
-one hundredth took the largest coefficient from billions to 365 and the test
-error from 24,656 to 22.8. One number, chosen well, bought all of that.
+And the number to leave them with, repeated from slide 42: `Ridge(alpha=0.01)`
+reduces the largest coefficient from approximately 3.1 billion to 365, and the
+test error from 24,656 to 22.8. One number, chosen well, bought all of that.
 
 Preview lesson 4 in a sentence: same machinery, but the target becomes a
 category instead of a number - and that single change turns out to require a
@@ -1311,7 +1332,7 @@ Set it explicitly and say when it is discussed. It uses a new dataset,
 bike sharing demand, so the exploration is theirs to do.
 
 Point out the two tasks that carry the most marks. Task 4 asks them to justify a
-choice of lambda without looking at the test set, which is genuinely awkward
+choice of penalty without looking at the test set, which is genuinely awkward
 before lesson 5 and is meant to be: the point is to feel the need for
 cross-validation before being handed it. Task 6 asks which coefficients they
 trust and why, which is section 7 of the handout applied.

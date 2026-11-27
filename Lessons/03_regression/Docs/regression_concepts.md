@@ -118,14 +118,21 @@ Reaches exactly zero at a finite penalty, which makes it a feature selector.
 → § 6.1
 
 **Penalty strength $\lambda$.** The exchange rate between fitting the data and
-keeping coefficients small. Note that scikit-learn spells this parameter `alpha`,
-which is the learning rate in these pages. → § 6.1
+keeping coefficients small, added to the cost $J$ as $\lambda\lVert w\rVert^2$ (Ridge) or
+$\lambda\lVert w\rVert_1$ (Lasso). Not the same thing as scikit-learn's argument `alpha`,
+nor as the learning rate $\alpha$ of these pages. → § 6.1
+
+**scikit-learn's `alpha`.** The penalty argument of `Ridge` and `Lasso`, written in
+code type to keep it apart from the learning rate. Each estimator writes its own cost,
+so `Ridge` takes `alpha` $= 2m\lambda$ and `Lasso` takes `alpha` $= \lambda$, for the target
+in the same units. The lesson quotes experiments by their `alpha`. → § 6.1
 
 **Why scaling is mandatory here.** The penalty is a sum over coefficients, so the
 same feature in metres and in kilometres attracts penalties differing by a
 thousand. A matter of correctness, not speed. → § 6.1
 
-**Ridge's closed form.** $\theta = (X^\top X + \tilde\lambda I)^{-1} X^\top y$.
+**Ridge's closed form.** $w = (X_c^\top X_c + 2m\lambda I)^{-1} X_c^\top y_c$ on centred
+data, with the intercept recovered from the means, so it is never penalised.
 Adding to the diagonal lifts every eigenvalue, so the inverse always exists — Ridge
 has an answer where least squares has none. → § 6.2
 

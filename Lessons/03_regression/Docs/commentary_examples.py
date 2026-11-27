@@ -218,22 +218,35 @@ method changed: same equation, same code, one more column. The curve is in the
 # --------------------------------------------------------------- slide 45
 @example(45)
 def ridge_one_feature():
-    sxy, sxx = 26, 14                       # x = 1, 2, 3; y = 2, 3, 6
-    rows = "\n".join(f"| {lam} | $26/({sxx} + {lam})$ | **{fmt(sxy / (sxx + lam), 3)}** |"
-                     for lam in (0, 1, 14, 100))
+    sxy, sxx, m = 26, 14, 3                 # x = 1, 2, 3; y = 2, 3, 6
+    # scikit-learn's Ridge minimises SSE + alpha * w^2, which is 2m times the
+    # course's J + lambda * w^2: alpha = 2 m lambda. Check the division against
+    # the course's own cost, minimised on a fine grid, so the conversion is
+    # tested rather than assumed.
+    x, y = np.array([1.0, 2, 3]), np.array([2.0, 3, 6])
+    grid = np.linspace(0, 3, 300001)
+    for alpha in (0, 1, 14, 100):
+        lam = alpha / (2 * m)
+        cost = ((np.outer(grid, x) - y) ** 2).sum(axis=1) / (2 * m) + lam * grid ** 2
+        assert abs(grid[np.argmin(cost)] - sxy / (sxx + alpha)) < 1e-4
+    rows = "\n".join(f"| {alpha} | {fmt(alpha / (2 * m), 3)} | $26/({sxx} + {alpha})$ | "
+                     f"**{fmt(sxy / (sxx + alpha), 3)}** |" for alpha in (0, 1, 14, 100))
     assert sxy / (sxx + 100) > 0
     return f"""
 ### Worked example — one coefficient, four penalties
 
-The three houses of slide 19 ($\\sum xy = 26$, $\\sum x^2 = 14$, no intercept). With one
-feature, $(X^\\top X + \\lambda I)^{{-1}} X^\\top y$ is just a division:
+The three houses of slide 19 ($\\sum xy = 26$, $\\sum x^2 = 14$, no intercept). Written
+the way scikit-learn's `Ridge` writes its cost, the sum of squared errors plus
+`alpha` times $w^2$, the solution $(X^\\top X + \\texttt{{alpha}}\\, I)^{{-1}} X^\\top y$ is,
+with one feature, just a division. That `alpha` is $2m\\lambda$ in the course's cost
+$J + \\lambda w^2$, so with $m = 3$ houses $\\lambda = \\texttt{{alpha}}/6$:
 
-| $\\lambda$ | $w = \\sum xy / (\\sum x^2 + \\lambda)$ | $w$ |
-|---|---|---|
+| `alpha` | $\\lambda = \\texttt{{alpha}}/6$ | $w = \\sum xy / (\\sum x^2 + \\texttt{{alpha}})$ | $w$ |
+|---|---|---|---|
 {rows}
 
-$\\lambda = 0$ is least squares. Adding $\\lambda$ to the denominator shrinks the
-coefficient; $\\lambda = \\sum x^2$ halves it; no finite $\\lambda$ makes it zero.
+`alpha` $= 0$ is least squares. Adding `alpha` to the denominator shrinks the
+coefficient; `alpha` $= \\sum x^2$ halves it; no finite penalty makes it zero.
 "Tilting the floor" is literally this: the same bowl, pulled towards $w = 0$.
 """
 
@@ -257,7 +270,8 @@ $$X^\\top X = \\begin{{pmatrix}} 14 & 14 \\\\ 14 & 14 \\end{{pmatrix}}, \\quad
 
 No inverse: eigenvalues {fmt(ev.max(), 0)} and {fmt(abs(ev.min()), 0)}, and the zero is the flat
 direction — raise $w_1$ and lower $w_2$ by the same amount and nothing changes. Add
-$\\lambda = 1$ down the diagonal:
+`alpha` $= 1$ down the diagonal, scikit-learn's form of the penalty ($2m\\lambda = 1$, so
+$\\lambda = 1/6$ in the course's cost):
 
 $$\\begin{{pmatrix}} 15 & 14 \\\\ 14 & 15 \\end{{pmatrix}}, \\quad
 \\det = 225 - 196 = {fmt(det1, 0)}$$
@@ -275,22 +289,37 @@ def shrink_vs_select():
     def lasso(lam): return np.sign(w) * np.maximum(np.abs(w) - lam, 0)
     def show(v): return ", ".join(fmt(x, 3) for x in v)
     assert (ridge(3) > 0).all() and list(lasso(3)) == [2, 0, 0]
+    # The conversion the text states, tested against the course's own cost: with
+    # X = I on m = 3 rows, J = sum((v - w)^2) / 6, minimised per coefficient on a
+    # grid at lambda = s/6 (Ridge) and lambda = s/3 (Lasso).
+    grid = np.linspace(-1, 6, 700001)
+    for t_ in (1, 3):
+        for w_hat, r, l in zip(w, ridge(t_), lasso(t_)):
+            fit = (grid - w_hat) ** 2 / 6
+            assert abs(grid[np.argmin(fit + t_ / 6 * grid ** 2)] - r) < 1e-4
+            assert abs(grid[np.argmin(fit + t_ / 3 * np.abs(grid))] - l) < 1e-4
     return f"""
 ### Worked example — three coefficients, both penalties
 
-In the simplest case — features uncorrelated and of unit length, penalty written
-so the formulas come out clean — each penalty acts on each least-squares
-coefficient separately. Ridge **divides**, $w/(1+\\lambda)$; Lasso **subtracts and
-stops at zero**, $\\operatorname{{sign}}(w)\\max(|w| - \\lambda, 0)$. Least squares gives
-5, 2, 0.5:
+In the simplest case — three features, uncorrelated and of unit length, on three
+rows — each penalty acts on each least-squares coefficient separately. To make the
+formulas come out clean, this example writes the cost **per coefficient** as
+$\\tfrac{{1}}{{2}}(w - \\hat w)^2 + \\tfrac{{s}}{{2}} w^2$ for Ridge and
+$\\tfrac{{1}}{{2}}(w - \\hat w)^2 + s\\,\\lvert w\\rvert$ for Lasso, where $\\hat w$ is the
+least-squares coefficient. That is the course's cost multiplied by $m = 3$, a
+different normalisation, so $s$ is not $\\lambda$: for Ridge $s = 2m\\lambda = 6\\lambda$,
+which is `Ridge(alpha=s)`; for Lasso $s = m\\lambda = 3\\lambda$, which is
+`Lasso(alpha=s/3)`. The same row is therefore not the same $\\lambda$ for the two
+penalties. Ridge **divides**, $\\hat w/(1+s)$; Lasso **subtracts and stops at zero**,
+$\\operatorname{{sign}}(\\hat w)\\max(|\\hat w| - s, 0)$. Least squares gives 5, 2, 0.5:
 
-| $\\lambda$ | Ridge | Lasso |
+| $s$ | Ridge | Lasso |
 |---|---|---|
 | 0 | {show(ridge(0))} | {show(lasso(0))} |
 | 1 | {show(ridge(1))} | {show(lasso(1))} |
 | 3 | {show(ridge(3))} | {show(lasso(3))} |
 
-Ridge keeps all three, smaller. Lasso drops the smallest first and, by $\\lambda = 3$,
+Ridge keeps all three, smaller. Lasso drops the smallest first and, by $s = 3$,
 keeps one feature. The order it drops them in is the order of how much each was
 worth — which is slide 49's table.
 """
@@ -318,7 +347,8 @@ $w_1 + w_2 = 26/14 = {fmt(float(total), 3)}$; every split predicts the same pric
 
 Same fit, very different coefficients — and a solver will report whichever the
 arithmetic happens to land on. Ridge charges $w_1^2 + w_2^2$, which is smallest for
-the even split, so it chooses it: with $\\lambda = 1$, $w_1 = w_2 = 26/29 = {fmt(float(ridge_w), 3)}$,
+the even split, so it chooses it: with `Ridge(alpha=1)`, the matrix
+$X^\\top X + I$ of slide 46, $w_1 = w_2 = 26/29 = {fmt(float(ridge_w), 3)}$,
 a sum of {fmt(float(2 * ridge_w), 3)} — shrunk a little, and divided fairly.
 """
 

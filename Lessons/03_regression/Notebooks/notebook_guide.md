@@ -135,24 +135,29 @@ treatment.
 **The concepts, in order.**
 
 1. **The two penalties.** Ridge charges $\sum_j w_j^2$, Lasso charges
-   $\sum_j |w_j|$, and $\lambda$ (scikit-learn's `alpha`) sets the exchange rate.
+   $\sum_j |w_j|$, and $\lambda$ sets the exchange rate. The code passes scikit-learn's
+   `alpha` instead, which is $2m\lambda$ for `Ridge` and $\lambda$ for `Lasso`; the
+   notebook, and this guide, quote every fit by its `alpha`.
 2. **Ridge against the degree-12 disaster**, and the table to read from the right:
 
    | model | train RMSE | test RMSE | largest \|w\| |
    |---|---|---|---|
    | no penalty | 13.6 | 24,655.7 | 3,097,038,010 |
-   | ridge, $\lambda$ = 0.01 | 18.0 | **22.8** | **365** |
-   | ridge, $\lambda$ = 1 | 44.5 | 105.2 | 157 |
-   | ridge, $\lambda$ = 100 | 96.0 | 227.6 | 6.3 |
+   | `Ridge(alpha=0.01)` | 18.0 | **22.8** | **365** |
+   | `Ridge(alpha=1)` | 44.5 | 105.2 | 157 |
+   | `Ridge(alpha=100)` | 96.0 | 227.6 | 6.3 |
 
-   **A penalty of 0.01 — barely a touch — takes the largest coefficient from three
-   billion to 365 and the test error to the noise floor.** This is the lesson's number
-   to remember.
-3. **The regularisation path.** Every coefficient tracked as $\lambda$ sweeps. Ridge
-   coefficients approach zero smoothly and never arrive; **Lasso coefficients reach
-   zero at a finite $\lambda$ and stop** — which is what makes it a selector.
-4. **The order of elimination is not arbitrary:** 6 features kept at $\lambda$ = 1,000, then 5,
-   then 3, then only `area_sqm` at $\lambda$ = 40,000. `garage` goes first, being the smallest
+   **`Ridge(alpha=0.01)` reduces the largest coefficient from approximately 3.1
+   billion to 365, and the test error to the noise floor.** This is the lesson's number
+   to remember. On the 21 training days that `alpha` is
+   $\lambda = 0.01/(2 \times 21) \approx 2.4 \times 10^{-4}$: barely a touch.
+3. **The regularisation path.** Every coefficient tracked as the penalty sweeps, each
+   panel against its own estimator's `alpha`. Ridge coefficients approach zero smoothly
+   and never arrive; **Lasso coefficients reach zero at a finite penalty and stop** —
+   which is what makes it a selector.
+4. **The order of elimination is not arbitrary:** 6 features kept at `Lasso(alpha=1000)`,
+   then 5, then 3, then only `area_sqm` at `alpha=40000`, where for Lasso `alpha` is
+   $\lambda$ itself, in euros. `garage` goes first, being the smallest
    effect once everything is on a common scale.
 5. **The case Ridge was invented for.** Two columns that are the same measurement in
    different units, correlation **0.999999**. Least squares gives them +24,891 and

@@ -719,7 +719,20 @@ Lasso charges the sum of absolute values. The parameter $\lambda \geq 0$ sets th
 exchange rate between fitting the data and keeping coefficients small; at
 $\lambda = 0$ both reduce to ordinary least squares.
 
-**A note on names.** The literature writes this penalty strength as $\lambda$, which is what we use, and reserves $\alpha$ for the learning rate of Section 4. scikit-learn, unhelpfully, calls the penalty parameter `alpha` — so `Ridge(alpha=0.01)` in code is $\lambda = 0.01$ in these pages.
+**A note on names.** The literature writes this penalty strength as $\lambda$, which is what we use, and reserves $\alpha$ for the learning rate of Section 4. scikit-learn, unhelpfully, calls its penalty argument `alpha` (written in code type here, to keep it apart from the learning rate), and that argument is **not** the $\lambda$ of the formula above. Each estimator writes its own cost, in terms of the sum of squared errors (SSE), $\text{SSE} = \sum_i (\hat{y}^{(i)} - y^{(i)})^2$, so that our $J$ is $\text{SSE}/(2m)$:
+
+| Estimator | What scikit-learn minimises | So, against the cost above |
+|---|---|---|
+| `Ridge` | $\text{SSE} + \texttt{alpha}\,\lVert w\rVert^2$ | `alpha` $= 2m\lambda$ |
+| `Lasso` | $\text{SSE}/(2m) + \texttt{alpha}\,\lVert w\rVert_1$ | `alpha` $= \lambda$ |
+
+The first line is our $J_{\text{ridge}}$ multiplied by $2m$, which leaves the minimum where it was; the second is our $J_{\text{lasso}}$ exactly. Both conversions assume the target is in the same units in both places: for Lasso, $\lambda$ carries the units of the target, so a price in thousands of euros needs an `alpha` a thousand times smaller.
+
+**This lesson quotes every experiment by the value passed to scikit-learn**, because that is what you type and what the notebooks print. Worked once: Notebook 3 fits `Ridge(alpha=0.01)` on the 21 training days of Section 5, so $m = 21$ and
+
+$$\lambda = \frac{\texttt{alpha}}{2m} = \frac{0.01}{2 \times 21} = \frac{0.01}{42} \approx 2.4 \times 10^{-4}$$
+
+The same `alpha` on a different number of training rows would be a different $\lambda$, which is one more reason to remember the value the code takes.
 
 **The intercept is never penalised.** It is not a claim about any feature, only
 where the surface sits, and shrinking it would bias every prediction towards
@@ -742,41 +755,52 @@ Ridge tilts the floor. By charging for coefficient size it makes every direction
 cost something, so the flat valley acquires a slope and a single lowest point
 appears. That is why Ridge always has an answer where least squares has none.
 
-Now the algebra. Ridge, unlike Lasso, can be solved exactly. Differentiating
+Now the algebra. Ridge, unlike Lasso, can be solved exactly. The one care needed
+is the intercept, which Section 6.1 said is never penalised, so it is kept apart
+from the coefficients $w$ it does not share a penalty with:
 
-$$J(\theta) = \frac{1}{2m}\lVert X\theta - y\rVert^2 + \lambda\lVert\theta\rVert^2$$
+$$J_{\text{ridge}}(w, b) = \frac{1}{2m}\sum_{i=1}^{m}\left(w^\top x^{(i)} + b - y^{(i)}\right)^2 + \lambda\lVert w\rVert^2$$
 
-gives, by the same steps as Section 3.1 plus $\nabla_\theta(\lambda\theta^\top\theta) = 2\lambda\theta$:
+**First the intercept.** Setting $\partial J_{\text{ridge}}/\partial b = 0$ gives
+$b = \bar{y} - \bar{x}^\top w$, where $\bar{x}$ and $\bar{y}$ are the training means:
+whatever $w$ turns out to be, the fitted surface passes through the point of means.
+Substitute it back and every $x^{(i)}$ and $y^{(i)}$ appears only minus its mean. Write
+$X_c$ for the design matrix with each column centred (no column of ones) and $y_c$ for
+the centred target:
 
-$$X^\top X\theta - X^\top y + 2m\lambda\theta = 0 \qquad \Longrightarrow \qquad \boxed{\;\theta = (X^\top X + \tilde\lambda I)^{-1}X^\top y\;}$$
+$$J_{\text{ridge}}(w) = \frac{1}{2m}\lVert X_c w - y_c\rVert^2 + \lambda\lVert w\rVert^2$$
 
-writing $\tilde\lambda = 2m\lambda$ for brevity. Compare it with the ordinary normal equation: the only
-change is $\tilde\lambda I$ added to the matrix being inverted.
+**Then the coefficients.** By the same steps as Section 3.1, plus
+$\nabla_w(\lambda w^\top w) = 2\lambda w$, the gradient is
+$\tfrac{1}{m}X_c^\top(X_c w - y_c) + 2\lambda w$. Setting it to zero and multiplying by $m$:
+
+$$X_c^\top X_c w - X_c^\top y_c + 2m\lambda w = 0 \qquad \Longrightarrow \qquad \boxed{\;w = (X_c^\top X_c + 2m\lambda I)^{-1}X_c^\top y_c, \qquad b = \bar{y} - \bar{x}^\top w\;}$$
+
+Compare it with the ordinary normal equation: the only change is $2m\lambda I$ added
+to the matrix being inverted. Centring is what scikit-learn does. The equivalent
+route keeps the column of ones and writes $\theta = (X^\top X + 2m\lambda D)^{-1}X^\top y$,
+with $D$ the identity matrix whose entry for the intercept is set to zero; the full
+$I$ would charge the intercept too.
 
 **Why there is a factor to keep track of at all.** Our cost divides the fit term
 by $2m$ but not the penalty, so the two are measured on different scales and the
 $2m$ reappears in the solution. Write the cost as
-$\lVert X\theta - y\rVert^2 + \lambda\lVert\theta\rVert^2$ instead — no $1/2m$ —
-and the solution is exactly $(X^\top X + \lambda I)^{-1}X^\top y$, which is the
-form most textbooks print.
-
-**And the intercept.** Written with $\theta$, this penalty also charges the
-intercept, which Section 6.1 said is never penalised. In practice the entry of
-$I$ that belongs to the intercept is set to zero, or the features and the target
-are centred first so that the intercept drops out of the problem; scikit-learn
-does the second. The formula above keeps the full $I$ only to stay short.
+$\lVert X_c w - y_c\rVert^2 + \texttt{alpha}\,\lVert w\rVert^2$ instead (no $1/2m$),
+which is what scikit-learn's `Ridge` minimises, and the solution is
+$(X_c^\top X_c + \texttt{alpha}\, I)^{-1}X_c^\top y_c$: the form most textbooks print,
+with $\texttt{alpha} = 2m\lambda$. That is the conversion of Section 6.1, derived.
 
 Neither convention is more correct, and the models they produce are identical
-once $\lambda$ is rescaled. But it does mean **a penalty strength is only
+once the penalty is rescaled. But it does mean **a penalty strength is only
 meaningful alongside the cost function it belongs to**: `Ridge(alpha=1)` in
-scikit-learn is not the same number as a $\lambda$ of 1 taken from a paper, and
-comparing them directly is a mistake worth not making. This is the same trap as
-the naming clash in Section 6.1, one level deeper.
+scikit-learn is not the same number as a $\lambda$ of 1 in these pages, nor as a
+$\lambda$ of 1 taken from a paper that writes the cost another way, and comparing
+them directly is a mistake worth not making.
 
-**That small change is why Ridge is numerically well behaved.** $X^\top X$ can be
-singular — Section 3.3 — but $X^\top X + \tilde\lambda I$ never is for $\tilde\lambda > 0$:
+**That small change is why Ridge is numerically well behaved.** $X_c^\top X_c$ can be
+singular — Section 3.3 — but $X_c^\top X_c + 2m\lambda I$ never is for $\lambda > 0$:
 adding a positive constant to the diagonal shifts every eigenvalue up by
-$\tilde\lambda$, so none of them can be zero. Ridge always has a unique solution, even
+$2m\lambda$, so none of them can be zero. Ridge always has a unique solution, even
 when least squares has none or infinitely many.
 
 ### 6.3 Why Lasso reaches zero and Ridge does not
@@ -831,32 +855,33 @@ Notebook 3 applies Ridge to the degree-12 disaster from Section 5:
 
 ![](alpha_trade_off.png)
 
-*The trade, swept over ten orders of magnitude. Test error falls from 57 at $\lambda = 10^{-8}$ to 14.6 at $\lambda = 10^{-4}$, then climbs to 228. Two things to read off it: the minimum is nowhere near the round number you would have guessed, and the floor is broad — anything between $10^{-6}$ and $10^{-2}$ is within a few kWh of the best. That flatness is why a penalty can be searched for rather than solved for, and Lesson 5 is how.*
+*The trade, swept over ten orders of magnitude of scikit-learn's `alpha`, the value passed to `Ridge` (on these 21 training days $\lambda$ is `alpha` divided by 42). Test error falls from 57 at `alpha` $= 10^{-8}$ to 14.6 at `alpha` $= 10^{-4}$, then climbs to 228. Two things to read off it: the minimum is nowhere near the round number you would have guessed, and the floor is broad — anything between $10^{-6}$ and $10^{-2}$ is within a few kWh of the best. That flatness is why a penalty can be searched for rather than solved for, and Lesson 5 is how.*
 
 | Model | Training RMSE | Test RMSE | Largest \|w\| |
 |---|---|---|---|
 | No penalty | 13.6 | 24,655.7 | 3,097,038,010 |
-| Ridge, λ = 0.01 | 18.0 | **22.8** | 365 |
-| Ridge, λ = 1 | 44.5 | 105.2 | 156 |
-| Ridge, λ = 100 | 96.0 | 227.6 | 6 |
+| `Ridge(alpha=0.01)` | 18.0 | **22.8** | 365 |
+| `Ridge(alpha=1)` | 44.5 | 105.2 | 156 |
+| `Ridge(alpha=100)` | 96.0 | 227.6 | 6 |
 
-A penalty of $\lambda = 0.01$ — barely a touch — cuts the largest coefficient from
-3,097,038,010 to 365 and the test error from 24,656 to 23, which is the noise floor.
-A thousandfold improvement, from one number.
+**`Ridge(alpha=0.01)` reduces the largest coefficient from approximately 3.1 billion
+to 365** (exactly, from 3,097,038,010), and the test error from 24,656 to 23, which is
+the noise floor. A penalty that is barely a touch, $\lambda \approx 2.4 \times 10^{-4}$
+by Section 6.1's conversion, and a thousandfold improvement from one number.
 
 **And notice the training column: it gets worse at every step.** That is the
 trade being made explicitly — we accept a worse fit on the data we have, in
 exchange for a better fit on data we do not. The exchange stops paying: the test
-error rises from 22.8 at $\lambda = 0.01$, to 105 at $\lambda = 1$, to 228 at
-$\lambda = 100$ — a tenfold loss against the best penalty, because the model has
+error rises from 22.8 at `alpha=0.01`, to 105 at `alpha=1`, to 228 at
+`alpha=100` — a tenfold loss against the best penalty, because the model has
 become too rigid to follow the curve.
 
 ![](ridge_degrees.png)
 
-*The same three fits drawn on the data, which is the table's last column made visible. Look first at the vertical scale on the left: the unpenalised curve leaves the axes entirely between the training points and returns only where a point is there to pull it back. At $\lambda = 0.01$ the fit is indistinguishable from the true curve (dashed). At $\lambda = 100$ it is a nearly flat line — wrong, but wrong by a few hundred kWh rather than by thousands. That is the asymmetry the table hides: over-penalising is a mild failure, under-penalising is a catastrophic one.*
+*The same three fits drawn on the data, which is the table's last column made visible. Look first at the vertical scale on the left: the unpenalised curve leaves the axes entirely between the training points and returns only where a point is there to pull it back. At `alpha=0.01` the fit is indistinguishable from the true curve (dashed). At `alpha=100` it is a nearly flat line — wrong, but wrong by a few hundred kWh rather than by thousands. That is the asymmetry the table hides: over-penalising is a mild failure, under-penalising is a catastrophic one.*
 
 The useful range here spans four orders of magnitude, which is the practical
-argument for why $\lambda$ cannot be guessed and must be searched. Lesson 5 provides the
+argument for why the penalty cannot be guessed and must be searched. Lesson 5 provides the
 machinery.
 
 **What else the penalty buys: an answer that does not move.** Section 4.4 tied the
@@ -876,14 +901,14 @@ data. Both are correct least-squares answers to the same question, and the quest
 simply does not have a stable answer: the ravine is so flat along one direction that
 where you stop in it is decided by rounding.
 
-Now compare what the penalty does to that. In scikit-learn's convention, the
-textbook form of Section 6.2, the matrix Ridge inverts is $X^\top X + \lambda I$.
-Its eigenvalues are those of $X^\top X$ with $\lambda$ added to each (Section 6.2),
-so its condition number is (largest eigenvalue of $X^\top X$ + $\lambda$) divided by
-(smallest + $\lambda$). The penalty puts a floor under the smallest eigenvalue, so
+Now compare what the penalty does to that. The matrix Ridge inverts is
+$X_c^\top X_c + 2m\lambda I$ (Section 6.2), which in scikit-learn's terms is
+$X_c^\top X_c + \texttt{alpha}\, I$. Its eigenvalues are those of $X_c^\top X_c$ with
+`alpha` added to each, so its condition number is (largest eigenvalue of
+$X_c^\top X_c$ + `alpha`) divided by (smallest + `alpha`). The penalty puts a floor under the smallest eigenvalue, so
 the ratio can no longer explode.
 
-| $\lambda$ | $\kappa$ of $X^\top X + \lambda I$ |
+| `alpha` | $\kappa$ of $X_c^\top X_c + \texttt{alpha}\, I$ |
 |---|---|
 | 0 | $1.8 \times 10^{19}$ |
 | 0.01 | 23,100 |
@@ -893,7 +918,7 @@ the ratio can no longer explode.
 The table at the start of this section is the consequence, and it is worth looking
 at twice. When that notebook was re-run on a different software installation,
 **only the unpenalised row moved**; the three penalised rows came back identical to
-the digit. A penalty of 0.01, which barely constrains the fit, already buys fifteen
+the digit. `Ridge(alpha=0.01)`, which barely constrains the fit, already buys fifteen
 orders of magnitude of conditioning.
 
 So the penalty does a second job besides curbing overfitting: it makes a number
@@ -903,13 +928,15 @@ generalisation. Section 7.3 adds a third.
 ### 6.5 Worked: Lasso as a feature selector
 
 
-On the housing data, raising $\lambda$ drops features in a specific order:
+On the housing data, raising the penalty drops features in a specific order. For
+Lasso, scikit-learn's `alpha` is $\lambda$ itself (Section 6.1), here in euros because
+the price is:
 
 ![](regularisation_paths.png)
 
-*Every coefficient tracked as the penalty sweeps from nothing to a lot. Ridge coefficients approach zero and arrive only in the limit; Lasso coefficients reach it at a finite penalty and stay there. What to look at on the left is `bedrooms`, which **triples** before it falls: as the penalty pushes `area_sqm` down, the feature correlated with it at 0.77 picks up the slack. Shrinkage is not the same thing as each coefficient falling monotonically, and Section 7.2 is why.*
+*Every coefficient tracked as the penalty sweeps from nothing to a lot; each panel's horizontal axis is its own estimator's `alpha`, which for Ridge is $2m\lambda$ with $m = 450$ and for Lasso is $\lambda$. Ridge coefficients approach zero and arrive only in the limit; Lasso coefficients reach it at a finite penalty and stay there. What to look at on the left is `bedrooms`, which **triples** before it falls: as the penalty pushes `area_sqm` down, the feature correlated with it at 0.77 picks up the slack. Shrinkage is not the same thing as each coefficient falling monotonically, and Section 7.2 is why.*
 
-| λ | Features kept |
+| `Lasso(alpha=…)` | Features kept |
 |---|---|
 | 1,000 | all six |
 | 10,000 | five — `garage` dropped |
@@ -922,7 +949,7 @@ most price per unit of coefficient spent.
 
 Nobody told Lasso which features mattered. It was told to keep the total size of
 its coefficients within a budget, and this is the arrangement that buys the most
-accuracy for that budget. **The selection depends entirely on $\lambda$**, which is a
+accuracy for that budget. **The selection depends entirely on the penalty**, which is a
 choice you must justify — a fact often forgotten when Lasso output is presented
 as an objective ranking of importance.
 
@@ -990,7 +1017,7 @@ duplicate swings to compensate. Predictions are fine throughout. A square metre 
 within about 2% of the true 2,400 (2,424 on the notebook's own split). The
 explanation is noise.
 
-With Ridge at $\lambda = 10$, the same four splits give roughly 38,000–41,000 on both
+With `Ridge(alpha=10)` ($\lambda = 10/900 \approx 0.011$ on the 450 training rows), the same four splits give roughly 38,000–41,000 on both
 columns, splitting the effect evenly. These are euros per standard deviation of area,
 because Ridge runs on scaled features, so they are not comparable with the table's
 euros per square metre; what matters is that they are stable and equal. Two moderate coefficients cost less under a
@@ -1042,7 +1069,7 @@ derives why.
 | $\alpha$ | the **learning rate**, and nothing else |
 | $H$ | the Hessian, the matrix of second derivatives of $J$: $\tfrac{1}{m}X^\top X$ |
 | $c$, $\kappa$ | the curvature of the cost in one direction (an eigenvalue of $H$); the ratio of the largest to the smallest |
-| $\lambda$ | the **regularisation strength** — scikit-learn spells this one `alpha`, which is why the previous row says "and nothing else" |
+| $\lambda$ | the **regularisation strength** in the costs $J + \lambda\lVert w\rVert^2$ (Ridge) and $J + \lambda\lVert w\rVert_1$ (Lasso); scikit-learn's argument `alpha` is $2m\lambda$ for `Ridge` and $\lambda$ for `Lasso` (Section 6.1), which is why the previous row says "and nothing else" |
 | $\bar{x}$, $\bar{y}$ | sample means |
 | $S_{xx}$, $S_{xy}$ | the centred sum of squares and the centred sum of cross-products |
 
