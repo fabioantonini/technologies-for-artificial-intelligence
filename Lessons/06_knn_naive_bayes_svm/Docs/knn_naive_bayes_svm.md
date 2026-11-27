@@ -1222,9 +1222,15 @@ gives
 $$\sum_{i=1}^{m} \max\left(0,\ 1 - y_i\left(w^\top x_i + b\right)\right)
   + \frac{1}{2C}\lVert w \rVert^2$$
 
-lesson 3's shape exactly: a loss on the data plus $\lambda$ times a penalty on the
-coefficients, with the hinge in the place of the mean squared error, $\lVert w \rVert^2$
-in the place of ridge's penalty, and $\lambda = 1/(2C)$.
+lesson 3's shape: a loss on the data plus $\lambda$ times a penalty on the coefficients,
+with the hinge in the place of the squared error and $\lVert w \rVert^2$ in the place of
+ridge's penalty. One difference of normalisation decides the exact number. This loss is
+*summed* over the $m$ points, so against it the penalty weighs $\lambda = 1/(2C)$. Lesson
+3's cost $J$ *averaged* its errors over the examples; divide by $m$ as well and the same
+minimum reads
+$\frac{1}{m}\sum_i \max(0,\ 1 - y_i(w^\top x_i + b)) + \frac{1}{2mC}\lVert w \rVert^2$,
+so against the averaged hinge $\lambda = 1/(2mC)$. Either way $\lambda$ falls as $C$ grows,
+which is the direction that matters below.
 
 **$C$ is the price of a training error.** Large $C$ makes violations expensive,
 so the model accepts a narrower margin to classify more training points: low
@@ -1234,7 +1240,8 @@ kernel the boundary can also bend around individual points (Section 5.6). Small 
 
 It is the same dial as $k$ in Section 2 and $\lambda$ in lesson 3, in a third
 costume — and note the direction, which catches people out: **large $C$ means
-less regularisation**, because the penalty weighs $\lambda = 1/(2C)$. The two ends
+less regularisation**, because the penalty's weight $\lambda$ is proportional to
+$1/C$, whichever normalisation is used. The two ends
 make it concrete: as $C$ grows, every violation costs more — on data a line can
 separate, the strict problem returns; on the pumps some violations are unavoidable
 whatever $C$ is, so the soft problem stays solvable and only charges them more; as
@@ -1247,7 +1254,7 @@ ignores the readings. ($k$ runs the other way from $C$: a larger $k$ is smoother
 | A unit of slack costs | little | a lot |
 | The slab, $2/\lVert w \rVert$ | wide | narrow |
 | Training points left wrong | more | fewer |
-| Penalty weight $\lambda = 1/(2C)$ | large | small |
+| Penalty weight $\lambda$, proportional to $1/C$ | large | small |
 | Bias and variance | higher bias | higher variance |
 | The risk | underfitting | overfitting |
 

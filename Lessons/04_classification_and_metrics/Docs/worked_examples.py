@@ -646,4 +646,25 @@ same("notes 54: (45 - 2.76) x 140", (45 - 2.76) * 140, 5914, tolerance=0.5)
 same("notes 55: 1 / 26", 1 / 26, 0.038, tolerance=5e-4)
 same("notes 55: 230 / 6,000", 230 / 6000, 0.038, tolerance=5e-4)
 
+# ------------- 4.3, C against lesson 3's lambda, exactly
+#
+# The handout says scikit-learn's default L2 penalty is lesson 3's J + lambda
+# |w|^2 with lambda = 1/(2mC), J the MEAN log loss. Tested, not asserted: the
+# notebook's default model is refitted on the training drives and the gradient
+# of J + lambda |w|^2 (intercept unpenalised) must vanish at its coefficients
+# for lambda = 1/(2mC), and must not for the shorthand lambda = 1/C.
+default = LogisticRegression(max_iter=2_000, tol=1e-10).fit(Z, labels)
+m_drives = len(labels)
+same("4.3 the default model is fitted on 6,000 training drives", m_drives, 6_000, tolerance=0)
+w_d, b_d = default.coef_[0], default.intercept_[0]
+p_d = 1 / (1 + np.exp(-(Z @ w_d + b_d)))
+for lam, should_vanish in ((1 / (2 * m_drives * default.C), True), (1 / default.C, False)):
+    grad = np.append(Z.T @ (p_d - labels) / m_drives + 2 * lam * w_d, (p_d - labels).mean())
+    if (np.abs(grad).max() < 1e-5) != should_vanish:
+        raise SystemExit(f"lesson 4 handout 4.3: lambda = {lam:g} {'should' if should_vanish else 'should not'} "
+                         f"be the minimum of J + lambda |w|^2; gradient {np.abs(grad).max():.2e}")
+    checks += 1
+same("4.3 at C = 1 that is lambda = 1/12,000 = 8.3e-5", 1 / (2 * m_drives * 1.0) / 1e-5, 8.3,
+     tolerance=0.05)
+
 print(f"lesson 4: {checks} hand-worked numbers recomputed, all agree")

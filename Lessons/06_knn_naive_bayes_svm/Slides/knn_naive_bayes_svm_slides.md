@@ -1576,8 +1576,11 @@ pays 1.5 C, the one at 2 pays nothing.
 
 Then the parallel with lesson 3. Divide the whole objective by C, which does not
 move its minimum: the sum of the hinge losses plus (1/(2C))‖w‖². That is
-lesson 3's shape, a loss on the data plus λ times a penalty, with ½‖w‖² playing
-ridge's penalty, the hinge playing the mean squared error, and λ = 1/(2C).
+lesson 3's shape, a loss on the data plus λ times a penalty, with ‖w‖² playing
+ridge's penalty and the hinge playing the squared error. The exact number depends on
+the normalisation: against this SUMMED hinge, λ = 1/(2C); against the hinge
+AVERAGED over the m pumps, as lesson 3's J averaged its errors, λ = 1/(2mC).
+Either way λ falls as C grows. Handout section 5.2.
 
 Training and prediction work as for the strict problem: a convex problem, one
 minimum, found by a solver; a new pump classified by the sign of w·x + b. The
@@ -1634,7 +1637,7 @@ Handout section 5.2.
 | A unit of slack costs | little | a lot |
 | The slab (2/‖w‖) | wide | narrow |
 | Training points left wrong | more | fewer |
-| Penalty weight λ = 1/(2C) | large | small |
+| Penalty weight λ (∝ 1/C) | large | small |
 | Bias and variance | higher bias | higher variance |
 | The risk | underfitting | overfitting |
 
@@ -1646,9 +1649,10 @@ model is worth more than memorising three names.
 
 Then the direction, which catches people out constantly and is worth writing on
 the board. Large λ means MORE regularisation. Large C means LESS: divided by C,
-the penalty weighs λ = 1/(2C). They run opposite ways, and scikit-learn's `C`
-parameter in `LogisticRegression` has the same inverted convention - it is the
-reciprocal of the penalty there too. And k runs like λ - a larger k is
+the penalty weighs 1/(2C) against the summed hinge, so λ is proportional to 1/C.
+They run opposite ways, and scikit-learn's `C` parameter in `LogisticRegression`
+has the same inverted convention - there λ = 1/(2mC) against the mean log loss,
+lesson 4. And k runs like λ - a larger k is
 smoother - while C runs the other way.
 
 Ask them which way they would expect C to run before you tell them. Most guess

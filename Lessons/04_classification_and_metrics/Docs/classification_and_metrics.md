@@ -876,8 +876,13 @@ routes; `saga` is the one that supports an L1 penalty, and `liblinear` penalises
 the intercept as well.
 
 And it does not minimise $J$ alone. The default adds an L2 penalty on the
-coefficients, as lesson 3's ridge did, with `C=1.0`; $C$ is the inverse of the
-penalty strength, so a smaller $C$ penalises harder. That is why notebook 1's
+coefficients, as lesson 3's ridge did, with `C=1.0`; $C$ runs opposite to the
+penalty strength, so a smaller $C$ penalises harder. Exactly: scikit-learn minimises
+$\tfrac{1}{2}\lVert w\rVert^2 + C\sum_i L^{(i)}$, the log losses *summed* over the $m$
+training examples, with the intercept unpenalised. Dividing by $Cm$, which leaves the
+minimum where it is, gives $J(w, b) + \frac{1}{2mC}\lVert w\rVert^2$ with $J$ the *mean* log
+loss above: lesson 3's $J + \lambda\lVert w\rVert^2$, with $\lambda = 1/(2mC)$. On the 6,000
+training drives at `C=1.0` that is $\lambda = 1/12{,}000 \approx 8.3 \times 10^{-5}$. That is why notebook 1's
 from-scratch coefficients and scikit-learn's differ in the second decimal (1.685
 against 1.664 for reallocated sectors): refitted with `penalty=None`,
 scikit-learn gives 1.690, and the gap closes. The default is wanted, not a bug:

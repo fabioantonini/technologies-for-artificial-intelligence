@@ -778,4 +778,32 @@ same("3.2 simulated, both coordinates", near.all(axis=1).mean(), 0.036, toleranc
 same("4.2 52 / (52 + 1)", 52 / 53, 0.981, tolerance=5e-4)
 same("4.2 ln 52", np.log(52), 3.951, tolerance=5e-4)
 
+# ------------- 5.2, the soft margin as lesson 3's loss plus penalty
+#
+# The handout says the soft-margin minimum is the minimum of the SUMMED hinge
+# plus 1/(2C) |w|^2, and equally of the AVERAGED hinge plus 1/(2mC) |w|^2. This
+# is a claim about normalisation, so it is tested on a small seeded problem with
+# overlapping classes (a linear SVC on all the pumps at this tolerance is too
+# slow for a check): no small move of (w, b) may lower either objective (both
+# convex, so a local minimum is the minimum), while the shorthand 1/(2C) against
+# the AVERAGED hinge must be beaten by some move.
+_rng = np.random.default_rng(1)
+_svm_X = _rng.normal(size=(200, 3))
+_svm_y = np.where(_svm_X @ np.array([1.5, -1.0, 0.5]) + _rng.normal(size=200) > 0, 1.0, -1.0)
+for _C in (0.1, 1.0):
+    _fit = SVC(kernel="linear", C=_C, tol=1e-10).fit(_svm_X, _svm_y)
+    _w, _b, _m = _fit.coef_[0], _fit.intercept_[0], len(_svm_y)
+    def _hinge(w, b):
+        return np.maximum(0, 1 - _svm_y * (_svm_X @ w + b))
+    _moves = _rng.normal(scale=1e-3, size=(4000, len(_w) + 1))
+    for _name, _obj, _optimal in (
+            ("summed hinge + |w|^2/(2C)", lambda w, b: _hinge(w, b).sum() + w @ w / (2 * _C), True),
+            ("mean hinge + |w|^2/(2mC)", lambda w, b: _hinge(w, b).mean() + w @ w / (2 * _m * _C), True),
+            ("mean hinge + |w|^2/(2C)", lambda w, b: _hinge(w, b).mean() + w @ w / (2 * _C), False)):
+        _gain = min(_obj(_w + d[:-1], _b + d[-1]) for d in _moves) - _obj(_w, _b)
+        if (_gain > -1e-9) != _optimal:
+            raise SystemExit(f"lesson 6 handout 5.2: at C = {_C}, {_name} "
+                             f"{'should' if _optimal else 'should not'} be minimised by the SVC")
+        checks += 1
+
 print(f"lesson 6: {checks} hand-worked numbers recomputed, all agree")

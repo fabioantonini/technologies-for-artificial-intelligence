@@ -1882,9 +1882,11 @@ as small as its constraint allows, which is the hinge, so the two are the same p
 Yes. Dividing the whole objective by $C$, which does not change its minimum, gives
 $$\sum_i \max\bigl(0,\ 1 - y_i(w^\top x_i + b)\bigr) + \frac{1}{2C}\lVert w \rVert^2:$$
 a loss on the data plus $\lambda$ times a penalty on the coefficients, with the hinge in
-the place of the mean squared error, $\lVert w \rVert^2$ in the place of ridge's penalty,
-and $\lambda = 1/(2C)$. That one line explains slide 54's warning about the direction of
-$C$.
+the place of the squared error and $\lVert w \rVert^2$ in the place of ridge's penalty.
+The exact number depends on the normalisation: against this *summed* hinge,
+$\lambda = 1/(2C)$; against the hinge *averaged* over the $m$ points, as lesson 3's $J$
+averaged its errors, divide by $m$ too and $\lambda = 1/(2mC)$. Either way $\lambda$ falls as
+$C$ grows, and that one line explains slide 54's warning about the direction of $C$.
 
 ### Question — so some points are accepted inside the margin, or even on the wrong side?
 
@@ -1967,7 +1969,7 @@ zero is where support vectors come from.
 | A unit of slack costs | little | a lot |
 | The slab (2/‖w‖) | wide | narrow |
 | Training points left wrong | more | fewer |
-| Penalty weight λ = 1/(2C) | large | small |
+| Penalty weight λ (∝ 1/C) | large | small |
 | Bias and variance | higher bias | higher variance |
 | The risk | underfitting | overfitting |
 
@@ -1978,8 +1980,10 @@ earlier today, $C$ now.
 
 Mind the direction. A large $\lambda$ means *more* regularisation; a large $C$ means
 *less*, and the previous slide says why: divided by $C$, the penalty weighs
-$\lambda = 1/(2C)$. ($k$ runs the other way from $C$: a larger $k$ is smoother.)
-scikit-learn's `C` in `LogisticRegression` follows the same inverted convention.
+$1/(2C)$ against the summed hinge, so $\lambda$ is proportional to $1/C$. ($k$ runs the
+other way from $C$: a larger $k$ is smoother.) scikit-learn's `C` in
+`LogisticRegression` follows the same inverted convention; there, against the mean log
+loss, $\lambda = 1/(2mC)$ exactly (lesson 4).
 
 The bias and variance rows are tendencies, not guarantees: the right $C$ is chosen
 by cross-validation.

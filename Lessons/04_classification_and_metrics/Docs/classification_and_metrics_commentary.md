@@ -1083,8 +1083,11 @@ rest of the lesson. (The six-counter model does better at the same 0.5 and still
 The slide says that lesson 3's regularisation is not only for regression.
 `LogisticRegression()` adds an L2 penalty, the sum of the squared coefficients, to the
 log loss without being asked: lesson 3's Ridge, on a classifier. Its strength is written
-$C$, the inverse of lesson 3's $\lambda$, $C = 1 / \lambda$, so a smaller $C$ means a
-stronger penalty; the default is $C = 1$. On the lesson's 6,000 training drives it
+$C$, which runs opposite to lesson 3's $\lambda$: a smaller $C$ means a stronger penalty;
+the default is $C = 1$. The exact relation depends on how each cost is normalised.
+scikit-learn minimises $\tfrac{1}{2}\lVert w\rVert^2 + C$ times the log losses *summed* over
+the $m$ training drives; divided by $Cm$ that is the *mean* log loss $J$ plus
+$\frac{1}{2mC}\lVert w\rVert^2$, so $\lambda = 1/(2mC)$, not $1/C$ (handout, section 4.3). On the lesson's 6,000 training drives it
 barely shows: the coefficient of reallocated sectors is 1.664 with the default and 1.690
 with `penalty=None` (notebook 1, section 6).
 

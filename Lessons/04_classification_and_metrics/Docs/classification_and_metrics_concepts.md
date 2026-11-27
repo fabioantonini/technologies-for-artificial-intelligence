@@ -63,7 +63,8 @@ direction: $u^\top H u \geq 0$ for every $u$. For this cost each term of that su
 $p(1-p)$ times a square. → § 4.3
 
 **The penalty, and C.** `LogisticRegression` adds lesson 3's L2 penalty to the log loss
-by default; its strength is $C = 1/\lambda$, so a smaller $C$ penalises harder. Without
+by default; its strength $C$ runs opposite to $\lambda$, so a smaller $C$ penalises
+harder (exactly, $\lambda = 1/(2mC)$ against the mean log loss). Without
 it, classes a line separates perfectly have no finite best weights. → § 4.3
 
 **Which line the cost chooses.** The boundary is the minimum of the cost, whatever

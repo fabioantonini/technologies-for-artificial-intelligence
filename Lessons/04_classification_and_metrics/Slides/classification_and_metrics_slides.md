@@ -996,7 +996,7 @@ vertical because sectors weigh far more than temperature, which only tilts it.
 
 # Logistic regression is penalised too
 
-- By default `LogisticRegression()` adds lesson 3's L2 penalty, Ridge's; C = 1 ÷ λ
+- By default `LogisticRegression()` adds lesson 3's Ridge penalty; smaller C, stronger penalty
 - Needed: if a line separates the classes, log loss falls for ever as the weights grow
 - 6,000 drives: sectors 1.664, against 1.690 with `penalty=None`
 - `penalty="l1"`: Lasso's zeros; C chosen by cross-validation (lesson 5)
@@ -1008,8 +1008,15 @@ minimised, and scikit-learn adds it to the log loss without being asked.
 
 The first bullet, read slowly: the default is an L2 penalty, the sum of the
 squared coefficients, exactly lesson 3's Ridge. The strength is written C, and
-C is the inverse of lesson 3's lambda: C = 1 ÷ λ. A small C means a strong
+C runs the opposite way to lesson 3's lambda: a small C means a strong
 penalty; the default is C = 1.
+
+If someone asks for the exact relation, it depends on how each cost is written.
+scikit-learn minimises one half of the squared coefficients plus C times the SUM
+of the log losses over the training drives. Divide by C times m and that becomes
+our J, the MEAN log loss, plus 1 over 2mC times the squared coefficients: lesson
+3's J plus lambda times the squares, with lambda = 1 ÷ (2mC). So C is not simply
+1 ÷ λ; the m and the 2 come from the normalisation. Handout section 4.3.
 
 Why a classifier needs it. Take two classes a line separates perfectly. Every
 drive is already on the right side, and log loss still falls if the weights
@@ -1028,7 +1035,7 @@ eight drives the same default cuts a coefficient by almost a third
 
 The last bullet: penalty="l1" is Lasso, with its exact zeros, and needs a
 solver that supports it, "saga" or "liblinear". C is a setting like lesson 3's
-lambda, so it is chosen by cross-validation, which lesson 5 builds.
+penalty, so it is chosen by cross-validation, which lesson 5 builds.
 
 A predictable slip: "regularisation is a regression technique". The reasoning
 is sound as far as it goes - that is where lesson 3 introduced it - but the
