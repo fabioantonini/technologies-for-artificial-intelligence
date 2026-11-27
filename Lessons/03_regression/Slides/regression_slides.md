@@ -941,7 +941,7 @@ absolute values; the next slide gives the two rules both of them need.
 - The **intercept is never penalised**: it is not a claim about any feature
 - Features **must be scaled first**, or the penalty is arbitrary
 - In code: `make_pipeline(StandardScaler(), Ridge(alpha=0.01))`
-- `alpha` is not λ: `Ridge` takes 2mλ, `Lasso` takes λ; on 21 days,
+- `alpha` ≠ λ: `Ridge` takes 2mλ, `Lasso` λ; on 21 days
   `alpha=0.01` is λ = 0.01 ÷ 42 ≈ 2.4 × 10⁻⁴
 
 ::: notes
