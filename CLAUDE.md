@@ -326,7 +326,7 @@ The ones so far:
 |---|---|
 | 1 | **77%** accuracy on coin-flip labels, from leakage alone |
 | 2 | **94 of 128** imputed rows borrowed a value from the test set |
-| 3 | **365** — the largest coefficient a penalty of 0.01 leaves, against billions without one |
+| 3 | **365** — `Ridge(alpha=0.01)` reduces the largest coefficient from approximately 3.1 billion to 365 |
 | 4 | **96.20%** accuracy from a model that finds none of the 76 failures |
 | 5 | **0.885 to 1.000** — 200 legitimate splits of the same data, one of them reporting a perfect classifier |
 | 6 | **0.613 to 0.947** — a linear model stuck exactly at the baseline where a kernel reaches the noise ceiling |
@@ -359,14 +359,17 @@ authority; check it before introducing a letter.
 | $m$ | number of examples | throughout |
 | $n$ | number of features | throughout |
 | $\alpha$ | **learning rate**, and nothing else | 3, 9 |
-| $\lambda$ | **regularisation strength** (scikit-learn spells it `alpha`) | 3, 6, 9 |
+| $\lambda$ | **regularisation strength**: $J + \lambda\lVert w\rVert^2$ (Ridge), $J + \lambda\lVert w\rVert_1$ (Lasso), with $J = \text{SSE}/(2m)$ in lesson 3. scikit-learn's argument `alpha` (code type, never the symbol $\alpha$) is **not** $\lambda$: `Ridge` takes `alpha` $= 2m\lambda$, `Lasso` takes `alpha` $= \lambda$. Experiments are quoted by the `alpha` they pass. `C` (lessons 4, 6) runs opposite to $\lambda$; any exact conversion names its loss normalisation | 3, 4, 6, 9 |
 | $J$ | the cost being minimised | throughout |
 | $L$ | the loss on a single example | 1, 3, 4 |
 | $\mathcal{D}$ | the unknown data distribution | 1, 5 |
 | $R$, $\hat{R}$ | expected risk, empirical risk | 1, 5 |
 
 Lesson 3 originally used $\alpha$ for both the learning rate and the penalty, a
-few pages apart. That is the failure this table exists to prevent.
+few pages apart. That is the failure this table exists to prevent. Until 27 November
+2026 the course also wrote "`Ridge(alpha=0.01)` is $\lambda = 0.01$", which is false for
+the cost $J$ it defines (the factor is $2m$); `Course/regularisation_notation_note.md`
+is the clarification prepared for students.
 
 ### Intuition comes before the symbols
 

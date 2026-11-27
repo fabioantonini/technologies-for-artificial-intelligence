@@ -42,6 +42,12 @@ handout, and both can agree while the notebook beside them says something else.
 `m` is the number of examples, `n` the number of features, `α` the learning rate, `λ`
 the penalty. Slips are invisible one document at a time.
 
+> **Caught in lesson 3 (27 Nov 2026):** four artefacts said "`Ridge(alpha=0.01)` is
+> $\lambda = 0.01$", while the handout's own cost $J = \text{SSE}/(2m)$ makes `Ridge`'s
+> `alpha` equal to $2m\lambda$ (Lasso's `alpha` is $\lambda$). A penalty value means something only beside its cost:
+> check every λ, `alpha` and `C` against the objective it belongs to, and quote
+> experiments by the scikit-learn value they pass.
+
 > **Caught in lesson 1:** slide notes said the standard error "falls as one over root
 > n" where they meant `m`; the quiz wrote the empirical risk as `(1/n) Σ`.
 
