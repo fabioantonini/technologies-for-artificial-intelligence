@@ -79,24 +79,24 @@ column only. Report whether it helped.
 
 ### 4. Choose a penalty — without using the test set
 
-Fit `Ridge` for at least six values of the penalty strength λ — set through the
+Fit `Ridge` for at least six values of the penalty strength $\lambda$ — set through the
 `alpha=` argument in scikit-learn, which for `Ridge` is $2m\lambda$ (handout Section
 6.1) — spanning several orders of magnitude.
 
-You may **not** choose λ by looking at test performance. Instead, hold out a
-**validation** set from your training data, choose λ on that, and only then
+You may **not** choose $\lambda$ by looking at test performance. Instead, hold out a
+**validation** set from your training data, choose $\lambda$ on that, and only then
 report the test score for your chosen model.
 
-**Answer in a paragraph:** why is choosing λ on the test set a problem, given
+**Answer in a paragraph:** why is choosing $\lambda$ on the test set a problem, given
 that you would only look at it once? This is Lesson 1's argument applied, and
 Lesson 5 will give you better machinery — the point today is to feel why it is
 needed.
 
 ### 5. Ridge against Lasso
 
-Fit `Lasso` at a λ that removes at least two features.
+Fit `Lasso` at a $\lambda$ that removes at least two features.
 
-Report which features survived and in what order they were dropped as λ rose.
+Report which features survived and in what order they were dropped as $\lambda$ rose.
 
 **Answer in a sentence:** does the surviving set match what you would have
 guessed from the data, and what would change if you had scaled differently?
@@ -134,7 +134,7 @@ A single notebook named `exercise03.ipynb` that:
 
 | Criterion | Weight | What earns marks |
 |---|---|---|
-| **Methodological correctness** | 40% | λ chosen without touching the test set; preprocessing inside the pipeline; scaling before regularisation; no leakage |
+| **Methodological correctness** | 40% | $\lambda$ chosen without touching the test set; preprocessing inside the pipeline; scaling before regularisation; no leakage |
 | **Implementation** | 25% | Runs clean and reproducible; residual plots that support the argument |
 | **Interpretation** | 35% | Task 6 done seriously: coefficients defended or doubted with reasons, not restated |
 
@@ -145,7 +145,7 @@ which coefficients mean anything beats a better one presented uncritically.
 
 | Problem | Effect |
 |---|---|
-| λ chosen by test-set performance | Methodology capped at 40% |
+| $\lambda$ chosen by test-set performance | Methodology capped at 40% |
 | Regularisation applied to unscaled features | Methodology capped at 50% |
 | Notebook does not run in the course image | Nothing to discuss at the exam |
 

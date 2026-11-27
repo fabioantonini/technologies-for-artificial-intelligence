@@ -1969,7 +1969,7 @@ zero is where support vectors come from.
 | A unit of slack costs | little | a lot |
 | The slab (2/‖w‖) | wide | narrow |
 | Training points left wrong | more | fewer |
-| Penalty weight λ (∝ 1/C) | large | small |
+| Penalty weight $\lambda$ ($\propto 1/C$) | large | small |
 | Bias and variance | higher bias | higher variance |
 | The risk | underfitting | overfitting |
 
