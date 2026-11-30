@@ -225,8 +225,15 @@ origin, such as $a = 0.32$, $b = 0.47$, where $a + b$ is only 0.79.
 
 *Left: the sensors as measured, which no line separates. Right: the same
 sensors as the two hidden units see them. Look at where the clouds went: the
-correctable ones to $(1, 0)$ and $(0, 1)$, the others together at the origin,
-and now one line separates them.*
+correctable ones onto two segments, one along each axis, the others together
+at the origin, and now one line separates them.*
+
+The cloud centres land at $(1, 0)$ and $(0, 1)$, but the sensors around them do
+not: on the $h_1$ axis, $h_1 = a + b - 1$ still varies with the drifts, so each
+correctable cloud becomes a segment along one axis, where only one unit fires.
+Notebook 01 counts where the 800 sensors land: of the 400 correctable ones, 199
+on the $h_1$ axis, 199 on the $h_2$ axis and 2 at the origin; of the 400 others,
+397 at the origin, where both units are off.
 
 That picture is the central idea of the lesson. **The hidden layer did not
 classify anything. It moved the data** into new coordinates where the output
@@ -289,7 +296,12 @@ problem, with all 800 sensors used for training and scoring.
 ![](drift_boundaries.png)
 
 *Run 0 at each size. Look at the left panel: with two units, training
-walled off three of the four clouds and stopped there, at 0.74.*
+walled off three of the four clouds and stopped there, at 0.7425.*
+
+Notebook 01 counts the misses of that two-unit run: 206 of the 800, the 200
+sensors of the lower-right cloud, which is entirely on the wrong side, and 6 at
+the edge of the lower-left one. That leaves 594 right, and
+$594 / 800 = 0.7425$.
 
 **The predictable mistake.** It is natural to think that if two units *can*
 solve a problem, training two units will. Section 3.2 shows two units can; the
@@ -342,10 +354,42 @@ black. Each hidden unit outputs zero on one side of its line and a value that
 grows with the distance on the other. Look at where the lines meet the black
 boundary: at its corners, not along its sides.*
 
-Why the corners? Between two gold lines the same hidden units are on, so the
-output's weighted sum is a flat plane there and the boundary is a straight
-side; crossing a line switches one unit on or off, the plane tilts, and the
-boundary turns a corner. Notebook 01 counts the lines that cross the region the
+Why the corners? In four steps.
+
+1. Each hidden unit outputs 0 on one side of its line and a value growing with
+   the distance on the other.
+2. The lines cut the plane into **cells**. Inside one cell the same units are
+   on, so the output's weighted sum $z = \sum_j v_j h_j + c$ is a sum of linear
+   functions of the inputs, itself linear: read $z$ as a height above the
+   plane, and inside a cell it is a flat, tilted plane.
+3. The boundary is where $z = 0$. A tilted plane crosses height 0 along a
+   straight line, so inside a cell the boundary is a straight side.
+4. Crossing a line switches one unit on or off, $z$ changes formula, and the
+   boundary changes direction: a corner, always on a line.
+
+**Worked example: a diamond from four units.** Take two inputs and four ReLU
+units, $h_1 = \max(0, x_1)$, $h_2 = \max(0, -x_1)$, $h_3 = \max(0, x_2)$,
+$h_4 = \max(0, -x_2)$, and the output $z = 1 - h_1 - h_2 - h_3 - h_4$. The units'
+lines are $x_1 = 0$ and $x_2 = 0$, which cut the plane into four cells, the
+quadrants. The rule: in each cell, keep the units that are on and substitute.
+
+| cell | units on | $z = 1 - h_1 - h_2 - h_3 - h_4$ |
+|---|---|---|
+| $x_1 > 0$, $x_2 > 0$ | $h_1 = x_1$, $h_3 = x_2$ | $1 - x_1 - x_2$ |
+| $x_1 < 0$, $x_2 > 0$ | $h_2 = -x_1$, $h_3 = x_2$ | $1 - (-x_1) - x_2 = 1 + x_1 - x_2$ |
+| $x_1 < 0$, $x_2 < 0$ | $h_2 = -x_1$, $h_4 = -x_2$ | $1 + x_1 + x_2$ |
+| $x_1 > 0$, $x_2 < 0$ | $h_1 = x_1$, $h_4 = -x_2$ | $1 - x_1 + x_2$ |
+
+In every cell $z$ is a tilted plane and $z = 0$ is a straight side: in the
+first, $x_1 + x_2 = 1$, from $(1, 0)$ to $(0, 1)$. Together the four rows say
+$z = 1 - |x_1| - |x_2|$, and the accepted region $z > 0$ is the diamond
+$|x_1| + |x_2| < 1$, with its corners at $(\pm 1, 0)$ and $(0, \pm 1)$: exactly
+where the boundary crosses the lines $x_1 = 0$ and $x_2 = 0$. One point to
+check: $(0.3, 0.2)$ is in the first cell, $z = 1 - 0.3 - 0.2 = 0.5 > 0$,
+accepted. What it means: four lines, two corners on each of the two lines that
+cross the region, four sides.
+
+Notebook 01 counts the lines that cross the region the
 network accepts: four, all within 0.19 of the centre and with negative output
 weights, each crossed twice, which makes the eight corners. The other four lie
 1.84 to 4.38 from the centre; they are on throughout the region, tilt the
@@ -401,12 +445,27 @@ It is small when $\hat{y}$ is close to $y$ and grows without limit as a
 confident prediction turns out wrong. For ten classes it becomes
 $-\log(\text{probability given to the true class})$.
 
+**Loss and cost.** $L$ is the loss on one example. Training minimises the
+**cost** $J$ of a mini-batch, the average of the losses of its $B$ examples:
+
+$$J = \frac{1}{B}\sum_{i=1}^{B} L_i, \qquad \frac{\partial J}{\partial w} = \frac{1}{B}\sum_{i=1}^{B} \frac{\partial L_i}{\partial w}$$
+
+Since $J$ is an average, its gradient is the average of the examples'
+gradients: each example gives every weight its own blame, and the step uses
+their mean. An average rather than a sum keeps the step the same size whatever
+the mini-batch size. `MLPClassifier` also adds to $J$ a small penalty on the
+size of the weights, lesson 3's Ridge idea, with `alpha` $= 0.0001$ by default;
+it barely moves the numbers of this lesson.
+
 ### 4.3 One gradient step on one unit
 
-Each weight moves against its **gradient**, the slope of the loss with respect
+Each weight moves against its **gradient**, the slope of the cost with respect
 to that weight, scaled by the learning rate $\alpha$ (lesson 3):
 
-$$w \leftarrow w - \alpha \frac{\partial L}{\partial w}$$
+$$w \leftarrow w - \alpha \frac{\partial J}{\partial w}$$
+
+This section works with a mini-batch of one example, so $J = L$; the end of the
+section takes two.
 
 For one sigmoid unit with the cross-entropy loss, the chain rule gives a
 strikingly simple result. Write $z = w_1 x_1 + w_2 x_2 + b$ and
@@ -421,7 +480,10 @@ $$\frac{\partial L}{\partial w_j} = (\hat{y} - y)\, x_j, \qquad \frac{\partial L
 
 In words: **the blame for the output is the prediction minus the truth, and
 each weight's blame is that times the input it carried.** It is lesson 4's
-logistic regression gradient, for one example.
+logistic regression gradient, for one example. The formula is for one sigmoid
+unit: logistic regression, or the output unit of a network, whose weights are
+$W^{[2]}$ and whose inputs $x_j$ are the hidden activations $a_j$. How the
+weights of $W^{[1]}$ get their blame is section 4.4.
 
 ![](one_unit_step.png)
 
@@ -433,9 +495,10 @@ label 0.*
 $x = (1, 1)$ whose true label is $y = 0$. Forward: $z = 2$,
 $\hat{y} = \sigma(2) = 0.881$, loss $L = -\log(1 - 0.881) = 2.127$. Blame:
 $\hat{y} - y = 0.881$, and since both inputs are 1, every weight's blame is
-0.881. A step with $\alpha = 0.5$ moves each by $0.5 \times 0.881 = 0.440$:
-$w_1 \to 0.5596$, $w_2 \to 1.5596$, $b \to -1.4404$ (the figure rounds them to
-three decimals). The new $z$ is $0.5596 + 1.5596 - 1.4404 = 0.679$ and the new
+0.881. A step with $\alpha = 0.5$, new $=$ old $- \alpha \times$ blame, moves
+each by $0.5 \times 0.8808 = 0.4404$: $w_1 = 1 - 0.4404 = 0.5596$,
+$w_2 = 2 - 0.4404 = 1.5596$, $b = -1 - 0.4404 = -1.4404$ (the figure rounds
+them to three decimals). The new $z$ is $0.5596 + 1.5596 - 1.4404 = 0.679$ and the new
 prediction $\sigma(0.679) = 0.663$: closer to 0, with loss down to 1.089.
 
 Here every input is 1, so "times its input" is invisible. The point
@@ -444,6 +507,24 @@ blames are $0.5 \times 1$, $0.5 \times 0$ and $0.5 \times 1$. With
 $\alpha = 0.5$, $w_1 \to 0.75$, $b \to -1.25$, and $w_2$ stays at 2: its input
 was 0, it took no part in the prediction and takes no blame. The new prediction
 is $\sigma(-0.5) = 0.378$.
+
+**A mini-batch of many examples.** The step above used a mini-batch of one
+example. With more, each example gets its own forward pass and its own blame
+for every weight, **the blame from one example**; each weight averages them,
+**the mini-batch's blame**, which is $\partial J / \partial w$; then one step
+is taken with it. Two points, both labelled 0, on the same unit:
+
+| point $x$ | $z = x_1 + 2x_2 - 1$ | blame at $z$, $\hat{y} - y$ | blame of $w_1$, $\times x_1$ | blame of $w_2$, $\times x_2$ | blame of $b$, $\times 1$ |
+|---|---|---|---|---|---|
+| $(1, 1)$ | $1 + 2 - 1 = 2$ | $\sigma(2) - 0 = 0.881$ | $0.881 \times 1 = 0.881$ | $0.881 \times 1 = 0.881$ | $0.881$ |
+| $(0, 1)$ | $0 + 2 - 1 = 1$ | $\sigma(1) - 0 = 0.731$ | $0.731 \times 0 = 0$ | $0.731 \times 1 = 0.731$ | $0.731$ |
+| mini-batch's blame | | | $(0.881 + 0)/2 = 0.440$ | $(0.881 + 0.731)/2 = 0.806$ | $(0.881 + 0.731)/2 = 0.806$ |
+
+One step with $\alpha = 0.5$: $w_1 = 1 - 0.5 \times 0.440 = 0.780$,
+$w_2 = 2 - 0.5 \times 0.806 = 1.597$, $b = -1 - 0.5 \times 0.806 = -1.403$.
+What it means: $w_1$ moves half as far as it did with $(1, 1)$ alone, because the
+second point carried $x_1 = 0$ and gave it no blame; training on the sensors
+does the same with 200 examples at a time.
 
 ### 4.4 Backpropagation: the blame flows backwards
 
@@ -458,7 +539,9 @@ it further back the same way.
 
 *The backward sweep. Look at the direction of the arrows: the error starts at
 the output and travels back along the same connections the forward pass used,
-so one sweep gives every weight its blame.*
+so one sweep gives every weight its blame. The inputs are data and are not
+updated. With a mini-batch, as the bottom line says: one sweep per example,
+each weight's blames averaged, then one step.*
 
 **Worked example: one backward sweep, every number.** The hand-built drift
 network of section 3.2 sees the sensor $a = 1.5$, $b = -0.1$: opposite signs, so
@@ -469,18 +552,30 @@ $-\log(1 - 0.953) = 3.049$.
 
 ![](backprop_by_hand.png)
 
-*The backward sweep with its numbers. Look at step 3: unit 2 was off, its
-ReLU's slope is 0, so it receives no blame and learns nothing from this
-sensor.*
+*The backward sweep with its numbers. Look at the four factors on the right:
+each is read off a formula of the forward pass, and their product is the
+blame of the weight from $a$ into unit 1.*
 
-Backward, in four steps:
+Backward, by the chain rule. Take the weight $w$ from $a$ into unit 1. It
+reaches the loss along one path: $w$ changes $z_1$, $z_1$ changes $h_1$, $h_1$
+changes $z$, $z$ changes $L$. The chain rule multiplies the rates along it:
 
-| step | rule | numbers |
+$$\frac{\partial L}{\partial w} = \frac{\partial L}{\partial z} \cdot \frac{\partial z}{\partial h_1} \cdot \frac{\partial h_1}{\partial z_1} \cdot \frac{\partial z_1}{\partial w}$$
+
+| factor | read off | value |
 |---|---|---|
-| 1. output | $\hat{y} - y$ | $0.953 - 0 = 0.953$ |
-| 2. back to each hidden unit | output blame $\times$ its outgoing weight | $0.953 \times 10 = 9.53$ |
-| 3. through the ReLU | $\times$ slope: 1 if on, 0 if off | unit 1: $9.53$; unit 2: $0$ |
-| 4. each weight | its unit's blame $\times$ its input | unit 1: $9.53 \times 1.5 = 14.29$, $9.53 \times (-0.1) = -0.95$, bias $9.53$; output: $0.953 \times 0.4 = 0.381$, $0.953 \times 0 = 0$ |
+| $\partial L / \partial z$ | section 4.3: $\hat{y} - y$ | $0.953 - 0 = 0.953$ |
+| $\partial z / \partial h_1$ | $z = 10h_1 + 10h_2 - 1$ | $10$ |
+| $\partial h_1 / \partial z_1$ | the ReLU: slope 1 if on, 0 if off | $1$, since $z_1 = 0.4 > 0$ |
+| $\partial z_1 / \partial w$ | $z_1 = w a + 1 \cdot b - 1$ | $a = 1.5$ |
+| product | | $0.953 \times 10 \times 1 \times 1.5 = 14.29$ |
+
+The other weights into unit 1 share the first three factors,
+$0.953 \times 10 \times 1 = 9.53$, and differ only in the last: the weight from
+$b$ gets $9.53 \times (-0.1) = -0.95$, the bias $9.53 \times 1 = 9.53$. The
+output weight's path is one factor shorter: $0.953 \times h_1 = 0.953 \times 0.4
+= 0.381$, and $0.953 \times h_2 = 0$. Unit 2 is off, its ReLU factor is 0, so
+none of its weights gets any blame from this sensor.
 
 A step with $\alpha = 0.01$ (small, because the output weight of 10 made the
 hidden blames large): $w \to 1 - 0.01 \times 14.29 = 0.857$,
@@ -494,15 +589,17 @@ correctable. Notebook 02 asks TensorFlow for the same gradients with
 `tf.GradientTape`, which records the forward pass and runs it backwards, and
 prints the same numbers.
 
-Two facts make backpropagation practical. One backward sweep costs about as
-much arithmetic as one forward pass, so a gradient for every weight costs
-roughly one more prediction. The naive alternative, nudging one weight at a
+In general, a weight's blame is the chain rule along its path:
+$(\hat{y} - y) \times$ the weights crossed on the way back $\times$ the slope
+of each activation crossed $\times$ the input the weight carried. Two facts
+make backpropagation practical. Going from the output back, every factor shared
+by several weights, like the 9.53, is computed once, so one backward sweep
+costs about as much arithmetic as one forward pass, and a gradient for every
+weight costs roughly one more prediction. The naive alternative, nudging one weight at a
 time and running the forward pass again to see the loss move, costs one
 forward pass per weight: 33 for the eight-unit sensor network
 ($2 \times 8 + 8$ into the hidden layer, $8 + 1$ into the output), millions for
-a large one. Backpropagation avoids it by computing each unit's blame once and
-reusing it for every weight entering the unit, as 9.53 was reused three times.
-And the libraries do it for you: `MLPClassifier` and Keras both run
+a large one. And the libraries do it for you: `MLPClassifier` and Keras both run
 backpropagation inside `fit`.
 
 ---
@@ -528,8 +625,10 @@ pixel is divided by 16 so it lies between 0 and 1.
 ![](digit_network.png)
 
 *The network drawn: one image unrolled into 64 inputs, 32 ReLU units, 10
-outputs, one per digit. Every line is one weight. Look under each column for
-the line of Keras that creates it.*
+outputs, one per digit. Every line is one weight. Look at the column titles:
+the two columns that hold weights are the two `Dense` layers, the hidden layer
+and the output layer; the inputs have no weights. Under each column is the line
+of Keras that creates it.*
 
 ```python
 model = keras.Sequential([
@@ -543,7 +642,11 @@ history = model.fit(X_train, y_train, validation_data=(X_val, y_val),
                     epochs=60, batch_size=32)
 ```
 
-`Dense` is a layer in which every unit sees every input. Keras is the
+`Dense` is a layer in which every unit sees every input. "One hidden layer"
+and "two `Dense` layers" describe the same network: the first counts only the
+hidden layers, Keras counts every layer with weights, the output layer
+included. `keras.Input` is not a layer of units; it only says that 64 numbers
+come in. Keras is the
 interface; underneath it **TensorFlow** does the arithmetic and computes the
 gradients (notebook 02 has one cell in plain TensorFlow). `compile` chooses the
 loss, cross-entropy for integer class labels, and the optimiser. `fit` runs the
@@ -712,15 +815,22 @@ training can fix.
 
 *The same network, two hidden layers of 64 trained with plain stochastic
 gradient descent (SGD) on the 1,077 training digits for 60 epochs, at three
-learning rates, one run each, scored on the 360 validation digits.
-Look at the right panel: at $\alpha = 0.001$ accuracy is still climbing when
-training stops, at 0.5 it settles high, at 2.0 it never leaves 0.1.*
+learning rates, one run each. Left: the training loss; right: the accuracy on
+the 360 validation digits, after every epoch. Look at the right panel: at
+$\alpha = 0.001$ accuracy is still climbing when training stops, at 0.5 it
+settles high, at 2.0 it stays on the dotted line, 0.1, what answering the same
+digit for every image scores.*
 
-| learning rate $\alpha$ | final training loss | validation accuracy |
-|---|---|---|
-| 0.001 | 2.0456 | 0.4806 |
-| 0.5 | 0.0007 | **0.9722** |
-| 2.0 | 2.3195 | 0.1000 |
+The network is a little larger than section 5.2's, two hidden layers of 64, and
+the optimiser changes: plain **stochastic gradient descent (SGD)**, lesson 3's
+update applied per mini-batch, with one $\alpha$ for every weight, so the
+learning rate alone decides how long each step is.
+
+| learning rate $\alpha$ | final training loss | training accuracy | validation accuracy |
+|---|---|---|---|
+| 0.001 | 2.0456 | 0.4689 | 0.4806 |
+| 0.5 | 0.0007 | 1.0000 | **0.9722** |
+| 2.0 | 2.3195 | 0.0984 | 0.1000 |
 
 Too large, and the first steps throw the network into a region it never
 leaves. Notebook 03 looks inside: at $\alpha = 2.0$, 49 of the 64 units of the
@@ -731,7 +841,9 @@ image the same answer, a 4, right on the 36 fours among the 360 validation
 images, 0.1000, at a loss of 2.3195, close to $\ln 10 = 2.303$, the loss of
 giving every digit one tenth. (At 0.5, 10 of the 64 first-layer units also
 end dead, which costs a little capacity and nothing more.) Too small, and the
-network is still learning when the epochs run out.
+network is still learning when the epochs run out: at $\alpha = 0.001$ the
+training loss goes from 2.0977 at epoch 50 to 2.0456 at epoch 60, still
+falling.
 
 Learning rates do not carry over between optimisers: section 5.2 trains with
 Adam at 0.001 and it works, because Adam adapts each weight's step; here, with
@@ -742,7 +854,9 @@ training and the validation data, which is exactly what a network *too small*
 looks like, and the natural response is to make the network bigger. That
 reasoning is sound in general: low training accuracy is the usual sign of a
 model too simple. Here it is the wrong fix: the same network reaches 0.9722
-at $\alpha = 0.5$. **Try learning rates a factor of ten apart, 0.001, 0.01,
+at $\alpha = 0.5$. What tells the two apart is the loss curve: a rate too small
+leaves the loss still falling when training stops, a network too small
+flattens out on a plateau. **Try learning rates a factor of ten apart, 0.001, 0.01,
 0.1, 1, before changing the network**: multiplications, not additions, because
 the right rate can lie anywhere across several orders of magnitude.
 
@@ -765,19 +879,38 @@ confident about the validation images it gets wrong. An image's loss is
 $-\log$ of the probability given to its true class, so the surer the network
 is of a wrong answer the higher it goes: a probability of 0.10 costs
 $-\log 0.10 = 2.30$, one of 0.01 costs $-\log 0.01 = 4.61$. The network keeps
-getting about the same images wrong, about 19 of 360, and grows more convinced
-it is right. Lesson 5 saw overfitting grow with the complexity of the model;
+getting the same images wrong and grows more convinced it is right: notebook 03
+finds 21 of the 360 wrong at epoch 13, 19 at epoch 200, 18 at both, and on
+those 18 the mean loss rises from 2.72 to 4.72. The images it gets right cost
+almost nothing at either epoch, so the wrong ones push the average up, while
+the accuracy, which only counts them, does not move. The overfitting itself is
+the gap between training and validation, 1.000 against 0.9472; the rising
+validation loss says when it starts. Lesson 5 saw overfitting grow with the complexity of the model;
 here the model is fixed and it grows with the epochs, which is what makes
 stopping at the right epoch a remedy.
 
 ### 6.3 Two remedies
 
 **Early stopping** watches the validation loss and stops when it has not
-improved for a set number of epochs (25 here), keeping the weights from the best
-epoch. **Dropout**, during training, zeroes a random 40% of the hidden
-activations, drawn afresh for each example, and scales the rest up by $1/0.6$
-so their total is unchanged on average; no unit can rely on any particular
-other one. For predictions dropout is off. Both are **regularisation** in
+improved for a set number of epochs, 25 here (`patience=25`), then puts back
+the weights of the best epoch (`restore_best_weights=True`). It waits rather
+than stopping at the first rise because the curve is noisy: a rise can be one
+bad step from which the network recovers, like the spike at epoch 8 in section
+6.1. It puts the weights back because, when it stops, the network is 25 epochs
+past its best.
+
+**Dropout**, during training, switches off a random 40% of the hidden units,
+setting their outputs to 0, with a new random draw for every example: each
+image of a mini-batch has its own 40% switched off, and when the same image
+comes back the next epoch, another 40% is. The rest are scaled up by $1/0.6$ so
+their total is unchanged on average. For predictions dropout is off. An
+intuition: a team in which, every day, 40% of the members are absent at random.
+Nobody can be the only one who knows something, so every skill ends up shared.
+Memorising 300 answers needs precise combinations of particular units; with a
+random 40% missing each time those combinations do not hold, while broader
+features learned by many units do. A second reading, from lesson 7: each
+example trains a different thinned network, and prediction uses all the units
+together, much as a random forest averages many trees. Both are **regularisation** in
 lesson 3's sense: they limit what the network can memorise without changing
 the data.
 
@@ -786,8 +919,9 @@ the data.
 *Dropout on a small network with two hidden layers of five. Look at the first
 two panels: a different two units of each layer are off for each training
 example; at prediction time every unit works.*
- Three
-runs each, scored on the test images, which nothing here was chosen against:
+
+Three runs each, scored on the test images, which nothing here was chosen
+against:
 
 | method | test accuracy | sd over 3 runs | epochs run |
 |---|---|---|---|
@@ -796,15 +930,16 @@ runs each, scored on the test images, which nothing here was chosen against:
 | early stopping + dropout 0.4 | 0.9481 | 0.0035 | 50.3 |
 
 Read the spread before the means, as lesson 5 taught. The best and worst rows
-differ by 0.0055, under two standard deviations of the runs: with three runs we
-see no clear difference between the three methods, and cannot rank them. What
-early stopping certainly
-bought is time, 39 epochs instead of 200. With a patience of 25 the epochs run
-are the best epoch plus 25: $39 - 25 = 14$, in line with the minimum at epoch 13
-of section 6.2; with dropout $50.3 - 25 \approx 25$, because dropout slows
-learning. The spreads are small too: one image of 360 is $1/360 = 0.0028$ of
-accuracy, so 0.0013 and 0.0035 are half an image and a little over one, from
-three runs each.
+differ by $0.9481 - 0.9426 = 0.0055$, about 2 images of the 360, less than two
+standard deviations of the runs, $2 \times 0.0035 = 0.0070$: with three runs we
+cannot rank the three methods. Here the remedies do not improve the accuracy
+measurably; what they certainly buy is time, 39 epochs instead of 200. With a
+patience of 25 the epochs run are the best epoch plus 25: $39 - 25 = 14$, in
+line with the minimum at epoch 13 of section 6.2. The third row is early
+stopping and dropout together, not dropout alone: $50.3 - 25 \approx 25$,
+because dropout slows the memorising. One image of 360 is $1/360 = 0.0028$ of
+accuracy, so the standard deviations 0.0013 and 0.0035 are half an image and a
+little over one: three runs are too few to read anything into the difference.
 
 ### 6.4 Activations, and six layers that did not learn
 
@@ -812,7 +947,9 @@ three runs each.
 
 *Left: the sigmoid and the ReLU. Right: their slopes. Look at the dotted line:
 the sigmoid's slope is never above 1/4; the ReLU's is 1 wherever the unit is
-active.*
+active. The line underneath says why the slope matters: a weight's blame is
+$(\hat{y} - y)$ times the weights, the activation slopes and its input, one
+slope for every layer the blame crosses (section 4.4).*
 
 Section 4.4's backward sweep multiplies the blame by the activation's slope at
 every layer. With sigmoids that slope is at most 0.25, so along a path through
@@ -828,7 +965,11 @@ enough.
 
 A ReLU unit, in turn, learns nothing from an example for which it is off,
 since its slope there is 0; but it is on for other examples, and learns from
-those. The risk is a unit off for every example, which is dead for good
+those. For each example it either passes the blame whole, when on, or stops it,
+when off; it never shortens it a little at every layer, as the sigmoid does.
+So the ReLU removes the small slope, not every cause of a vanishing gradient:
+the weights still multiply the blame, and the risk is a unit off for every
+example, which is dead for good
 (section 6.1). A common fix is the **leaky ReLU**, with a small slope, such as
 0.01, for negative $z$.
 
@@ -841,7 +982,15 @@ classes, for all 80 epochs.*
 The sigmoid network ends at **0.1000**; the same network with ReLU ends at
 **0.9611**. The claim is about this experiment, plain SGD at 0.1 for 80
 epochs: better starting weights or another optimiser can rescue a sigmoid
-network, but the ReLU removes the cause, which is why deep networks use it.
+network (Adam, for one, divides each weight's step by the recent size of its
+gradient, so it takes longer steps where the blame is small), but the ReLU
+removes the cause, which is why deep networks use it.
+
+**The predictable mistake.** "The sigmoid network started badly; with another
+seed it would learn." It is natural after section 6.1, where the dead units at
+$\alpha = 2.0$ came from the first, too-long steps. Here the cause does not
+depend on the start: every layer multiplies the blame by a slope of at most
+1/4, whatever the seed.
 Lesson 10 meets the problem again in deeper networks.
 
 ### 6.5 Shuffle the pixels: nothing notices

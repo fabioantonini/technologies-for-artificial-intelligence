@@ -88,15 +88,19 @@ once. → § 4.1
 **Cross-entropy loss.** Lesson 4's log-loss: small when the prediction is close to the
 truth, large when a confident prediction is wrong. → § 4.2
 
-**Gradient step.** Each weight moves against the slope of the loss with respect to it,
-scaled by the learning rate. → § 4.3
+**Cost.** The loss L is for one example; the cost J of a mini-batch is the average of
+its examples' losses, so its gradient is the average of their gradients: each example
+gives every weight its own blame, and the step uses their mean. → § 4.2, § 4.3
+
+**Gradient step.** Each weight moves against the slope of the cost with respect to it,
+scaled by the learning rate: new = old − learning rate × blame. → § 4.3
 
 **The blame on one unit.** For a sigmoid unit with cross-entropy, prediction minus truth;
 each weight's share is that times the input it carried. → § 4.3
 
-**Chain rule.** A change passed through two links is multiplied by both: the blame of a
-weight is the blame of its unit's weighted sum times the input the weight carried.
-→ § 4.3
+**Chain rule.** A change passed through several links is multiplied by the rate of
+each: a weight's blame is the product of the rates along its path to the loss, the
+last one being the input the weight carried. → § 4.3, § 4.4
 
 **Backpropagation.** The chain rule applied layer by layer from the output back, giving
 every weight its blame in one backward sweep, for about the cost of one forward pass.
@@ -115,7 +119,8 @@ and an optimiser, then `fit`. → § 5.2
 gradients; `tf.GradientTape` records a forward pass and runs it backwards. → § 4.4,
 § 5.2
 
-**Dense layer.** A layer in which every unit sees every input. → § 5.2
+**Dense layer.** A layer in which every unit sees every input. A network with one
+hidden layer has two: the hidden layer and the output layer. → § 5.2
 
 **Adam.** Adaptive moment estimation: gradient descent with momentum, a running average
 of recent gradients, and a step scaled for each weight by the recent size of its own
@@ -138,11 +143,11 @@ linear model first. → § 5.5
 **Memorising.** A network with far more weights than examples can store its training
 answers; the validation loss shows it before the accuracy does. → § 6.2
 
-**Early stopping.** Stop when the validation loss has not improved for a while, and keep
-the best weights seen. → § 6.3
+**Early stopping.** Stop when the validation loss has not improved for a set number of
+epochs, the patience, and put back the weights of the best epoch. → § 6.3
 
-**Dropout.** During training, zero a random fraction of the hidden activations, afresh
-for each example, and scale up the rest, so no unit relies on another; off for
+**Dropout.** During training, switch off a random fraction of the hidden units, a new
+draw for every example, and scale up the rest, so no unit relies on another; off for
 predictions. Like early stopping, a form of regularisation. → § 6.3
 
 **Dead ReLU.** A ReLU unit that outputs zero for every training example: its slope is
@@ -151,7 +156,7 @@ small slope for negative inputs to avoid it. → § 6.1, § 6.4
 
 **Vanishing gradient.** The blame shrinks at every layer it passes back through; with
 sigmoids, whose slope is at most a quarter, a deep stack trained with plain gradient
-descent may not learn at all. → § 6.4
+descent may not learn at all. The ReLU removes the small slope, not every cause. → § 6.4
 
 **Shuffled pixels.** A dense network has no built-in notion of which pixel is next to
 which, so a consistent shuffle changes nothing it can see. → § 6.5

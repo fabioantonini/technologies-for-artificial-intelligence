@@ -151,11 +151,11 @@ both.
 | 3 | One line on a disc: v = −2.70 − 0.14u, 0.5507 against 0.5480 | *What one line is worth*; *No line encloses a region* |
 | 4 | The hand-built network, 0.9938; without the ReLU, z = −21 for every sensor and 0.5000 | *Two units, written down rather than trained*; *Without the ReLU, two layers are one* |
 | 5 | The new coordinates: one line on (h₁, h₂) scores 0.9738 | *What the hidden layer actually did*; *The hidden layer classified nothing* |
-| 6 | Two units from eight starts: two reach 0.9938, five stop near 0.74, one at 0.5000 | *Letting training find the weights*; *Two units can; training often misses them* |
+| 6 | Two units from eight starts: two reach 0.9938, five stop near 0.74, one at 0.5000 | *Letting training find the weights*; *Two units are enough, but training often misses the solution* |
 | 7 | Eight hidden lines: 4 cross the accepted region, 8 corners | *The boundary at 1, 2, 4 and 8 units*; *Each hidden unit is a line* |
 | 8 | Mini-batches on the sensors: 12 per epoch, 11 of 200 and one of 50 | *Mini-batches and epochs* |
 | 9 | One gradient step, at (1, 1) and at (1, 0): w₂'s blame is 0.5 × 0 | *The loss and the gradient step*; *Reading the step* |
-| 10 | Backpropagation by hand, 14.29 and −0.95, against 18 forward passes by nudging | *Backpropagation by hand*; *What backpropagation buys* |
+| 10 | Backpropagation by hand, 14.29 and −0.95, against 18 forward passes by nudging | *Backpropagation by hand*; *Backpropagation, in four lines* |
 | 11 | Softmax by hand: 0.665, 0.245, 0.090; two classes give σ(z₁ − z₀) = 0.731 | *Softmax in words, with three scores*; *Why the difference of the two scores* |
 | 12 | Parameter counts 650, 2,410, 4,810; the baseline 0.1028 | *The digit network, drawn*; *Is the hidden layer worth it here?* |
 | 13 | SGD at four rates, ten epochs: 0.1222, 0.6972, 0.9472, 0.1000 | *A rate too small looks like a network too small* |

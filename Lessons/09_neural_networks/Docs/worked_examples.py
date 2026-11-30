@@ -108,6 +108,16 @@ for (a_, b_), (h1, h2, s, yh) in zip(
 hand = ((sigmoid(relu(D @ W1 + b1) @ W2 + b2) > 0.5) == d).mean()
 check("3.2 hand-built network on all 800 sensors", hand, 0.9938, 5e-5)
 
+# 3.2 where the sensors land in hidden space: segments along the axes, not points.
+H = relu(D @ W1 + b1)
+corr = d == 1
+check("3.2 correctable on the h1 axis (h1 > 0, h2 = 0)", int(((H[:, 0] > 0) & (H[:, 1] == 0) & corr).sum()), 199, 0)
+check("3.2 correctable on the h2 axis (h2 > 0, h1 = 0)", int(((H[:, 1] > 0) & (H[:, 0] == 0) & corr).sum()), 199, 0)
+check("3.2 correctable at the origin", int(((H == 0).all(axis=1) & corr).sum()), 2, 0)
+check("3.2 not correctable at the origin", int(((H == 0).all(axis=1) & ~corr).sum()), 397, 0)
+# Independently: a sensor is on the h1 axis exactly when a + b > 1 (then -a - b - 1 < -2 < 0).
+check("3.2 ... the h1 axis is a + b > 1", int(((D.sum(axis=1) > 1) & corr).sum()), 199, 0)
+
 # 3.2 without the activation: the same weights, no ReLU, and a and b cancel.
 linear_out = (D @ W1 + b1) @ W2 + b2
 check("3.2 without the ReLU, largest |z + 21| over 800 sensors", float(np.abs(linear_out + 21).max()), 0.0, 1e-9)
@@ -123,6 +133,17 @@ def solved(width, seeds):
 
 for width, count in ((2, 6), (4, 17), (8, 20)):
     check(f"3.4 drift, {width} units: runs of 20 reaching 0.99", solved(width, range(20)), count, 0)
+# 3.4 the two-unit run 0: which sensors it misses, by cloud (signs of the drifts).
+run0 = MLPClassifier(hidden_layer_sizes=(2,), max_iter=3000, random_state=0).fit(D, d)
+miss = run0.predict(D) != d
+lower_right = (D[:, 0] > 0) & (D[:, 1] < 0)
+lower_left = (D[:, 0] < 0) & (D[:, 1] < 0)
+check("3.4 two units, run 0: sensors right", int((~miss).sum()), 594, 0)
+check("3.4 two units, run 0: 594 / 800", float((~miss).mean()), 0.7425, 5e-5)
+check("3.4 ... misses in the lower-right cloud", int((miss & lower_right).sum()), 200, 0)
+check("3.4 ... misses in the lower-left cloud", int((miss & lower_left).sum()), 6, 0)
+check("3.4 ... the lower-right cloud has 200 sensors", int(lower_right.sum()), 200, 0)
+
 # The claim is the ordering, so check it at twenty other starting points.
 other = [solved(width, range(20, 40)) for width in (2, 4, 8)]
 check("3.4 at 20 other seeds, wider succeeds more often", float(other[0] < other[1] <= other[2]), 1.0, 0,
@@ -136,6 +157,17 @@ eight_other = np.mean([MLPClassifier(hidden_layer_sizes=(8,), max_iter=3000, ran
 check("3.4 acceptance, 8 units, five other seeds", eight_other, 0.9445, 0.01, "same within a point")
 check("3.4 within three points of the ceiling", 0.97 - eight, 0.0255, 5e-5)
 check("1, 3.4 what the hidden layer is worth, points", 100 * (eight - line_acc), 39.4, 0.05)
+
+# 3.4 the diamond: four ReLU units, z = 1 - h1 - h2 - h3 - h4, computed unit by unit
+# on a grid and compared with the closed form 1 - |x1| - |x2| the handout derives.
+g = np.linspace(-2, 2, 401)
+G1, G2 = np.meshgrid(g, g)
+z_units = 1 - relu(G1) - relu(-G1) - relu(G2) - relu(-G2)
+check("3.4 diamond: z = 1 - |x1| - |x2| on a grid", float(np.abs(z_units - (1 - np.abs(G1) - np.abs(G2))).max()), 0.0, 1e-12)
+check("3.4 diamond: z at (0.3, 0.2)", float(1 - relu(0.3) - relu(-0.3) - relu(0.2) - relu(-0.2)), 0.5, 1e-12)
+for cx, cy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+    check(f"3.4 diamond: corner ({cx:+d}, {cy:+d}) has z = 0",
+          float(1 - relu(cx) - relu(-cx) - relu(cy) - relu(-cy)), 0.0, 1e-12)
 
 
 # =====================================================================
@@ -176,6 +208,25 @@ w10, b10 = w - alpha * (p10 - 0) * x10, b - alpha * (p10 - 0)
 check("4.3 (1, 0): new w1", w10[0], 0.75, 1e-12)
 check("4.3 (1, 0): new b", b10, -1.25, 1e-12)
 check("4.3 (1, 0): new y-hat, sigma(-0.5)", float(sigmoid(x10 @ w10 + b10)), 0.378, 5e-4)
+
+# 4.3 a mini-batch of two, (1, 1) and (0, 1), both labelled 0: the cost J is the
+# mean loss, so its gradient is checked against a numerical derivative of J.
+X2, y2 = np.array([[1.0, 1.0], [0.0, 1.0]]), np.array([0.0, 0.0])
+def cost2(weights, bias):
+    p = sigmoid(X2 @ weights + bias)
+    return float(np.mean(-(y2 * np.log(p) + (1 - y2) * np.log(1 - p))))
+blames2 = sigmoid(X2 @ w + b) - y2
+check("4.3 two points: blame from (1, 1)", float(blames2[0]), 0.881, 5e-4)
+check("4.3 two points: blame from (0, 1), sigma(1)", float(blames2[1]), 0.731, 5e-4)
+g2 = X2.T @ blames2 / 2
+check("4.3 two points: mini-batch's blame of w1", float(g2[0]), 0.440, 5e-4)
+check("4.3 two points: mini-batch's blame of w2", float(g2[1]), 0.806, 5e-4)
+check("4.3 two points: mini-batch's blame of b", float(blames2.mean()), 0.806, 5e-4)
+num_w2 = (cost2(w + [0, 1e-6], b) - cost2(w - [0, 1e-6], b)) / 2e-6
+check("4.3 two points: ... w2 against a numerical derivative of J", float(g2[1]), num_w2, 1e-7)
+check("4.3 two points: new w1", float(w[0] - alpha * g2[0]), 0.780, 5e-4)
+check("4.3 two points: new w2", float(w[1] - alpha * g2[1]), 1.597, 5e-4)
+check("4.3 two points: new b", float(b - alpha * blames2.mean()), -1.403, 5e-4)
 
 # 4.1 mini-batches on the sensors: MLPClassifier's default is min(200, m).
 mlp_default = MLPClassifier().get_params()["batch_size"]
@@ -238,6 +289,9 @@ check("4.4 new z", float(h_new @ W2n + b2n), -0.115, 5e-4)
 check("4.4 new y-hat", float(sigmoid(h_new @ W2n + b2n)), 0.471, 5e-4)
 check("4.4 new loss", float(drift_loss(W1n, b1n, W2n, b2n)), 0.637, 5e-4)
 check("4.4 alpha = 0.5 would send the first weight to", 1 - 0.5 * gW1[0, 0], -6.1, 0.05)
+# 4.4 the chain rule, factor by factor: dL/dz, dz/dh1, dh1/dz1, dz1/dw.
+check("4.4 chain rule: 0.953 x 10 x 1 x 1.5", float(d_out * W2[0] * 1.0 * s[0]), 14.29, 5e-3)
+check("4.4 shared first three factors, 0.953 x 10 x 1", float(d_out * W2[0] * 1.0), 9.53, 5e-3)
 check("4.4 weights of the 8-unit sensor network", 2 * 8 + 8 + 8 + 1, 33, 0)
 
 X_d, y_d, X_v, y_v, X_t, y_t = load_digit_images()
@@ -286,6 +340,10 @@ check("6.2 -log 0.01", float(-np.log(0.01)), 4.61, 5e-3)
 check("6.2 0.2419 / 0.1725", 0.2419 / 0.1725, 1.4, 0.05)
 check("6.2 wrong at epoch 200, 360 x (1 - 0.9472)", 360 * (1 - 0.9472), 19, 0.05)
 check("6.3 one image of 360", 1 / 360, 0.0028, 5e-5)
+check("6.3 best minus worst remedy, 0.9481 - 0.9426", 0.9481 - 0.9426, 0.0055, 1e-9)
+check("6.3 ... in images of the 360, about 2", (0.9481 - 0.9426) * 360, 2, 0.05)
+check("6.3 two standard deviations, 2 x 0.0035", 2 * 0.0035, 0.0070, 1e-12)
+check("6.3 with dropout, best epoch 50.3 - 25", 50.3 - 25, 25, 0.5)
 check("6.3 best epoch with early stopping, 39 - 25", 39 - 25, 14, 0)
 check("6.4 the sigmoid's slope at z = 5", float(sigmoid(5) * (1 - sigmoid(5))), 0.0066, 5e-5)
 check("5.5 39.4 / 2.8", 39.4 / 2.8, 14, 0.1)

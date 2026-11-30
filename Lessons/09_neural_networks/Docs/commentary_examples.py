@@ -54,6 +54,46 @@ nothing alike: the line runs through every point whose weighted sum is zero.
 """
 
 
+# --------------------------------------------------------------- slide 27
+@example(27)
+def diamond_from_four_units():
+    relu = lambda v: max(0.0, v)
+    def z(x1, x2):
+        return 1 - relu(x1) - relu(-x1) - relu(x2) - relu(-x2)
+    # Each cell (quadrant) has its own linear formula; check it against the units.
+    cells = [("$x_1 > 0$, $x_2 > 0$", "$h_1 = x_1$, $h_3 = x_2$", "$1 - x_1 - x_2$", (0.3, 0.2), lambda a, b: 1 - a - b),
+             ("$x_1 < 0$, $x_2 > 0$", "$h_2 = -x_1$, $h_3 = x_2$", "$1 + x_1 - x_2$", (-0.3, 0.2), lambda a, b: 1 + a - b),
+             ("$x_1 < 0$, $x_2 < 0$", "$h_2 = -x_1$, $h_4 = -x_2$", "$1 + x_1 + x_2$", (-0.3, -0.2), lambda a, b: 1 + a + b),
+             ("$x_1 > 0$, $x_2 < 0$", "$h_1 = x_1$, $h_4 = -x_2$", "$1 - x_1 + x_2$", (0.3, -0.2), lambda a, b: 1 - a + b)]
+    rows = []
+    for cell, on, formula, (a, b), f in cells:
+        assert abs(z(a, b) - f(a, b)) < 1e-12
+        pt = f"({a:g}, {b:g})".replace("-", "−")
+        sub = formula.strip("$").replace("x_1", f"({a:g})" if a < 0 else f"{a:g}") \
+                                .replace("x_2", f"({b:g})" if b < 0 else f"{b:g}")
+        rows.append(f"| {cell} | {on} | {formula} | at {pt}: ${sub} = {fmt(z(a, b), 1)}$ |")
+    for corner in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        assert z(*corner) == 0
+    table = "\n".join(rows)
+    return f"""
+### Worked example — a diamond from four units
+
+Two inputs, four ReLU units: $h_1 = \\max(0, x_1)$, $h_2 = \\max(0, -x_1)$,
+$h_3 = \\max(0, x_2)$, $h_4 = \\max(0, -x_2)$, and the output's sum
+$z = 1 - h_1 - h_2 - h_3 - h_4$. Their lines, $x_1 = 0$ and $x_2 = 0$, cut the plane
+into four cells. The rule: in each cell keep the units that are on, substitute, and
+read $z$.
+
+| cell | units on | $z$ in that cell | one point, substituted |
+|---|---|---|---|
+{table}
+
+In every cell $z$ is a tilted plane, so $z = 0$ is a straight side: in the first,
+$x_1 + x_2 = 1$. Together the four rows say $z = 1 - |x_1| - |x_2|$, and the accepted
+region $z > 0$ is a diamond with its corners at $(\\pm 1, 0)$ and $(0, \\pm 1)$,
+exactly where the boundary crosses the units' lines.
+"""
+
 # --------------------------------------------------------------- slide 34
 @example(34)
 def one_step_with_a_zero_input():
@@ -83,6 +123,42 @@ step, $\\hat{{y}} = {fmt(p_new, 3)}$ and the loss falls from ${fmt(loss, 3)}$ to
 from $x_1$ has not moved: its input was 0.
 """
 
+
+# --------------------------------------------------------------- slide 35
+@example(35)
+def a_mini_batch_of_two():
+    w1, w2, b, alpha = 1.0, 2.0, -1.0, 0.5
+    pts = ((1.0, 1.0), (0.0, 1.0))
+    blames = [sigmoid(w1 * x1 + w2 * x2 + b) - 0 for x1, x2 in pts]
+    g1 = sum(bl * x1 for bl, (x1, _) in zip(blames, pts)) / 2
+    g2 = sum(bl * x2 for bl, (_, x2) in zip(blames, pts)) / 2
+    gb = sum(blames) / 2
+    n1, n2, nb = w1 - alpha * g1, w2 - alpha * g2, b - alpha * gb
+    assert abs(g1 - blames[0] / 2) < 1e-12 and abs(g2 - gb) < 1e-12
+    # The mean of the blames is the gradient of the mean loss, J.
+    def J(a, c, d):
+        return sum(-math.log(1 - sigmoid(a * x1 + c * x2 + d)) for x1, x2 in pts) / 2
+    num = (J(w1, w2 + 1e-6, b) - J(w1, w2 - 1e-6, b)) / 2e-6
+    assert abs(num - g2) < 1e-6
+    r = [fmt(v, 3) for v in blames]
+    return f"""
+### Worked example — a mini-batch of two
+
+The unit of slide 9 and a mini-batch of two points, $(1, 1)$ and $(0, 1)$, both
+labelled 0, with $\\alpha = {alpha:g}$. Each example gets its own blame; each weight
+averages them; then one step.
+
+| | weight from $x_1$ | weight from $x_2$ | bias |
+|---|---|---|---|
+| blame from $(1, 1)$: ${r[0]} \\times$ input | {r[0]} × 1 = {r[0]} | {r[0]} × 1 = {r[0]} | {r[0]} |
+| blame from $(0, 1)$: ${r[1]} \\times$ input | {r[1]} × 0 = 0 | {r[1]} × 1 = {r[1]} | {r[1]} |
+| mini-batch's blame, their average | ({r[0]} + 0) / 2 = {fmt(g1, 3)} | ({r[0]} + {r[1]}) / 2 = {fmt(g2, 3)} | ({r[0]} + {r[1]}) / 2 = {fmt(gb, 3)} |
+| new value = old − {alpha:g} × average | 1 − {alpha:g} × {fmt(g1, 3)} = {fmt(n1, 3)} | 2 − {alpha:g} × {fmt(g2, 3)} = {fmt(n2, 3)} | −1 − {alpha:g} × {fmt(gb, 3)} = {fmt(nb, 3).replace("-", "−")} |
+
+The blames at $z$ are $\\sigma(2) = {r[0]}$ and $\\sigma(1) = {r[1]}$. The weight from $x_1$
+moves half as far as with $(1, 1)$ alone: the second point carried $x_1 = 0$ and gave
+it no blame.
+"""
 
 # --------------------------------------------------------------- slide 44
 @example(44)

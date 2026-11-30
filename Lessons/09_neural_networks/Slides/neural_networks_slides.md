@@ -458,9 +458,18 @@ Left: the sensors as measured, which no line separates. Right: the same 800
 sensors plotted by what the two hidden units output.
 
 Trace one cloud across the two panels with a finger. The two correctable
-clouds, which sat in opposite corners, have been moved to (1, 0) and (0, 1);
-both uncorrectable clouds have been stacked on top of each other at the
-origin. In the right-hand panel a single line separates them easily.
+clouds, which sat in opposite corners, have been moved onto two segments: the
+upper-right cloud along the h₁ axis, where only unit 1 fires, the lower-left
+one along the h₂ axis, centred near (1, 0) and (0, 1). They are segments, not
+points, because h₁ = a + b − 1 still varies with the drifts. Both
+uncorrectable clouds have been stacked on top of each other at the origin,
+where both units are off. Notebook 01 counts it: of the 400 correctable
+sensors, 199 land on the h₁ axis, 199 on the h₂ axis and 2 at the origin; of
+the 400 others, 397 at the origin. In the right-hand panel a single line
+separates them easily.
+
+A predictable slip: "the clouds become two points". The cloud centres do; the
+sensors spread along the two axes, and the line still separates them.
 
 Ask the room what the hidden layer classified. The answer is nothing, and that
 is the next slide. Handout section 3.2.
@@ -470,7 +479,8 @@ is the next slide. Handout section 3.2.
 
 - The hidden layer **moved the data** to new coordinates (h₁, h₂); it
   classified nothing
-- Correctable clouds went to about (1, 0) and (0, 1), the others to (0, 0)
+- Correctable clouds onto two segments, along the h₁ and h₂ axes; the
+  others to (0, 0)
 - There one line, the output unit's, separates them
 - Learning new coordinates from data: **representation learning**
 - Computing the output layer by layer is the **forward pass**
@@ -498,9 +508,10 @@ that starts in three slides.
 - No ReLU: h₁ = a + b − 1, h₂ = −a − b − 1
 - z = 10h₁ + 10h₂ − 1 = **−21**, whatever a and b
 - σ(−21) ≈ 0 for all 800: accuracy **0.5000**
-- A weighted sum of weighted sums is one
+- A weighted sum of weighted sums is just one weighted sum
 - Layers without an activation = **one unit**
-- The ReLU's bend is what makes a region
+- With the ReLU's bend, the same weights fence off |a + b| > 1.1:
+  **0.9938**
 
 ::: notes
 Why does a network need the activation at all? Take it away and see. Without
@@ -594,13 +605,18 @@ problem, training two units will. The hand-built network showed that two units
 can. Training finds that solution in only 6 runs of 20; the rest stop at three
 clouds of four. The median run with two units scores 0.7381.
 
+A second predictable slip: "more units, more power". Two units already have
+the power: the hand-built network scored 0.9938 with two. What more units buy
+is a better chance that training finds a solution, which is why 6, 17 and 20
+of 20 count runs, not accuracy.
+
 Ask the room why a wider layer would help when two units are already enough.
 A wider layer gives training more chances to start near a good set of lines,
 which is why networks used in practice are wider than their task strictly
 requires. Handout section 3.4.
 :::
 
-# Two units can; training often misses them
+# Two units are enough, but training often misses the solution
 
 ![](drift_boundaries.png)
 
@@ -609,7 +625,9 @@ Run 0 (random_state = 0) with two and with four hidden units on the drift
 problem, scored like the previous slide on the 800 sensors it trained on.
 Point at the left panel: with two hidden units, training walled off three of
 the four clouds and stopped there, at 0.7425, the score printed above the
-panel. The fourth cloud is simply on the wrong side.
+panel. The fourth cloud is simply on the wrong side: notebook 01 counts the
+misses, 206 of the 800, the 200 sensors of the lower-right cloud and 6 at the
+edge of the lower-left one, so 594 of 800 right, 0.7425.
 
 The right panel, four units, encloses both correctable clouds and scores
 1.0000. Nothing about the problem changed between the panels: same 800
@@ -638,12 +656,14 @@ to the acceptance test, the circle no line could enclose. Each column of the
 figure is MLPClassifier with one hidden layer of that size, trained on the 2,250
 training sensors five times, from random_state 0 to 4, and scored on the 750
 test sensors: the dot is the mean of the five, the grey bar runs from the
-worst run to the best.
+worst run to the best. Five runs here, not the twenty of the drift problem:
+each run is longer, and five are enough to see the spread.
 
 Read the bars, not only the dots. At three and four units
 the worst run is still 0.7227 while the best is above 0.9: the same story as
 the drift problem, a few lines can enclose the circle but training does not
-always find them. At eight units the five runs agree, and the mean, 0.9445, is
+always find them. At eight and sixteen units the bar is still there, hidden under the dot: 0.9387
+to 0.9493, and 0.9520 to 0.9600. The five runs agree, and the mean at eight, 0.9445, is
 within three points of the ceiling of 0.97. From one line, 0.5507, that is 39
 points: the first half of the lesson's number.
 
@@ -667,7 +687,9 @@ Run 0 at 1, 2, 4 and 8 hidden units, with the true circle dashed; the score
 above each panel is that run's test accuracy.
 
 Read the shape of the boundary from left to right. One unit gives one line,
-exactly like logistic regression. Two give a strip. Four give a four-sided
+exactly like logistic regression, and this run's line has all but given up:
+nearly every sensor falls on the pass side, 0.5520 against 0.5480 for always
+predicting accepted. Two give a strip. Four give a four-sided
 fence. Eight give an eight-sided one, close to the circle. Count the sides,
 but do not read them as one side per unit: the next slide shows where the
 sides come from.
@@ -693,10 +715,14 @@ other. Point at how the output unit's weighted sum of those eight values
 encloses a region that no single line could.
 
 Where do the sides come from? Look at where the gold lines meet the black
-curve: at its corners, not along its sides. Between two lines the same hidden
-units are on, so the output's weighted sum is a flat plane there and the
-boundary is a straight side. Crossing a line switches one unit on or off, the
-plane tilts, and the boundary turns a corner. Notebook 01 counts the lines that
+curve: at its corners, not along its sides. The eight lines cut the plane into
+cells. Inside one cell the same hidden units are on, so the output's weighted
+sum z is a sum of linear functions of the two inputs: read z as a height above
+the plane, and inside a cell it is a flat, tilted plane. The boundary is where
+z = 0, and a tilted plane crosses height 0 along a straight line, so inside a
+cell the boundary is a straight side. Crossing a gold line switches one unit
+on or off, z changes formula, and the boundary turns a corner, always on a
+gold line. Notebook 01 counts the lines that
 actually cross the accepted region: four, the ones close to the centre, each
 crossed twice, which makes the eight corners. The other four lie far out; they
 tilt the plane a little and make no corner.
@@ -782,7 +808,8 @@ settles in a good one, not necessarily the best.
 - A **mini-batch**: a small random group of training examples
 - Each round of the loop uses one mini-batch
 - An **epoch**: one pass through all the mini-batches
-- Sensors: `MLPClassifier` takes mini-batches of 200, its default
+- Acceptance test, 2,250 training sensors: `MLPClassifier` takes
+  mini-batches of 200, its default
 - 2,250 / 200 = 11.25, so **12 mini-batches** per epoch: 11 of 200 and
   one of 50
 
@@ -812,17 +839,26 @@ update per epoch instead of 12. Handout section 4.1.
 
 # The loss and the gradient step
 
-- Loss, lesson 4's cross-entropy: −log ŷ if y = 1,
+- Loss L, one example: lesson 4's cross-entropy, −log ŷ if y = 1,
   −log(1 − ŷ) if y = 0
-- Gradient ∂L/∂w: the weight's **blame**
-- Update: w ← w − α · ∂L/∂w, α the **learning rate**
-- Sigmoid unit: blame **ŷ − y** at its output z
-- Chain rule: ∂L/∂wⱼ = ∂L/∂z × ∂z/∂wⱼ = (ŷ − y) × xⱼ
+- Cost J, a mini-batch of B: the mean loss, ∂J/∂w = (1/B) Σ ∂Lᵢ/∂w
+- **Blame** ∂L/∂w; step w ← w − α · ∂J/∂w, α the **learning rate**
+- Chain rule: ∂L/∂wⱼ = ∂L/∂z × ∂z/∂wⱼ = ∂L/∂z × xⱼ
+- One sigmoid unit (logistic regression, or an output unit):
+  ∂L/∂z = **ŷ − y**
 
 ::: notes
 Nothing on this slide is new either: cross-entropy is the loss lesson 4 used
 for logistic regression, and the update rule is lesson 3's gradient descent,
 with alpha the learning rate.
+
+Keep the two letters apart. L is the loss on one example; J, the cost, is the
+average of the losses over the mini-batch, and the step follows J's gradient.
+Since J is an average, its gradient is the average of the examples' gradients:
+each example gives every weight its own blame, and the step uses their mean.
+scikit-learn's MLPClassifier also adds to J a small penalty on the size of the
+weights, lesson 3's Ridge idea, with `alpha` = 0.0001 by default; it barely
+moves anything here.
 
 The gradient is how fast the loss changes when the weight changes; calling it
 the weight's blame is this lesson's shorthand. The one result worth stating is
@@ -837,21 +873,35 @@ input is 1. A weight whose input was 0 took no part in the prediction and gets
 no blame. The first link, ŷ − y, takes four lines in the handout, section 4.3;
 do not do it on the board.
 
+Which weights is this formula about? Those of one sigmoid unit: logistic
+regression, or the output unit of a network, whose weights are W² and whose
+inputs xⱼ are the hidden activations aⱼ. Every weight of a network has a
+blame, the weights of W¹ too; how theirs is found is slides 35 to 38.
+
 A predictable slip: "ŷ − y is every weight's blame". It is the blame of z, the
 output; each weight multiplies it by its own input.
+
+Two more slips. "The cost is the sum of the losses": summing is natural, but J
+is their average, so a mini-batch twice as large does not take steps twice as
+long. "The w of the formula are the weights of W²": only for the output unit;
+the formula is written for one sigmoid unit.
 
 Ask the room: if the prediction equals the truth, how far does any weight
 move? Not at all, because the blame is zero. Handout sections 4.2 and 4.3.
 :::
 
-# One step on one unit
+# One step on slide 9's unit, by hand
 
 ![](one_unit_step.png)
 
 ::: notes
 One step, every number shown: forward in blue, blame in rust. The unit is the
 one from slide 9, weights 1 and 2, bias minus 1. It sees the point (1, 1),
-whose true label is 0.
+whose true label is 0. The unit and the point are slide 9's, not the sensors:
+the sensors come back in slides 36 to 38.
+
+The last rows of the figure apply the rule new = old − α × blame to each
+parameter in turn: 1 − 0.5 × 0.881, 2 − 0.5 × 0.881, −1 − 0.5 × 0.881.
 
 Walk the forward row first, then the backward arrow, then the last line. Point
 at the last line: one step moves the prediction from 0.881 to 0.663, towards
@@ -867,10 +917,12 @@ much. Handout section 4.3.
 
 - w = (1, 2), b = −1; x = (1, 1), true y = 0
 - Forward: z = 2, ŷ = 0.8808, loss **2.127**
-- Blame 0.8808 × input, and every input is 1
-- α = 0.5: each drops by 0.4404, to 0.5596, 1.5596, −1.4404
-- New z = 0.679: ŷ = **0.663**, loss **1.089**
-- At x = (1, 0): w₂'s blame is 0.5 × 0, so it stays
+- Blame 0.8808 × input (all 1); new = old − 0.5 × blame
+- 1 − 0.4404 = 0.5596, 2 − 0.4404 = 1.5596,
+  −1 − 0.4404 = −1.4404
+- Same point: z = 0.5596 + 1.5596 − 1.4404 = 0.679, ŷ = **0.663**,
+  loss **1.089**
+- At (1, 0), w₂'s blame is 0.5 × 0: it stays
 
 ::: notes
 Go through it as arithmetic the room can check with a calculator. The loss for
@@ -894,6 +946,19 @@ The last bullet is the contrast that shows the input at work, on the point
 blames are 0.5 × 1, 0.5 × 0 and 0.5 × 1. With α = 0.5, w₁ goes to 0.75, the
 bias to −1.25, and w₂ stays at 2 because its input was 0; the new prediction
 is σ(0.75 − 1.25) = σ(−0.5) = 0.378, closer to 0.
+
+Two things to say about the size of this example. First, the step used a
+mini-batch of one example. In training, every example of the mini-batch, 200
+on the sensors or 32 in Keras, gets its own blame for each weight, each weight
+averages its blames, and then one step is taken. Second, the new z is a check:
+a forward pass with the new weights on the same point, not a second round of
+training.
+
+With two points, both labelled 0, the average is visible. Take (1, 1) and
+(0, 1). The blame from (1, 1) is 0.881, as above; from (0, 1),
+z = 0 + 2 − 1 = 1 and ŷ = σ(1) = 0.731. The mini-batch's blame for w₁ is
+(0.881 × 1 + 0.731 × 0) / 2 = 0.440; for w₂ and b it is
+(0.881 + 0.731) / 2 = 0.806. One step: w₂ = 2 − 0.5 × 0.806 = 1.597.
 
 One step roughly halved the loss. Ask: what would two thousand such steps,
 over many examples, do? That is what training is. Handout section 4.3, worked
@@ -919,6 +984,17 @@ A predictable slip: backpropagation sends the inputs, or the labels,
 backwards. What travels back is the derivative of the loss, the blame; the
 values from the forward pass are only used to compute it.
 
+With a mini-batch, read the figure once per example: each example gets its
+own forward pass and its own backward sweep, so its own blame for every
+weight; each weight averages the blames from the examples of the mini-batch,
+the mini-batch's blame; then one step. The bottom line of the figure says it.
+The inputs receive arrows too, but they are data: only weights are updated.
+
+A second predictable slip: "with a mini-batch the errors ŷ − y are summed and
+one backward sweep is done". The step is one per mini-batch, so it is natural
+to think the blame is one too; but each example has its own sweep, and the
+averaging is done weight by weight.
+
 Ask the room: a hidden unit connected to the output with a weight of zero, how
 much blame does it receive? None. Handout section 4.4.
 
@@ -928,11 +1004,12 @@ the room already knows.
 
 # Backpropagation by hand: a sensor the network gets wrong
 
-- The hand-built drift network of slide 16, weights unchanged
+- Slide 16's network, unchanged: h₁ = max(0, a + b − 1),
+  h₂ = max(0, −a − b − 1), ŷ = σ(10h₁ + 10h₂ − 1)
 - Sensor a = 1.5, b = −0.1: opposite signs, so not correctable, y = 0
-- Forward: h₁ = max(0, 1.5 − 0.1 − 1) = 0.4; h₂ = max(0, −2.4) = 0
-- z = 10 × 0.4 + 10 × 0 − 1 = 3; ŷ = σ(3) = **0.953**: wrong, and sure
-- Loss −log(1 − 0.953) = **3.049**
+- Forward: h₁ = max(0, 0.4) = 0.4, h₂ = max(0, −2.4) = 0
+- z = 10 × 0.4 − 1 = 3; ŷ = σ(3) = **0.953**: wrong, and sure;
+  loss **3.049**
 
 ::: notes
 A sensor near the edge of a cloud: a is large and positive, b slightly
@@ -940,6 +1017,8 @@ negative, so the signs differ and the true answer is "not correctable". The
 network adds the two drifts, gets 1.4, above the threshold of 1, and the first
 hidden unit fires: 0.4. The second stays off. The output says 0.953,
 "correctable", confidently wrong.
+
+This is a mini-batch of one sensor, so here the cost J is this sensor's loss.
 
 Ask the room before the next slide: which weights should take the blame, and
 which should not move at all? Unit 2 was off: whatever its weights, they did
@@ -951,35 +1030,37 @@ not take part. Handout section 4.4, worked example.
 ![](backprop_by_hand.png)
 
 ::: notes
-Walk the four steps in order, right to left on the picture.
+Take one weight, w, from a into unit 1, and follow its path to the loss: w
+changes z₁, z₁ changes h₁, h₁ changes z, z changes the loss. The chain rule
+says the blame is the product of the four rates along that path, written at
+the top of the right-hand side:
+∂L/∂w = ∂L/∂z × ∂z/∂h₁ × ∂h₁/∂z₁ × ∂z₁/∂w.
 
-One: at the output the blame is ŷ − y, 0.953, the result of slide 32.
+Read each factor off a formula the room has already seen. ∂L/∂z = ŷ − y =
+0.953, the result of slide 32. ∂z/∂h₁ = 10, because z = 10h₁ + 10h₂ − 1.
+∂h₁/∂z₁ = 1, because the ReLU is on; it would be 0 if the unit were off.
+∂z₁/∂w = a = 1.5, because z₁ = w·a + 1·b − 1. The product,
+0.953 × 10 × 1 × 1.5, is 14.29.
 
-Two: the blame reaching each hidden unit is that times the weight connecting
-it to the output, 0.953 × 10 = 9.53. Both units receive it.
+The other weights into unit 1 share the first three factors, 0.953 × 10 × 1 =
+9.53, and differ only in the last: −0.1 for the weight from b, so −0.95; 1 for
+the bias, so 9.53. The output weight's path is one factor long: 0.953 × h₁ =
+0.381. Unit 2 is off, its ReLU factor is 0, and from this sensor it learns
+nothing.
 
-Three: each hidden unit multiplies it by its ReLU's slope. Unit 1 is on, slope
-1, so 9.53 passes; unit 2 is off, slope 0, so its blame is 0 and, from this
-sensor, it learns nothing.
-
-Four: every weight's blame is its unit's blame times the input it carried,
-exactly as for one unit: 9.53 × 1.5 = 14.29 for the weight from a,
-9.53 × (−0.1) = −0.95 for the weight from b, 9.53 for the bias; and at the
-output 0.953 × h₁ = 0.381 and 0.953 × h₂ = 0.
-
-Point at step two: the 9.53 is computed once and reused for all three weights
+Point at the shared 9.53: it is computed once and reused for all three weights
 of unit 1. That reuse is why one backward sweep costs about one forward pass.
 Notebook 02 asks TensorFlow for the same gradients and gets the same numbers.
 Handout section 4.4, worked example.
 :::
 
-# One step with α = 0.01, and what it changed
+# One step on the same sensor
 
-- Each weight moves by 0.01 × its blame
-- Unit 1: 1 → 0.857, 1 → 1.0095, bias −1 → −1.095
-- Output weight 10 → 9.996; unit 2 stays put
-- New h₁ = 0.089, new z = −0.115
-- ŷ = **0.471**: now "not correctable"; loss 0.637
+- Slide 37's blames, α = 0.01: new = old − α × blame
+- Unit 1: 1 − 0.01 × 14.29 = 0.857, 1 − 0.01 × (−0.95) = 1.0095,
+  −1 − 0.01 × 9.53 = −1.095
+- Output: 10 − 0.01 × 0.381 = 9.996; unit 2 stays
+- Forward: ŷ = **0.471**, "not correctable"; loss 0.637
 - In code: `tf.Variable`, `tf.nn.relu`, `tf.GradientTape`
 
 ::: notes
@@ -1000,21 +1081,27 @@ tf.GradientTape, which records the forward pass and runs it backwards, and
 prints the same blames and the same 0.471. Handout section 4.4, worked example.
 :::
 
-# What backpropagation buys
+# Backpropagation, in four lines
 
-- **Backpropagation**: the chain rule, from the output back
-- Each hidden unit gets a share of the error, by its weight
-- Times its activation's slope, then passed back
-- Every weight's blame for about one extra forward pass
+- A weight's blame = the chain rule along its path:
+  (ŷ − y) × weights × ReLU slopes × its input
+- Computed from the output back, so each shared factor is computed
+  once (9.53, slide 37)
+- Cost: every blame for about the work of one more forward pass
+- Nudging one weight at a time: one forward pass per weight, 33 for
+  the 8-unit sensor network
 - scikit-learn and Keras run it inside `fit`
 
 ::: notes
 The name sounds technical; the idea is the chain rule of calculus, applied one
-layer at a time, starting from the output.
+layer at a time, starting from the output. The first bullet is slide 37 said
+in general: along a weight's path to the loss, the factors are the output's
+ŷ − y, the weights crossed on the way back, the slope of each activation
+crossed, and the input the weight carried.
 
-The fourth bullet is why it matters. A gradient for every weight in the
-network costs roughly one more prediction; nudging the weights one at a time
-would cost a forward pass each. The naive alternative is to nudge
+The second and third bullets are why it matters. Going from the output back,
+the factors shared by many weights are computed once, so a gradient for every
+weight in the network costs roughly one more prediction. The naive alternative is to nudge
 one weight, run the forward pass again and see how much the loss moved, then
 the next weight: one forward pass per weight, 33 for the eight-unit sensor
 network (2 × 8 + 8 into the hidden layer, 8 + 1 into the output), millions for
@@ -1072,7 +1159,9 @@ Before any code, the network as a picture. On the left one image, eight by
 eight; it is unrolled into a row of 64 numbers, one per pixel, which are the
 64 inputs. Every input is connected to every one of the 32 hidden units, which
 use the ReLU; every hidden unit is connected to every one of the 10 output
-units, one per digit.
+units, one per digit. The two columns that hold weights are the two Dense
+layers of the next slide, the hidden layer and the output layer; the column of
+inputs has no weights and computes nothing.
 
 Every line is one weight. Count them with the room: 64 × 32 weights plus one
 bias per hidden unit, 2,080; then 32 × 10 plus 10 biases, 330; 2,410 in all.
@@ -1087,8 +1176,9 @@ mind; it comes back at the end of the lesson. Handout section 5.2.
 # A network in Keras: 2,410 parameters
 
 - **Keras** is the interface; **TensorFlow** computes
-- `keras.Sequential` lists the layers: `keras.Input`,
-  two `layers.Dense`
+- `keras.Sequential` lists the layers: `keras.Input` (the 64 pixels, no
+  weights), then two `layers.Dense`: the hidden layer (32) and the output
+  layer (10)
 - `compile` sets loss and optimiser; `fit` trains
 - **Adam** (adaptive moment estimation): each
   weight gets its own step
@@ -1098,7 +1188,13 @@ Three lines inside Sequential describe the whole network: 64 inputs, one
 hidden layer of 32 ReLU units, and an output layer of 10 units, one per digit,
 with softmax. Dense is a layer in which every unit sees every input.
 
-Dense means every unit sees every input. Keras is the library students
+A predictable slip: "a network with one hidden layer has one Dense layer".
+"One hidden layer" counts only the hidden layers; Keras counts every layer
+with weights, and the output layer has weights too, so one hidden layer means
+two Dense layers. keras.Input is not a layer of units: it only says that 64
+numbers come in.
+
+Keras is the library students
 write; underneath it, TensorFlow, Google's
 library, does the arithmetic and computes the gradients. Notebook 02 has one
 cell in plain TensorFlow that shows the gradient being computed.
@@ -1354,7 +1450,8 @@ Ask the room why, before the next slide gives the answer. Handout section 5.5.
 
 - Sensors: an offset's effect depends on the other;
   no weighted sum says "near the centre"
-- Digits: each pixel votes one way; summed: 0.9324
+- Digits: a weighted sum of the pixels already gets most of the way:
+  0.9324
 - The mistake: a hidden layer **by reflex**
 - Digits: 2,410 parameters, not 650, for 2.8 points
 - **Fit the linear model first**, then a network
@@ -1372,6 +1469,12 @@ saying "an 8, not a 0", and a weighted sum of the pixels already gets most of
 the way: ink here suggests a 0, ink there a 1. That does not mean the pixels are independent of one
 another; it means a linear score is already a strong approximation here, so a
 hidden layer has little left to add.
+
+A predictable slip: "on the digits the pixels are independent, which is why
+softmax is enough". They are not: neighbouring pixels of a stroke are inked
+together. The good score of the linear model makes the slip natural, but it
+only says that a weighted sum is already a strong approximation on these
+small, centred digits.
 
 Name the mistake and why it is reasonable. Having seen a hidden layer take the
 sensors from 0.55 to 0.94, it is natural to add one every time. The instinct
@@ -1419,15 +1522,20 @@ see whether it moves the validation accuracy by more than the standard
 deviation.
 :::
 
-# Two layers of 64 on the digits, at three learning rates
+# Plain SGD, three learning rates: two hidden layers of 64 on the digits
 
 ![](learning_rate_regimes.png)
 
 ::: notes
-The same network, two hidden layers of 64, trained with plain stochastic
-gradient descent on the 1,077 training digits for 60 epochs, at three learning
-rates, one run each, and scored after every epoch on the 360 validation
-digits.
+Say what changes from slide 42 first. Notebook 03 uses a slightly larger
+network, two hidden layers of 64, and trains it with plain stochastic gradient
+descent (SGD), not Adam: SGD is lesson 3's update, applied per mini-batch,
+with one α for every weight, so the learning rate alone decides how long each
+step is. Training on the 1,077 training digits for 60 epochs, at three
+learning rates, one run each. The left panel is the training loss; the right
+panel is the accuracy on the 360 validation digits, measured after every
+epoch. The dotted line at 0.1 is what answering the same digit for every image
+scores.
 
 Point at the right panel. At a learning rate of 0.001, accuracy is still
 climbing when training stops. At 0.5 it settles high. At 2.0 it never leaves
@@ -1456,12 +1564,11 @@ Handout section 6.1.
 
 # A rate too small looks like a network too small
 
-- Stochastic gradient descent (SGD): lesson 3's
-  update per mini-batch, one α for every weight
-- α = 0.001, 60 epochs: validation 0.4806
-- Low on both sets looks like a model too simple
+- α = 0.001, 60 epochs: training 0.4689, validation 0.4806
+- Low on both sets usually means a model too simple
+- But the loss is still falling at epoch 60 (slide 54): not finished
 - The same network at α = 0.5: **0.9722**
-- Try rates a factor of ten apart: 0.001, 0.01, 0.1, 1
+- First try rates ten times apart: 0.001, 0.01, 0.1, 1
 - In code: `keras.optimizers.SGD(0.5)`
 
 ::: notes
@@ -1474,12 +1581,16 @@ network too small looks like, and the natural response is to make the network
 bigger. That reasoning is sound in general: low training accuracy is the usual
 sign of a model too simple. Here it is the wrong fix.
 
-The final training losses tell the story: 2.0456 at the small rate, 0.0007 at
-0.5, and 2.3195 at 2.0. The small rate has simply not finished learning when
-the 60 epochs run out.
+How to tell the two apart: look at the loss curve. At α = 0.001 the training
+loss is still going down when training stops, from 2.0977 at epoch 50 to
+2.0456 at epoch 60; the network has simply not finished learning when the 60
+epochs run out. A network that is really too small flattens out on a plateau.
+At 0.5 the loss ends at 0.0007, at 2.0 it sits at 2.3195.
 
 Ask the room: what is the cheapest experiment that tells the two diagnoses
-apart? Change the learning rate by a factor of ten and train again.
+apart? Change the learning rate by a factor of ten and train again. The rates
+on the slide are the advice, not this experiment, which ran 0.001, 0.5 and
+2.0.
 
 A predictable slip: "change the rate by ten at a time", 0.001, 10.001,
 20.001. The steps are multiplications: each rate ten times the last, because
@@ -1510,13 +1621,12 @@ and you would see nothing wrong. Handout section 6.2.
 
 # Reading the two curves
 
-- One run: two layers of 512 on **300** training digits: 301,066
-  parameters, about 1,000 per image
-- Training accuracy **1.000**: it has stored the 300 answers
-- Validation loss: 0.1725 at its lowest, **epoch 13**; 0.2419 by epoch
-  200, 1.4 times higher
-- Validation accuracy stays near 0.95 (0.9472 at epoch 200), while the
-  network grows sure of its wrong answers
+- One run, 512 + 512 units on **300** digits: 301,066 parameters
+- Training **1.000**, validation 0.9472: that gap is the overfitting
+- Validation loss lowest at **epoch 13** (0.1725), 0.2419 by epoch
+  200: the rise says when it starts
+- On the 18 images wrong at both epochs, mean loss **2.72 → 4.72**:
+  less probability left for the true digit
 
 ::: notes
 The network has enough freedom to store the 300 answers outright, and it does.
@@ -1538,8 +1648,12 @@ answers". It is the opposite. An image's loss is −log of the probability given
 to its true class; the surer the network is of a wrong answer, the less is
 left for the true class: a probability of 0.10 costs −log 0.10 = 2.30, one of
 0.01 costs −log 0.01 = 4.61. A rising loss means the network is surer of the
-answers it gets wrong. From epoch 13 to 200 it gets about the same images
-wrong, about 19 of the 360, and grows ever more convinced it is right.
+answers it gets wrong. Notebook 03 looks inside: 21 of the 360 are wrong at
+epoch 13, 19 at epoch 200, and 18 at both. On those 18 the mean loss goes from
+2.72 to 4.72: the same images, wrong both times, with less and less probability
+left for the true digit. The images it gets right cost almost nothing at either
+epoch, so it is the wrong ones that push the average up, while the accuracy,
+which only counts them, does not move.
 
 Ask the room: which of the two curves would you watch to decide when to stop
 training? The loss. That is the first remedy. Handout section 6.2.
@@ -1547,26 +1661,37 @@ training? The loss. That is the first remedy. Handout section 6.2.
 
 # Two remedies for overfitting
 
-- **Early stopping**: stop when the validation loss has not improved for 25
-  epochs, then put back the weights of the best epoch
-- **Dropout**: during training, zero a random 40% of the hidden
-  activations, afresh for each example; for predictions it is off
-- In code: `EarlyStopping(patience=25, restore_best_weights=True)`
-- In code: `layers.Dropout(0.4)`
+- **Early stopping**: wait 25 epochs (`patience`) for the validation
+  loss to improve, then restore the best weights
+- **Dropout**: in training, switch off a random 40% of hidden units,
+  a new draw per example; all on to predict
+- In code: `EarlyStopping(patience=25, restore_best_weights=True)`,
+  `layers.Dropout(0.4)`
 
 ::: notes
 Two standard remedies, both one line of Keras.
 
 Early stopping watches the validation loss after every epoch. When it has not
 improved for a set number of epochs, 25 here, training stops and the weights
-from the best epoch are put back. It needs a validation set, which is lesson
-5's discipline again.
+from the best epoch are put back. Why wait 25 epochs rather than stop at the
+first rise: the curve is noisy, and a rise can be one bad step from which the
+network recovers, like the spike at epoch 8 on slide 54. Why put the weights
+back: when it stops, the network is 25 epochs past its best, already a little
+worse. It needs a validation set, which is lesson 5's discipline again.
 
 Dropout is stranger. During training, for every example separately, a random
 40% of the hidden activations are set to zero and the rest are scaled up by
 1/0.6, so their total stays the same on average. The network cannot depend on
 any one unit and has to spread what it learns. At prediction time dropout is
-off and every unit is used.
+off and every unit is used. "A new draw for every example": each image of the
+mini-batch has its own 40% switched off, and when the same image comes back
+the next epoch, another 40% is.
+
+An intuition: a team in which, every day, 40% of the members are absent at
+random. Nobody can be the only one who knows something, so every skill ends
+up shared by several people. Memorising 300 answers needs precise combinations
+of particular units; with a random 40% missing each time, those combinations
+do not hold, and broader features learned by many units do.
 
 Ask the room to predict, before the next slide: which of the two will help
 more on this network? Handout section 6.3.
@@ -1597,11 +1722,15 @@ so no unit can count on a particular neighbour being there, and what the
 network learns is spread over many units rather than stored in a few. That is
 why dropout works against memorising.
 
+A second reading, from lesson 7: each example trains a different thinned
+network, and prediction uses all the units together, much as a random forest
+averages many trees.
+
 A predictable slip: "dropout deletes 40% of the network". It switches off a
 different 40% for every example, during training only. Handout section 6.3.
 :::
 
-# Two remedies, measured
+# Two remedies, measured: the same accuracy in a fifth of the epochs
 
 | method, two layers of 512 on 300 digits | test accuracy (360 digits), mean of 3 runs | standard deviation, 3 runs | epochs run, mean of 3 |
 |---|---|---|---|
@@ -1614,24 +1743,26 @@ Three runs each, scored on the 360 test images, which nothing here was chosen
 against.
 
 Read the spread before the means, as lesson 5 taught. The best and worst rows
-differ by 0.9481 − 0.9426 = 0.0055, under two standard deviations of the runs,
-2 × 0.0035 = 0.0070. With three runs we see no clear difference between the
-three methods, and we cannot rank them.
+differ by 0.9481 − 0.9426 = 0.0055, about 2 images of the 360, less than the
+run-to-run noise: two standard deviations are 2 × 0.0035 = 0.0070. With three
+runs we cannot rank the three methods. Here the remedies do not improve the
+accuracy measurably; what they buy is time.
 
 What early stopping certainly bought is time: 39 epochs instead of 200. With
 a patience of 25, the epochs run are the best epoch plus 25: 39 means the best
 was epoch 14 on average, in line with the minimum at epoch 13 two slides ago.
-With dropout it is 50.3 − 25, about epoch 25: dropout slows learning, so the
-validation loss keeps improving for longer.
+The third row is early stopping and dropout together, not dropout alone. It
+ran 50.3 epochs: 50.3 − 25, about epoch 25, was its best. Dropout slows the
+memorising, so the validation loss keeps improving for longer.
 
-Why is the spread larger with the remedies? Measure it first: one image of the
-360 is 1 / 360 = 0.0028 of accuracy, so the standard deviations are half an
-image and a little over one, from three runs each, which is too few to trust
-the difference. If there is a reason, it is that after 200 epochs the three
-networks have finished memorising and settle on similar answers, while early
-stopping halts each run at a different epoch, mid-way.
- On a
-real problem that is often the reason it is used. Ask the room: if someone
+The standard deviations differ, 0.0013 against 0.0035: with one image of the
+360 worth 1 / 360 = 0.0028, that is half an image against a little over one.
+Three runs are too few to read anything into it.
+
+A predictable slip: "dropout gives the same accuracy in 50 epochs". The third
+row is read as dropout alone; it is early stopping plus dropout.
+
+Ask the room: if someone
 reported only the dropout row as "dropout improves accuracy", what would you
 ask them? How many runs, and what spread. Handout section 6.3.
 :::
@@ -1663,7 +1794,7 @@ activation's slope at every layer. Ask: what happens to a number multiplied by
 at most one quarter, six times over? Handout section 6.4.
 :::
 
-# Six sigmoid layers, plain SGD: stuck at chance for 80 epochs
+# Six sigmoid layers: accuracy 0.1, guessing, for 80 epochs
 
 ![](deep_training_curves.png)
 
@@ -1680,20 +1811,28 @@ Ask the room: the code for the two networks differs by one word. Where is the
 problem? Not in the data, not in the size: in the slope. Handout section 6.4.
 
 Say the condition: this is one experiment, plain SGD at 0.1 for 80 epochs.
-Better starting weights or another optimiser can rescue a sigmoid network; the
+Better starting weights or another optimiser can rescue a sigmoid network:
+Adam, for example, divides each weight's step by the recent size of its
+gradient (slide 42), so it takes longer steps where the blame is small. The
 ReLU removes the cause.
+
+A predictable slip: "the sigmoid network started badly; with another seed it
+would learn". It is natural after slide 54, where the dead units at α = 2.0
+came from the first, too-long steps. Here the cause does not depend on the
+start: the next slide shows that every layer multiplies the blame by a slope
+of at most 1/4, whatever the seed.
 :::
 
 # The vanishing gradient
 
-- Backpropagation multiplies the blame by each layer's activation **slope**
-  (slide 39)
-- Sigmoid slope σ(z)(1 − σ(z)): at most 1/4; an active ReLU's slope: 1
-- Through six sigmoid layers the slopes alone cut the blame to at most
-  0.25⁶ = 1/4096
-- Six layers of 32, SGD at α = 0.1, 80 epochs, one run: sigmoid **0.1000**,
+- Each layer multiplies the blame by its **slope** (slide 39):
+  sigmoid at most 1/4, active ReLU 1
+- Six sigmoid layers: at most 0.25⁶ = 1/4096 of the blame
+  gets through, the **vanishing gradient**
+- Six layers of 32, SGD, α = 0.1, 80 epochs: sigmoid **0.1000**,
   ReLU **0.9611**
-- This is the **vanishing gradient**
+- The ReLU removes one cause, the small slope; not dead
+  units or the weights
 
 ::: notes
 Along a path through six sigmoid layers, the slopes alone multiply the blame
@@ -1715,8 +1854,11 @@ steepest, and even six factors of 1/4 give 1/4096. The trouble is the product
 of many small factors, not one flat sigmoid.
 
 Another predictable slip: the ReLU's slope is 1, so a ReLU network can never have a
-vanishing gradient. It removes one cause, the repeated small slope; an inactive
-ReLU has slope 0, and the weights still matter.
+vanishing gradient. It removes one cause, the repeated small slope. For each
+example a ReLU either passes the blame whole, when it is on, or stops it, when
+it is off; it never shortens it a little at every layer. What remains are
+units off for every example, dead, as on slide 54, and the weights, which
+multiply the blame too.
 
 This is why deep networks use the ReLU. The scores are validation accuracy on
 the 360 validation digits after 80 epochs. The ReLU's 0.9611 equals the
@@ -1812,8 +1954,9 @@ network and see whether any rate rescues it.
   **new coordinates** where a line is enough
 - **Learning is a loop**: predict, loss, blame by
   backpropagation, a gradient step
-- Low accuracy everywhere? Try rates a factor of
-  ten apart before a bigger network
+- Low accuracy everywhere and the loss still
+  falling? Try rates a factor of ten apart before
+  a bigger network
 - **Fit the linear model first**: its gap says if
   a network is needed
 
@@ -1837,14 +1980,15 @@ Handout summary.
   runs)
 - Digits, one hidden layer: **+2.8 points** (32 units, mean of 3 runs; 4.7
   on another split)
-- Sensors: an offset's vote depends on the other offset; digits: each
-  pixel votes the same way, so a weighted sum already works
+- Sensors: an offset's effect depends on the other offset; digits: a
+  weighted sum of the pixels already gets most of the way
 - What a network is worth depends on the **shape of the problem**
 
 ::: notes
 This is the number to carry out of the room: 39 points against 2.8. Ask them
 to write it down. The 39.4 is 0.9445 − 0.5507 on the 750 test sensors, the
-2.8 is 0.9602 − 0.9324 on the 360 validation images.
+2.8 is 0.9602 − 0.9324 on the 360 validation images. The 2.8 is real, well
+above the spread of the runs, but small for nearly four times the parameters.
 
 It joins the numbers the earlier lessons left behind, and like them it is a
 warning rather than an advertisement. A network is not better than a linear
