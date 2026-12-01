@@ -664,7 +664,7 @@ def pipeline_versus_manual():
                                           mutation_scale=13, color=SLATE, lw=1.5))
     axes[0].text(1.5, 1.12, "the mean was computed over the test rows too",
                  ha="center", fontsize=10, color=RUST, weight="bold")
-    axes[0].text(0.2, 0.05, "optimistic score, no error, nothing to notice",
+    axes[0].text(0.2, 0.05, "a score you cannot trust, no error, nothing to notice",
                  fontsize=10, color=RUST, style="italic")
     axes[0].set_title("Preprocessing outside the split", fontsize=12,
                       weight="bold", color=RUST, loc="left")

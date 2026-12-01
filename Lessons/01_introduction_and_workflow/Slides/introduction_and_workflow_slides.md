@@ -1,5 +1,5 @@
 ---
-title: "Lesson 1: Introduction and the ML Workflow"
+title: "Lesson 1: Introduction and the Machine Learning Workflow"
 subtitle: "Technologies for Artificial Intelligence"
 author: "Fabio Antonini, Università degli Studi dell'Aquila"
 date: "Lesson 1 · academic year 2026/27"
@@ -38,9 +38,9 @@ the first week.
 | 1–2 | Workflow, data preparation |
 | 3–4 | Regression, classification |
 | **5** | **Experimental methodology** |
-| 6–7 | k-NN, support vector machines, trees, ensembles |
+| 6–7 | k-nearest neighbours (k-NN), support vector machines, trees, ensembles |
 | 8 | Unsupervised learning |
-| 9–10 | Neural networks, CNNs |
+| 9–10 | Neural networks, convolutional neural networks (CNNs) |
 
 ::: notes
 Point at lesson 5 and say it is deliberately in the middle, not at the end. It is the
@@ -285,6 +285,7 @@ it is still the cleanest one-sentence description of what changed.
 # What the data actually is
 
 - One tumour = 30 numbers: radius 17.99, texture 10.38, perimeter 122.80, ...
+  (notebook 2, first row)
 - That row is one input x; its label y is `malignant`, coded 0
 - All 569 rows stacked is the design matrix X, 569 x 30
 - **m = 569 examples** (rows), **n = 30 features** (columns), all course long
@@ -404,8 +405,7 @@ The word has been used since the first slide and never pinned down, so pin it no
 and pin it to the formula on the previous slide. Take the simplest loss there is:
 0 when the answer is right, 1 when it is wrong. Then the average loss over the
 sample is just the fraction of wrong answers - the error rate - and accuracy is one
-minus it. Every accuracy in today's notebooks is an empirical risk under a
-friendlier name.
+minus it. Every accuracy in today's notebooks is one minus an empirical risk.
 
 The number they will see in notebook 02: the model gets 141 of the 143 test tumours
 right, 141 / 143 = 0.986, so the error rate is 2 / 143 = 0.014.
@@ -459,11 +459,12 @@ literally this: try them all, keep the one with the fewest mistakes. It is t = 1
 with training error 0.108, so training accuracy 0.892. On the 143 test tumours it
 never saw it scores 0.888.
 
-Then generalise in one sentence each. The real model in notebook 02 does the same
-thing - choose a family, score every member on the training data, keep the best -
-with all 30 features, a far richer family (weighted sums of the features), and a
-smarter search than trying every candidate one by one; lesson 3 shows that search.
-It gets to 0.986.
+Then generalise in one sentence each. The real model in notebook 02 follows the same
+plan - choose a family, score its members on the training data, keep the best - with
+all 30 features, a far richer family (weighted sums of the features), and a smarter
+search than trying every candidate one by one; lesson 3 shows that search. One thing
+changes: the score it minimises is not the number of mistakes but a smooth loss,
+which lesson 4 defines. It gets to 0.986.
 
 Ask the room: what could go wrong with minimising the training error instead of the
 error we actually care about, on new tumours? Give them a moment. Here the two
@@ -511,7 +512,7 @@ it honestly, and lessons 3 and 7 meeting the two standard tools for controlling 
 regularisation and ensembling.
 :::
 
-# The lowest training error is the worst model
+# The lowest training error can be the worst model
 
 ![](overfitting.png)
 
@@ -527,7 +528,8 @@ situation: the true pattern is never visible, only the sample.
 
 Point out the trap in the right-hand panel - it has the LOWEST training error of the
 three. If you selected a model by training error you would pick it every time. That is
-precisely why we hold data out.
+precisely why we hold data out. Keep the "can" of the title: a low training error does
+not make a model bad, it only fails to tell a good one from a bad one.
 :::
 
 # Which gives us the one rule for today
@@ -559,7 +561,8 @@ next question is how wide that distribution is.
 Stress what that argument depends on: the INDEPENDENCE of the test set, not its size
 or its proportion. The moment those rows influence any decision - a mean for scaling,
 a ranking for feature selection, a comparison between models - the independence breaks
-and the estimate is optimistic by an unknown amount. That is why the rule is "nothing
+and the score can no longer be trusted. If the decision used the test labels, the estimate
+is optimistic on average; in every case the amount is unknown. That is why the rule is "nothing
 is learned before the split" rather than "keep some data aside".
 
 Warn them we will break exactly that independence later today and watch 77% accuracy
@@ -582,15 +585,16 @@ exists for - lesson 5.
 
 If someone asks "what if I try ten models and report the best?" - they have just
 selected using the test set, and the number is optimistic again. That is the bridge to
-the validation set, and to lesson 5. Today we need only train and test because we make
-no choices: one model, no tuning.
+the validation set, and to lesson 5. Today we need only train and test because no
+choice is made by looking at the test set: the one-feature threshold was chosen on the
+training rows, and the logistic regression is fixed in advance, with no tuning.
 :::
 
 # When *not* to use machine learning
 
 - The rule is **known**: write it
 - The data is **not representative** of deployment
-- Errors are **certain, unrecoverable and unreviewed**
+- Errors are **to be expected, unrecoverable and unreviewed**
 - The data encodes an **injustice** you would automate
 - A **simple baseline** already suffices: always give the most common answer
 
@@ -609,14 +613,15 @@ could only know after deploying. Make the point that all three judgements - that
 errors will happen, that they cannot be undone, that nobody reviews the output - are
 available before any code is written.
 
-The model WILL be wrong - not might be. Handout section 2.2 settled that, and today's best
+Design as if the model will be wrong. No test score can promise otherwise - a finite
+test set cannot rule out mistakes on inputs it does not contain - and today's best
 model gets 2 of 143 wrong. You cannot know which 2 in advance; if you could, you
 would fix them. Whether a wrong answer can be undone is a fact about the
 application - a misfiled ticket is reopened, a wrong dose is not. Whether a person
 sees the output before it acts is a fact about the deployment, not about the weights.
 
-Certain, unrecoverable and unseen: no accuracy figure rescues that design, and you
-knew all three before you started.
+Errors to be expected, impossible to undo and seen by nobody: no accuracy figure
+rescues that design, and you knew all three before you started.
 
 Worth adding if someone raises it: "unexplainable" is partly a choice. A short tree
 in lesson 7 states its reasoning; a linear model in lesson 3 attributes the answer
@@ -728,7 +733,7 @@ The faded lines are earlier states of the boundary. Every time the machine miscl
 
 # 1969: the first winter
 
-A single-layer perceptron cannot represent XOR.
+A single-layer perceptron cannot represent exclusive or (XOR).
 
 ![](hist_1969_xor.png)
 
@@ -865,6 +870,10 @@ The answer is recorded by somebody, outside the measurements.
 ::: notes
 Lessons 3, 4, 6 and 7 are all supervised, so this is most of the course.
 
+"Outside the measurements" means outside the input columns. The answer can itself be a
+measured value - the price a house was sold for, tomorrow's temperature - as long as it
+was recorded as the answer, separately from the inputs.
+
 Ask what the expensive part is. Someone will say the labels, and that is right: in
 practice labels - not algorithms, not compute - are what limits most real projects.
 Somebody has to produce them, correctly, in quantity, and for many problems that is
@@ -881,7 +890,8 @@ No targets at all. Find structure.
 - Groups → clustering
 - Fewer dimensions → dimensionality reduction
 - Odd points → anomaly detection
-- In code: `KMeans` for groups, `PCA` for fewer dimensions
+- In code: `KMeans` for groups; principal component analysis (PCA), `PCA`,
+  for fewer dimensions
 
 ::: notes
 Lesson 8.
@@ -982,8 +992,8 @@ often oversold.
 |---|---|
 | the data: 178 wines, 13 measurements | `load_wine` |
 | **supervised**: predict the cultivar | `make_pipeline(StandardScaler(), LogisticRegression())` → `accuracy_score` **0.981** |
-| **unsupervised**: labels thrown away | `KMeans(n_clusters=3)`, drawn with `PCA` → `adjusted_rand_score` **0.897** |
-| **self-supervised**: hide `flavanoids`, predict it | `LinearRegression` → `r2_score` **0.816** (1 perfect, 0 = guessing the mean) |
+| **unsupervised**: labels thrown away | `KMeans(n_clusters=3)`, drawn with `PCA` → `adjusted_rand_score` **0.897** (1 = the hidden labels found again, 0 = random groups) |
+| **self-supervised**: hide `flavanoids`, predict it | `LinearRegression` → `r2_score` **0.816** (1 = perfect, 0 = guessing the mean) |
 | before either model with a target | `train_test_split` |
 
 ::: notes
@@ -999,6 +1009,9 @@ The point to keep repeating as you scroll: nothing about the table changes betwe
 the three results. Same 178 wines, same 13 chemical measurements. What changes is
 where the answer comes from - recorded by somebody, nowhere at all, or one of the
 measurements themselves.
+
+Say that the three scores are not a ranking. An accuracy, an adjusted Rand index and an
+R² measure different things, so 0.981 is not "better" than 0.897.
 
 Two moments worth stopping on.
 
@@ -1144,10 +1157,10 @@ Return to the risk_gap figure verbally - this slide is that argument made operat
 
 The moment anything from the test rows influences a decision, even something as innocent
 as computing a mean for scaling, the test set stops being unseen and the number it gives
-you is optimistic.
+you can no longer be trusted: it may be too high, and you cannot tell by how much.
 
-Mention stratify=y: it keeps the class proportions identical in both parts, so the test
-set is a fair miniature of the whole. Without it, on a small or imbalanced dataset, you
+Mention stratify=y: it keeps the class proportions in the two parts as close as whole
+numbers of rows allow, so the test set is a fair miniature of the whole. Without it, on a small or imbalanced dataset, you
 can get a test set whose composition differs from the training set by chance.
 
 They will violate this deliberately in the third notebook and see what it costs.
@@ -1159,7 +1172,7 @@ The caption under the test set is the whole discipline: touched once, at the ver
 
 Predict the majority class. Nothing else.
 
-**62.9%** on the test set
+90 of the 143 test tumours are benign: 90 ÷ 143 = **62.9%**
 
 Everything from here is measured against that.
 
@@ -1176,8 +1189,8 @@ model is worth anything.
 
 DummyClassifier does this in two lines, and the exercise requires it.
 
-Foreshadow: on the imbalanced example later, the baseline will be unbeatable on accuracy
-and completely useless in practice. That is the lesson, not a curiosity - it is how you
+Foreshadow: on the imbalanced example later, the baseline will be almost impossible to
+beat on accuracy and completely useless in practice. That is the lesson, not a curiosity - it is how you
 discover that accuracy is the wrong metric for your problem.
 :::
 
@@ -1193,9 +1206,10 @@ model.fit(X_train, y_train)
 
 ::: notes
 LogisticRegression is the model, and today it can stay a black box with one
-property worth saying: it belongs to the family of slide 20, weighted sums of the
-features, searched for the weights with the fewest training mistakes. Lesson 4 opens
-the box.
+property worth saying: like slide 20 it is a search through a family, here the weighted
+sums of the 30 features. The difference is what it minimises: not the number of
+training mistakes but a smooth loss, with a penalty on large weights. Lesson 4 opens the
+box.
 
 Explain WHY, not just what.
 
@@ -1205,8 +1219,8 @@ them from the training data every time the pipeline is fitted, including on each
 training part of the cross-validation in lesson 5.
 
 Write the two steps separately and one day you will scale using statistics computed over
-the whole dataset. Nothing warns you: no error, no exception, just a better number than
-you deserve.
+the whole dataset. Nothing warns you: no error, no exception, just a number that no
+longer measures what you think.
 
 This is structure beating discipline, and it is the single most useful habit in the
 scikit-learn API.
@@ -1226,7 +1240,8 @@ That is the whole mistake, and it is one line out of order.
 On the manual side the scaler is fitted on everything, so the mean and the
 standard deviation it subtracts already contain the test rows. The model
 is then evaluated on data it has, in a small way, already seen. The score
-comes out slightly too high, and nothing anywhere raises an error.
+is no longer an independent measurement: it may come out too high, it may not
+move at all, and nothing anywhere tells you which.
 
 Emphasise that last part. This is not a mistake that announces itself: it
 produces a working notebook and a plausible number. Lesson 2 measures what
@@ -1235,8 +1250,8 @@ it costs on a real dataset, and lesson 5 meets it again inside cross-validation.
 
 # Step 6: the result
 
-- Baseline: 0.629
-- Model: **0.986**
+- Baseline: 90 ÷ 143 = 0.629
+- Model: 141 ÷ 143 = **0.986**
 - In code: `baseline.score(X_test, y_test)`, then `model.score(X_test, y_test)`
 
 Done?
@@ -1322,10 +1337,10 @@ classification report. Handout section 7.
 
 # Behind every label, a probability
 
-- The model does not output a label: it outputs **the probability** that the
-  tumour is malignant, `predict_proba()`
+- The model outputs **the probability** that the tumour is malignant:
+  `predict_proba()`
 - `predict()` turns it into a label by comparing it with **0.5**
-- The missed malignancy got **0.11**: called benign
+- The missed malignancy got **0.11**: called benign (notebook 2)
 - The false alarm, a benign tumour, got **0.62**: called malignant
 - 0.5 is a default. Nobody chose it
 
@@ -1374,12 +1389,16 @@ Down to 0.10 and it passes below the whole band: the missed malignancy is
 caught, and all 11 uncertain benign tumours turn into false alarms. Point at
 them - the eleven are countable on the slide, which is the whole reason this
 figure is here rather than a table. Up to 0.90 instead and no false alarm
-survives, at the price of 7 women sent home who should not have been.
+survives, at the price of 7 patients sent home who should not have been.
 
 Nothing about the model changed between those two sentences. So the question
 of whether it is good has no answer until somebody says which error is
 worse - which is the earlier slide arriving again, now with a number
 attached. Lesson 4 spends an hour here.
+
+Close the door on one mistake before they make it. These dots are the test set, so the
+sweep is a demonstration: picking the best threshold from this picture would be a
+choice made by the test set. A real threshold is chosen on other data.
 :::
 
 # What we did not do
@@ -1387,6 +1406,7 @@ attached. Lesson 4 spends an hour here.
 - No tuning
 - No comparison of model families
 - No check of stability across splits
+- No choice of threshold: the sweep was only a demonstration
 
 And: we never looked at the test set to make a decision.
 
@@ -1395,8 +1415,8 @@ Name where each omission gets addressed: tuning and stability in lesson 5, model
 families in 6 and 7.
 
 Then end on the last line, which is the point of the slide: that discipline is the reason
-the 0.986 is worth anything at all. Every one of the four failures we are about to see
-comes from breaking it in some form.
+the 0.986 is worth anything at all. The first of the four failures we are about to see
+comes from breaking it; the other three show that keeping it is necessary and not enough.
 :::
 
 # Four ways a model misleads you
@@ -1448,16 +1468,17 @@ ones.
 
 # 200 samples. 5000 random features. Coin-flip labels.
 
-There is nothing to learn.
+There is nothing to learn: the **expected** accuracy of any honest model is 50%.
 
-Anything above 50% is an artefact.
+One test of 60 rows can land above or below it by luck.
 
 ::: notes
 Set this up carefully before revealing anything. Make sure they understand the data is
 pure noise BY CONSTRUCTION - the labels come from a random number generator and no
 feature carries any information about them.
 
-Ask what accuracy they expect. The honest answer is 50%, chance.
+Ask what accuracy they expect. The honest answer is 50%, chance - as an expected value.
+A single score on 60 test rows will not be exactly 50%, even when nothing is wrong.
 :::
 
 # Select features first, split second
@@ -1465,7 +1486,12 @@ Ask what accuracy they expect. The honest answer is 50%, chance.
 ![](leakage.png)
 
 ::: notes
-77% on pure noise, against 50% for the honest pipeline.
+The leaked selection scores 0.767 on pure noise. The honest pipeline scores 0.617 on
+this split, and the dashed line at 0.500 is what any honest model scores on average.
+
+Someone will ask why the honest bar is not at 0.500. It is one score on 60 test rows,
+and this split happened to be a lucky one; on new noise it lands on either side of 0.5.
+The leaked one does not. Handout section 7 works it out.
 
 Explain the mechanism: with 5000 random features, some correlate with the labels by
 chance. Selecting the best 20 using the whole dataset picks exactly those - including
@@ -1506,10 +1532,10 @@ before splitting is a methodological error, whatever result it gives.
 
 # 99% accuracy, detecting nothing
 
-1% positives. Answer "negative" every time.
+21 positives among 1,500 test cases (1.4%). Answer "negative" every time.
 
-- Accuracy: **0.986**
-- Recall on positives: **0.000**
+- Accuracy: 1479 ÷ 1500 = **0.986**
+- Recall on positives: 0 ÷ 21 = **0.000**
 - In code: `recall_score` beside `accuracy_score`, every time
 
 ::: notes
@@ -1547,12 +1573,16 @@ about, and it is the one accuracy averages away.
 
 A column that is a **consequence** of the label, not a predictor of it.
 
-`biopsy_scheduled` → accuracy rises → model is worthless
+`biopsy_scheduled`: the model leans on it more than on any real measurement, and it does
+not exist yet when the prediction is needed.
 
 ::: notes
 Explain why it is worthless: biopsies are scheduled once malignancy is already
 suspected, so the field is populated AFTER the diagnosis it is supposed to predict. At
 prediction time for a new patient it is empty.
+
+Do not expect the score to give it away: in notebook 03 the accuracy is 0.986 with the
+column and 0.986 without it. What changed is what the model relies on.
 
 Then the point that makes this different from the others: no metric detects it,
 including cross-validated ones, because the information genuinely IS in the training
@@ -1593,8 +1623,9 @@ the thing to ask of every column in every dataset they are handed.
 ![](split_variance.png)
 
 ::: notes
-Same model, same data, 30 different random seeds. Accuracy ranges from 0.917 to 1.000 -
-a spread of 0.083.
+The same procedure on 30 different splits of the same 200 tumours, the first 200 of the
+569. Each split has its own test rows and its own fit, so both the test set and the
+fitted model change. Accuracy ranges from 0.917 to 1.000 - a spread of 0.083.
 
 That is larger than most claimed improvements between competing methods in published
 work. Let that land.
@@ -1672,6 +1703,8 @@ discussed.
 
 Walk the tasks briefly. Task 1 is framing, and there is no single right answer: quality
 is an integer from 3 to 9, so they must decide how to treat it and defend the choice.
+Regression can be argued for in task 1; the model of task 5 is a classifier, so from
+task 4 on they use categories or a threshold.
 Task 7 - repeat the split with ten seeds - connects directly to the figure they just saw.
 
 Remind them: scaling the full dataset before splitting is a methodological error

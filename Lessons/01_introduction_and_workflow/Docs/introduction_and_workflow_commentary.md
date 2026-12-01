@@ -21,7 +21,7 @@ header-includes:
 
 ---
 
-## Slide 1 — Lesson 1: Introduction and the ML Workflow
+## Slide 1 — Lesson 1: Introduction and the Machine Learning Workflow
 It is simply the cover, but it already establishes two important things: this is the **introductory lesson**, and its subject is not “a first ML algorithm” but the **workflow**.
 
 It is a significant choice. A course could start directly with linear regression; here the aim is to teach first **how a machine learning experiment must be built**.
@@ -62,9 +62,9 @@ The structure of the course is:
 1–2 workflow and data preparation,  
 3–4 regression and classification,  
 5 experimental methodology,  
-6–7 k-NN, SVMs, trees and ensembles,  
+6–7 k-nearest neighbours (k-NN), support vector machines, trees and ensembles,  
 8 unsupervised learning,  
-9–10 neural networks and CNNs.
+9–10 neural networks and convolutional neural networks (CNNs).
 
 The most interesting choice is **Lesson 5: Experimental Methodology**, deliberately placed in the middle.
 
@@ -277,6 +277,13 @@ by writing all its conditions ourselves.
 
 This is a very clean motivation for machine learning.
 
+### Question — could we not keep writing more spam rules?
+
+We could, and every new rule would buy a new exception: messages and senders change, and
+the list never converges. Learning does not remove the work, it moves it: instead of
+maintaining every exception by hand, we collect labelled examples and let a procedure
+choose a predictive rule.
+
 \newpage
 
 ## Slide 11 — Every rule buys an exception
@@ -395,6 +402,12 @@ They are a representation of the tumour chosen by someone.
 
 This implicitly introduces the problem of features: what the model can learn is limited to what we have made observable to it.
 
+### Question — why is malignant coded as zero?
+
+It is the convention of this dataset, not a medical one. The library numbers the two
+classes 0 and 1 and here malignant comes first. So before interpreting a prediction or
+counting a false negative, check which class each number stands for.
+
 \newpage
 
 ## Slide 14 — Making it precise
@@ -459,6 +472,12 @@ And this is where almost the whole problem of generalisation comes from.
 
 We can measure the model on finite examples, but what we really care about is its behaviour on the process that will generate future examples.
 
+### Question — where does the real answer $y$ enter?
+
+A training example carries both $x$ and $y$. When the model is used it sees only $x$ and
+produces $\hat y$. The loss compares $\hat y$ with $y$ whenever the answer is known: on the
+training rows while fitting, on the test rows when scoring.
+
 \newpage
 
 ## Slide 16 — What we actually want
@@ -510,6 +529,12 @@ $$
 $$
 
 and this is where the need for statistics comes from.
+
+### Question — can we compute $R(f)$ for the breast cancer model?
+
+No, because the distribution is unknown: we hold 569 tumours, not all the tumours the
+world could produce. The score on the 143 held-out tumours is an estimate of $1 - R(f)$,
+not its value.
 
 \newpage
 
@@ -575,6 +600,11 @@ So we search the family $\mathcal F$ for the model that minimises the empirical 
 
 Many of the course's algorithms can be read precisely in this way.
 
+**A predictable mistake.** "The dataset has $m = 569$ examples, so every average in the lesson divides by 569." It is
+reasonable: $m$ was introduced as the number of examples, once and for all. But an
+empirical risk divides by the number of examples **in the sample it is computed on**: 426
+for the training error, 143 for the test error.
+
 \newpage
 
 ## Slide 18 — Accuracy: the share of right answers
@@ -584,7 +614,7 @@ formula of the previous one. Take the simplest loss there is, the **zero-one los
 1 for a wrong answer, 0 for a right one. The average loss over a sample is then just
 the fraction of wrong answers, the **error rate**, and
 $$\text{accuracy} = \frac{\text{right answers}}{\text{all answers}} = 1 - \text{error rate}.$$
-Every accuracy in the lesson is an empirical risk under a friendlier name. Notebook
+Every accuracy in the lesson is one minus an empirical risk. Notebook
 02's model gets 141 of the 143 test tumours right: accuracy $141/143 = 0.986$, error
 rate $2/143 = 0.014$.
 
@@ -643,13 +673,14 @@ $w_1 \cdot \text{radius} + b > 0$" with $w_1 = 1$ and $b = -t$. The coefficient 
 fixed, so the one number being searched for is the intercept: $b = -15.04$. Fixing
 $w_1 = 1$ loses nothing: any positive $w_1$ gives the same rule ($w_1 = 2$ with
 $b = -30.08$ is still "radius above 15.04"), so with a single feature only the ratio
-$-b/w_1$, the threshold, matters. In lesson 2 the parameters become two
+$-b/w_1$, the threshold, matters. In lesson 3 the parameters become two
 coefficients, and this curve becomes a surface.
 
-The real model of notebook 02 does the same thing, choose a family, score every
-member on the training data, keep the best, with all 30 features, a far richer
+The real model of notebook 02 follows the same plan, choose a family, score its
+members on the training data, keep the best, with all 30 features, a far richer
 family and a smarter search than trying every candidate (lesson 3), and reaches
-0.986. Here training and test accuracy are close, 0.892 and 0.888, because a
+0.986. One thing changes: it minimises a smooth loss with a penalty on large weights
+(lesson 4), not the number of training mistakes. Here training and test accuracy are close, 0.892 and 0.888, because a
 one-threshold family is too small to memorise anything. With a richer family that
 stops being true, which is the next slide.
 
@@ -662,11 +693,11 @@ stops being true, which is the next slide.
 
 This is probably **the theoretically central slide of the lesson**.
 
-The green curve is: $\hat R_S(f)$
+The blue curve is: $\hat R_S(f)$
 
 that is, the empirical risk, computed on the data we are working with.
 
-The brown curve represents: $R(f)$,
+The red curve represents: $R(f)$,
 
 the expected risk.
 
@@ -715,7 +746,7 @@ $x^0$ to $x^{21}$ are so nearly parallel that the solver loses the exact answer 
 rounding. Written in a better-conditioned basis, degree 21 reaches zero. The fall is a
 property of the families; what a solver delivers can fall short of it.
 
-##### And the brown curve, if $R(f)$ cannot be computed?
+##### And the red curve, if $R(f)$ cannot be computed?
 
 The answer in the notes is correct and important: it is **conceptual**.
 
@@ -723,7 +754,7 @@ In a simulated experiment, where we know the generating distribution, we can act
 
 \newpage
 
-## Slide 22 — The lowest training error is the worst model
+## Slide 22 — The lowest training error can be the worst model
 ![](overfitting.png)
 
 *The same twenty-two points fitted three times. The dashed line is the pattern the data really came from, which no method gets to see. Left, a straight line is too rigid to follow it. Right, a degree-18 polynomial passes almost exactly through every sample point and shoots off the scale between them — its empirical risk is nearly zero and it has learnt the noise, not the pattern. The middle one is what we want, and nothing in the training error distinguishes it from the right-hand one.*
@@ -760,6 +791,13 @@ It is an excellent way of breaking, right away, the typical programmer's intuiti
 > “if the model reproduces the data perfectly, then it works well”.
 
 No: it may have learned the data instead of the phenomenon.
+
+### Question — is a complex model always worse?
+
+No. The right-hand polynomial is the worst of these three because it follows the noise of
+this sample, not because it is complex. With more data, or a more complicated pattern, a
+flexible model can be the right one. What the figure rules out is choosing by training
+error, which prefers the most flexible model in every case.
 
 \newpage
 
@@ -842,7 +880,7 @@ accuracy = 0.986
 
 therefore does not mean really knowing the accuracy to the third decimal place.
 
-The note that with only 2 errors the normal approximation is unreliable is also very correct; a binomial/Wilson interval is more appropriate.
+The standard error formula is exact when $p$ is known; putting $\hat p$ in its place is the approximation. What becomes unreliable with only 2 errors is the next step, the symmetric normal interval $\hat p \pm 1.96\,SE$; a binomial (Wilson) interval is more appropriate.
 
 ### Question — who is p?
 
@@ -942,13 +980,13 @@ Second point: if the dataset does not represent the deployment situation, there 
 
 Third: if an error is at the same time:
 
-**certain to happen sooner or later**,  
+**to be expected sooner or later**,  
 **irreversible**,  
 **not supervised by a person**,
 
 the architectural problem comes before the accuracy.
 
-A precision of 99.999% does not remove the fact that: $P(\text{error})>0$.
+A measured accuracy of 99.999% does not prove that the probability of an error is zero: a finite test set cannot rule out mistakes on inputs it does not contain.
 
 Fourth point: the dataset might embody systematically unjust decisions.
 
@@ -957,6 +995,12 @@ Fifth: a simple baseline might already solve the problem.
 So the slide invites us to apply the principle:
 
 > before asking *which model*, ask *whether a model is needed at all*.
+
+### Question — if the rule is known, why not train a model anyway?
+
+Because the written rule is simpler to check and to maintain, and it has no error rate to
+estimate. A model would add a need for data and a chance of mistakes, to solve a problem of
+specification that was not there.
 
 \newpage
 
@@ -1091,6 +1135,12 @@ $$
 $$
 
 even when the measurement is perfectly defined.
+
+### Question — does passing the test prove that a machine thinks?
+
+No. It shows that the machine passed an observable test that was chosen to stand in for a
+question nobody could settle. The distance between the two is the point of the slide, and
+it is the same distance that separates a metric from what the metric stands for.
 
 \newpage
 
@@ -1271,6 +1321,11 @@ So the sentence in the notes is correct:
 
 > the 1969 problem was not only expressiveness; above all it was finding an efficient way to train the hidden units.
 
+### Question — did backpropagation make a single perceptron solve XOR?
+
+No, nothing can: a single perceptron draws one straight line. Backpropagation made it
+practical to train networks with more than one layer, and those can represent XOR.
+
 \newpage
 
 ## Slide 32 — 1995-2010: statistics takes over
@@ -1404,7 +1459,7 @@ So the nature of learning is not defined simply by `LinearRegression` vs `KMeans
 ## Slide 36 — Supervised
 Every example contains: $(x_i,y_i)$.
 
-The target $y_i$ comes from outside.
+The target $y_i$ comes from outside the input columns. It may be a judgement, like the grape variety, or a measured value, like the price a house was sold for.
 
 If: $y\in\{1,\ldots,K\}$
 
@@ -1425,6 +1480,12 @@ The great cost is obtaining $y$.
 Labels require people, time, experts or measurements.
 
 ImageNet is an excellent example: the existence of large quantities of images was not enough. **Annotated** images were needed.
+
+### Question — is predicting the cultivar classification or regression?
+
+Classification: the answer is one of three categories. If the target were a number on a
+continuous scale, such as the alcohol content, it would be regression. In both cases the
+answer is given, so both are supervised.
 
 \newpage
 
@@ -1526,6 +1587,14 @@ $$
 
 makes it possible to exploit enormous quantities of raw data.
 
+### Question — why is predicting flavanoids not just ordinary regression?
+
+As a computation it is exactly that: the same `LinearRegression`, scored with the same
+$R^2$. What differs is where the target comes from. Nobody recorded flavanoids as an answer:
+it was one of the columns, hidden to create a target at no cost. And nobody wants the
+prediction itself. The notebook shows this pretext and stops there: it does not reuse what
+the model learned on a second task.
+
 \newpage
 
 ## Slide 39 — One dataset, three questions
@@ -1607,6 +1676,12 @@ It is an excellent demonstration of the sentence on slide 35:
 
 > the kind of learning is determined above all by the relationship between input and target.
 
+**A predictable mistake.** "$R^2$ is measured against the mean of the test targets, so the baseline should be fitted on
+the test labels." It is reasonable: the formula contains $\bar y$, computed on the test
+rows, and it is usually introduced as "the model that always answers the mean". But there
+$\bar y$ is a **yardstick inside the metric**. A baseline you could really use must learn its
+mean from the training rows, like any other model.
+
 \newpage
 
 ## Slide 42 — The workflow
@@ -1661,13 +1736,20 @@ The last row of the table names the alternative for class: atoms 1-4 of the less
 atoms notebook, `Notebooks/atoms.ipynb`, the same ideas on a handful of rows, each asking
 for a prediction before it runs.
 
-The notebook runs **alongside** the next twelve slides rather than instead of them:
+The notebook runs **alongside** the next fourteen slides, 44 to 57, rather than instead of them:
 each step is a slide and then the cell that performs it. Three moments to stop on.
 **The split**, because it happens before anything is learned, which is the whole rule
 of the day. **The baseline at 0.629**, because it is what makes 0.986 mean
 something. And **the threshold sweep** at the end, where the same model, with the
 same weights, goes from missing no malignancy with eleven false alarms to missing
 seven with none.
+
+### Question — do the atoms replace the whole notebook?
+
+In class, yes, in the same time: they take the split, the baseline, the confusion matrix,
+and precision and recall, on a few rows that can be counted by hand. They leave out the
+search over thresholds, the pipeline and the sweep at the end, which remain in notebook 02:
+it is still the complete workflow, to be run at home.
 
 \newpage
 
@@ -1701,6 +1783,12 @@ This completely changes the cost structure.
 If the model serves for screening, it may be reasonable to tolerate more false positives in order to reduce false negatives.
 
 So the metric should follow from the problem, not be chosen after seeing the results.
+
+### Question — why decide which error is worse before seeing the data?
+
+Because it comes from the use of the prediction, not from the data. And because, if the
+metric is chosen after seeing the results, with enough candidates one of them will make the
+model look good.
 
 \newpage
 
@@ -1783,6 +1871,13 @@ $$
 \quad\text{vs}\quad
 \text{improvement over a baseline}.
 $$
+
+### Question — are we allowed to look at the dataset before the split?
+
+Yes, at its structure: size, types, missing values, how many examples per class. What must
+wait is anything that learns a number or makes a choice from rows that will later be the
+test set: fitting a scaler, ranking features by their association with the label, comparing
+models.
 
 \newpage
 
@@ -2041,6 +2136,12 @@ And right after:
 
 This second sentence sums up the point almost perfectly.
 
+### Question — are the two class proportions exactly equal after stratifying?
+
+As close as whole numbers of rows allow. Notebook 02 prints 62.7% benign among the 426
+training tumours and 62.9% among the 143 test tumours: the test set can hold 90 benign
+tumours or 89, not a number in between.
+
 \newpage
 
 ## Slide 48 — Step 4: baseline first
@@ -2048,7 +2149,7 @@ The baseline is:
 
 > predict the majority class.
 
-Result: $62.7\%$.
+Result on the 143 test tumours, of which 90 are benign: $90/143 = 62.9\%$. (The $62.7\%$ of slide 46 is the same share on all 569.)
 
 This baseline is deliberately stupid.
 
@@ -2155,7 +2256,7 @@ Python does not know you have contaminated the test set.
 
 Scikit-learn cannot know that your methodology was wrong.
 
-The result will simply be a little more favourable than it should be.
+The result may be a little more favourable than it should be, or may not move at all: you cannot tell, and that is why it cannot be trusted.
 
 It is the perfect example of the initial distinction:
 
@@ -2164,6 +2265,13 @@ $$
 \neq
 \text{valid experiment}.
 $$
+
+### Question — is scaling before the split a mistake even if the labels are never used?
+
+Yes. The scaler's mean and standard deviation would contain the test rows, so the test set
+has influenced a fitted part of the model. Labels are not needed for that. The effect on
+the score may be invisible, and no error is raised: what is lost is the right to call that
+score an independent measurement.
 
 \newpage
 
@@ -2229,6 +2337,12 @@ but:
 > “a malignant patient sent home” does not look almost perfect at all.
 
 It is the contrast between **statistical representation** and **meaning in the application**.
+
+**A predictable mistake.** "The first cell of a confusion matrix always counts the true negatives." It is reasonable,
+because in the atoms it does: there malignant is coded **1**, and rows and columns follow
+the order of the codes. In notebook 02 malignant is coded **0**, so the first cell counts
+the malignant tumours correctly found, the true positives. Read the class names on the axes
+first, decide which class is the positive one, and only then read the cells.
 
 \newpage
 
@@ -2328,6 +2442,12 @@ $53/53 = 1.000$, but eleven benign tumours join the alerts and precision falls t
 $53/64 = 0.828$. Nothing about the model changed; only the line moved. **0.5 is a
 default; nobody chose it.**
 
+**A predictable mistake.** "A tumour given 0.62 has a 62% chance of being malignant: of 100 patients like this one, 62
+are ill." It is reasonable: the axis says "probability", and the number lies between 0 and 1.
+But 0.62 is what **this model** estimates. Whether tumours given 0.62 are malignant 62 times
+in 100 would have to be checked on data, and this lesson does not check it. Here the number
+is used only to see what happens when the threshold moves.
+
 \newpage
 
 ## Slide 56 — The trade-off, drawn
@@ -2375,6 +2495,17 @@ So there is no single answer to:
 
 until we specify the relative cost of the errors.
 
+### Question — at 0.10 no malignancy is missed. Why not choose it?
+
+For two reasons. At 0.10 eleven benign tumours are flagged too, and whether that price is
+worth paying is not a question the data can answer. And the observation comes from the test
+tumours: a threshold chosen there could no longer be judged on them.
+
+**A predictable mistake.** "Moving the threshold does not change the weights, so picking the best one on the test set is
+not a modelling decision." It is reasonable: the model really is unchanged. But what we use
+is the model **and** the threshold. The threshold is part of the decision rule, and
+choosing it by looking at test results turns the test set into a validation set.
+
 \newpage
 
 ## Slide 57 — What we did not do
@@ -2388,6 +2519,10 @@ And above all:
 
 > we have not looked at the test set to take decisions.
 
+The threshold sweep of slide 56 was drawn on the test tumours, but no threshold was
+chosen from it. The threshold is part of the decision rule: choosing it there would have
+turned the test set into a validation set, even with the weights unchanged.
+
 This is what makes the value interpretable: $0.986$.
 
 If, after seeing it, we had changed the model and recomputed, the test set would in effect have become a validation set.
@@ -2395,6 +2530,12 @@ If, after seeing it, we had changed the model and recomputed, the test set would
 Repeating this enough times, we would have started overfitting the test set as well.
 
 This is a point that will be formalised in lesson 5.
+
+### Question — what is a validation set for, if we already have a test set?
+
+For making choices: between models, settings, thresholds. The data used to choose cannot
+also give an unbiased score for the winner, so the test set is kept for the last
+measurement, after every choice has been made. Lesson 5 puts this into practice.
 
 \newpage
 
@@ -2436,6 +2577,13 @@ selection reaching **77% on labels generated by a coin flip**, and the four depl
 scenarios for the shortcut column, where the two that raise an exception turn out to
 be the lucky ones.
 
+### Question — what should we check first when a score looks too good?
+
+Three things, one for each of the first three failures. Did anything about the test rows
+reach the model? What would a model that ignores the inputs score, given how the classes
+are balanced? Does every column exist at the moment the prediction is needed? Then, for the
+fourth, ask how much the score moves with another split.
+
 \newpage
 
 ## Slide 60 — 200 samples. 5000 random features. Coin-flip labels.
@@ -2455,7 +2603,13 @@ So there is no predictive signal.
 
 The best possible classifier, in expectation, has: $accuracy=0.5$.
 
-Any systematically higher accuracy must therefore come from the experimental procedure.
+One score on 60 test rows can land above or below 0.5 by luck. An accuracy that is *systematically* higher must come from the experimental procedure.
+
+**A predictable mistake.** "An honest model must score exactly 0.500 on coin-flip labels, so the 0.617 of the honest
+pipeline hides a bug." It is reasonable: the figure draws a line at 0.500, and there is
+nothing to learn. But 0.500 is the **average over many test sets**, and one test set has 60
+rows. The standard error is $\sqrt{0.5 \cdot 0.5 / 60} = 0.065$, so 0.617 is
+$(0.617 - 0.500)/0.065 = 1.8$ standard errors above the average: unusual, and still luck.
 
 \newpage
 
@@ -2642,7 +2796,7 @@ biopsy_scheduled
 
 The feature is highly correlated with malignancy.
 
-So it could raise accuracy a lot.
+So the model leans on it more than on any real measurement. The score does not give it away: in notebook 03 the accuracy is 0.986 with the column and 0.986 without it.
 
 But it is recorded **after** the diagnostic suspicion has already been formed.
 
@@ -2697,6 +2851,13 @@ On the contrary, leaking features often correlate **wonderfully** with the targe
 
 That is precisely why they are dangerous.
 
+### Question — can we solve this by filling in the missing value?
+
+No. Filling makes the program run, which is worse than an error. In notebook 03 the column
+is filled with its training mean, the accuracy is 0.986 again and nothing reports a
+problem. The trouble was never the blank cell: it is a column whose meaning at prediction
+time is not the one it had in training.
+
 \newpage
 
 ## Slide 67 — One split is one measurement
@@ -2704,11 +2865,12 @@ That is precisely why they are dangerous.
 
 *One split is one measurement. Repeat it with a different seed and the number moves — which is why lesson 5 is about measuring properly.*
 
-Same model.
+Same procedure.
 
-Same data.
+Same data: the first 200 of the 569 tumours.
 
-We change only the random seed of the split.
+We change only the random seed of the split. Each split changes the test rows, and also
+the fitted model, which is trained again every time.
 
 Observed accuracy: $0.917 \rightarrow 1.000$.
 
@@ -2737,6 +2899,11 @@ Saying: $0.960$
 without giving an idea of the spread leaves out essential information.
 
 The slide leads directly into lesson 5.
+
+**A predictable mistake.** "The 30 points are 30 tests of one fitted classifier." It is reasonable: the code is the same
+each time, and the standard error of slide 23 does imagine one fixed model and many test
+sets. Here each split **fits the model again**: the training rows, the fitted coefficients
+and the test rows all change. The spread of 0.083 contains the two effects together.
 
 \newpage
 
@@ -2835,6 +3002,15 @@ There is no automatically correct choice without specifying the use.
 
 So the task is a check on **framing**, not only on implementation.
 
+Regression is a legitimate formulation, and task 1 is the place to discuss it. The model of
+task 5 is a logistic regression, which is a classifier, so from task 4 on quality is treated
+either as categories or as "good / not good" with a threshold.
+
+**A predictable mistake.** "The target is a number from 3 to 9, so I must use regression, and
+then task 5 cannot be done." It is reasonable, because the target really is an ordered
+number. But the same column can be read as seven categories, or cut at a threshold, and
+each reading answers a different question. Choosing one, and saying why, is the task.
+
 The task with ten random seeds is also interesting: it makes you see for yourself that a score is not an immutable value attached to the model.
 
 \newpage
@@ -2849,6 +3025,12 @@ Lesson 2 will go deeper into data exploration, preprocessing and above all leaka
 The close is consistent with everything before it: the first lesson does not try to teach many algorithms.
 
 Instead it wants to install the **right way of thinking about an ML experiment** before the actual algorithms arrive.
+
+### Question — what must be kept for the exam?
+
+For every exercise, a notebook that runs from top to bottom, with its outputs and with the
+reasoning written in it. At the exam one of the ten is drawn, and the questions are about
+the choices made in it.
 
 \newpage
 

@@ -349,4 +349,49 @@ for _a in (0, 1):
 # --------------------------------- Section 2.4, p-hat is the measured 141/143
 same("2.4 the measured accuracy p-hat", 141 / 143, accuracy, tolerance=5e-4)
 
+# ------------------- Section 7, why the honest bar is not at 0.500
+#
+# The honest score is rebuilt from notebook 03's seed (the noise matrix above, its
+# split and its pipeline), never read off the committed output. The "one time in
+# twenty" is the exact binomial tail, and again a simulation of coin flips.
+from sklearn.feature_selection import SelectKBest, f_classif  # noqa: E402
+
+_Na, _Nb, _ya, _yb = train_test_split(_Xn, _yn, test_size=0.3, random_state=42)
+_honest = make_pipeline(SelectKBest(f_classif, k=20),
+                        LogisticRegression(max_iter=5000, random_state=42)).fit(_Na, _ya)
+_hits = int((_honest.predict(_Nb) == _yb).sum())
+same("7 the honest score is 37 right answers", _hits, 37, tolerance=0)
+same("7   out of 60 test rows", len(_yb), 60, tolerance=0)
+same("7   that is 0.617", _hits / len(_yb), 0.617, tolerance=5e-4)
+_se_half = math.sqrt(0.5 * 0.5 / len(_yb))
+same("7 the standard error of a coin flip on 60 rows", _se_half, 0.065, tolerance=5e-4)
+same("7 so the honest score is 1.8 standard errors up", (_hits / 60 - 0.5) / _se_half, 1.8,
+     tolerance=0.05)
+_tail_60 = sum(math.comb(60, k) for k in range(_hits, 61)) / 2 ** 60
+same("7 luck alone reaches it about one time in twenty", _tail_60, 1 / 20, tolerance=0.01)
+_flips = np.random.default_rng(7).binomial(60, 0.5, 400_000)
+same("7   and simulated coin flips agree", float((_flips >= _hits).mean()), _tail_60, tolerance=2e-3)
+
+# ------------------- Sections 2.1 and 7: two claims stated in words
+#
+# Logistic regression does not minimise the number of training mistakes: the fitted
+# model makes some, while a member of the same family makes none.
+_fit_mistakes = int((_model.predict(_X_train) != _y_train).sum())
+_looser = make_pipeline(StandardScaler(), LogisticRegression(C=1e4, max_iter=20000)).fit(_X_train, _y_train)
+_loose_mistakes = int((_looser.predict(_X_train) != _y_train).sum())
+same("2.1 logistic regression is not the member with the fewest training mistakes",
+     float(_loose_mistakes < _fit_mistakes), 1.0, tolerance=0)
+
+# The shortcut column of notebook 03 moves the errors, not the accuracy.
+_Xs = _data.data.copy()
+_srng = np.random.default_rng(42)
+_Xs["biopsy_scheduled"] = np.where(_data.target == 0, 1, 0)
+_flip = _srng.random(len(_Xs)) < 0.03
+_Xs.loc[_flip, "biopsy_scheduled"] = 1 - _Xs.loc[_flip, "biopsy_scheduled"]
+_sa, _sb, _ta, _tb = train_test_split(_Xs, _data.target, test_size=0.25, random_state=42,
+                                      stratify=_data.target)
+_short = make_pipeline(StandardScaler(), LogisticRegression(max_iter=5000, random_state=42)).fit(_sa, _ta)
+same("7 with the shortcut column, right answers out of 143",
+     int((_short.predict(_sb) == _tb).sum()), int((_model.predict(_X_test) == _y_test).sum()), tolerance=0)
+
 print(f"lesson 1: {checks} hand-worked numbers recomputed, all agree")

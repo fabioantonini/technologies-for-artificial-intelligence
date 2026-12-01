@@ -72,7 +72,7 @@ you can specify is a worse program than the specification. → § 3
 **Unrepresentative data.** A model learns the distribution it was trained on;
 measured performance says little if deployment draws from another one. → § 3
 
-**Unrecoverable, unreviewed errors.** Errors are certain; whether they can be
+**Unrecoverable, unreviewed errors.** Errors are to be expected; whether they can be
 undone, and whether a human sees the output first, are properties of the
 application and the deployment, decidable before any model exists. → § 3
 
@@ -127,7 +127,8 @@ class you are not interested in. → § 7
 predictor of it, and which will not exist when a prediction is needed. No metric
 detects it; knowing how the data was recorded does. → § 7
 
-**Single-split noise.** One split is one draw from a distribution. A result quoted
+**Single-split noise.** One split is one draw from a distribution: a different split
+changes both the test rows and the fitted model. A result quoted
 with no indication of variability is incomplete. → § 7
 
 

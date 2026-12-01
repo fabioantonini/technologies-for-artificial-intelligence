@@ -52,7 +52,9 @@ Two things to notice before you begin, because they shape everything:
 
 - **Quality is an integer from 3 to 9**, so this is neither plain classification nor
   plain regression. Part of the exercise is deciding how to treat it, and defending
-  the decision.
+  the decision. Regression is a legitimate formulation, and task 1 is the place to
+  discuss it. The model of task 5 is a classifier, so for tasks 4 to 7 treat quality
+  either as categories or as "good / not good" with a threshold.
 - **The classes are very unevenly distributed.** Most wines score 5 or 6. Check this
   first.
 
@@ -66,7 +68,8 @@ In a markdown cell, answer in a few sentences each:
 
 - What exactly are you predicting, and how did you decide to treat the quality score?
   If you turn it into a binary "good / not good" problem, state your threshold and
-  justify it.
+  justify it. If you think regression would be the better formulation, say why here,
+  then justify the categories or the threshold you will use from task 4 on.
 - Who would use such a model, and for what decision?
 - Which error is worse, and why?
 
@@ -87,7 +90,8 @@ it.
 
 ### 5. Model
 
-Fit a logistic regression inside a `Pipeline` with a `StandardScaler`.
+Fit a logistic regression inside a `Pipeline` with a `StandardScaler`. It is a
+classifier: its target is the categories, or the threshold, you justified in task 1.
 
 State in one sentence **why the scaler must be inside the pipeline** rather than applied
 to the whole dataset beforehand. Marks are for the reason, not the fact.
@@ -102,7 +106,10 @@ to the whole dataset beforehand. Marks are for the reason, not the fact.
 ### 7. Measure your own uncertainty
 
 Repeat the split with **at least 10 different random seeds** and report the minimum,
-maximum and mean of your metric.
+maximum and mean of your metric. Keep everything else fixed across the splits — the
+target, the pipeline, the metric — and report all ten results: do not keep the best seed,
+and do not change the model because of what you see. These ten scores measure how much
+the split moves the number; they are not for choosing anything.
 
 Then answer: if you had run this once and reported a single number, how misleading
 could that number have been?

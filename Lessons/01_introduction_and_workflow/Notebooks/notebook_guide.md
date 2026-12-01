@@ -121,9 +121,9 @@ number that would pass review, and **none of them is a coding error**.
 **The concepts, in order.**
 
 1. **Leakage.** 200 samples, 5000 pure-noise features, coin-flip labels — nothing to
-   learn, so anything above 0.50 is an artefact. Select the best 20 features using all
-   the data, then split: **0.767**. Do it correctly, inside the pipeline: **0.617**,
-   against a truth of **0.500**.
+   learn, so the expected accuracy of any honest model is 0.50. Select the best 20 features using all
+   the data, then split: **0.767**. Do it correctly, inside the pipeline: **0.617**
+   on this split of 60 test rows, where the average over many would be **0.500**.
 2. **Why it works**, which is the part worth keeping: the kept columns have $|r|$
    between 0.201 and 0.273 against a noise spread of 0.071 — **2.8 to 3.9 standard
    deviations from zero** — and the largest of 5000 draws is predicted at 0.292 by
@@ -136,11 +136,11 @@ number that would pass review, and **none of them is a coding error**.
    **0.986** with recall **0.000**; the trained model scores **0.987** with recall
    **0.048**, missing 20 of 21 positives.
 5. **A shortcut feature.** Add `biopsy_scheduled`, a column recorded *because* the
-   outcome was known: accuracy 0.986, and the model leans on it harder than on any
+   outcome was known: accuracy 0.986, the same as without it, and the model leans on it harder than on any
    real measurement (coefficient 2.131 against 0.780 for the next). The four
    deployment scenarios are the best part — **the two that raise an exception are the
    lucky ones**, because a silent 0.923 is a failure nobody notices.
-6. **A single split is a noisy measurement.** 30 seeds: lowest **0.917**, highest
+6. **A single split is a noisy measurement.** 30 splits of the first 200 tumours: lowest **0.917**, highest
    **1.000**, mean 0.963, spread **0.083** from nothing but the choice of split.
    Cross-validation reports **0.960 ± 0.030**.
 
@@ -150,7 +150,7 @@ truth is 50% — and it gets worse with fewer rows, four times faster than with 
 columns. Second, imbalance: 98.6% accuracy from a model that finds none of the 21
 positives. Third, a shortcut column recorded because the answer was already known —
 and the alarming part is that the two deployment failures which raise an exception are
-the safe ones. Fourth, one split is one measurement: the same model scores anywhere
+the safe ones. Fourth, one split is one measurement: the same procedure scores anywhere
 from 0.917 to 1.000 depending on the seed. Every one of these notebooks runs cleanly
 and reports a plausible number.*
 
