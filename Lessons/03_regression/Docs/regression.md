@@ -37,7 +37,7 @@ reasons that have nothing to do with it being simple.
 
 ![](price_vs_area.png)
 
-*The dataset the whole lesson uses: 600 houses, price against floor area. The relationship is clearly there and clearly not exact, which is what makes it worth a model rather than a lookup table.*
+*The dataset the whole lesson uses, seen through its 450 training houses: price against floor area. The relationship is clearly there and clearly not exact. Only part of the vertical spread is noise; the rest is the five features this picture leaves out, since two houses of the same area can differ in bedrooms, age, distance and garage.*
 
 It has an **exact solution**, so we can see what "fitting a model" means without
 any iterative machinery in the way. It has an **iterative solution too**, which
@@ -54,6 +54,9 @@ premium is higher because you live 8 km further out, and each kilometre is worth
 Everything in this lesson uses one dataset: 600 houses with six measurements and
 a price. It is synthetic, and that is deliberate — **we know the coefficients
 that generated the prices**, so every estimate can be checked against the truth.
+Each price is that linear formula plus Gaussian noise with a standard deviation
+of 18,000 euros, then rounded to the nearest 100 euros and floored at 25,000 so
+that no house is free; the floor changes 9 of the 600 prices.
 No real dataset lets you do that, and it is the only way to say honestly whether
 an estimate is good.
 
@@ -278,6 +281,12 @@ X v = \lVert Xv \rVert^2 \geq 0$. So the cost is convex, and any stationary poin
 is a global minimum. This is a genuinely useful property that most of the methods
 later in the course do not have: **there are no local minima to get stuck in**.
 
+Global is not the same as unique. If $Xv = 0$ for some $v \neq 0$ — two columns
+carrying the same fact — then $\theta$ and $\theta + v$ make the same predictions
+and have the same cost, so a whole line of minimisers exists. The minimiser is
+unique exactly when the columns of $X$ are linearly independent, which is also
+when $X^\top X$ can be inverted.
+
 ### 3.2 A worked example, by hand
 
 Three houses, one feature. Area 80, 120, 200; price 240k, 320k, 540k (in
@@ -302,8 +311,9 @@ and
 $$\theta = \frac{1}{22400}\begin{pmatrix} 60800 \cdot 1100 - 400 \cdot 165600 \\ -400 \cdot 1100 + 3 \cdot 165600 \end{pmatrix} = \frac{1}{22400}\begin{pmatrix} 640000 \\ 56800 \end{pmatrix} \approx \begin{pmatrix} 28.57 \\ 2.536 \end{pmatrix}$$
 
 So $b \approx 28{,}600$ euros and $w \approx 2{,}536$ euros per square metre.
-Three points, two parameters, and a slope within 6% of the 2,400 that generated
-the data.
+Three points, two parameters, and a slope within 6% of the 2,400 that generates
+the lesson's dataset. The three houses are invented for the arithmetic, not drawn
+from that dataset, so the 6% is a coincidence rather than a test of the method.
 
 **Do not read that as "and more data does better", because it does not.** Notebook 1
 runs this same one-feature fit on 450 houses and gets **2,785**, which is 16% high —
@@ -336,7 +346,13 @@ three situations you will meet.
 **Redundant columns.** If one feature is an exact linear combination of the
 others (the simplest case is the same measurement in metres and in feet), then
 $X^\top X$ is singular
-and has no inverse. Notebook 3 constructs exactly this case.
+and has no inverse. Be precise about what fails. The fit still exists: the best
+predictions are the projection of Section 3.1, and they are unique. What is lost
+is a unique $\theta$, since infinitely many coefficient vectors produce those
+predictions, and with it the formula that would pick one. `LinearRegression`
+still returns an answer, because it solves the least-squares problem by a
+factorisation rather than by inverting $X^\top X$. Notebook 3 constructs a case
+one rounding error away from this one.
 
 **Nearly redundant columns.** Far more common, and worse, because nothing fails
 visibly. The inverse exists but is enormous, and small changes in the data
@@ -425,9 +441,12 @@ $$w \leftarrow 0 - 10^{-5}(-63600) = 0.636, \qquad b \leftarrow 0 - 10^{-5}(-390
 
 **Look at the asymmetry.** After one step the slope has moved 163 times further
 than the intercept, purely because areas are around 140 and the intercept's
-"feature" is always 1. With a shared learning rate, the intercept will still be
-crawling towards its value long after the slope has arrived — which is exactly
-what notebook 1 shows after 4,000 iterations.
+"feature" is always 1. With a shared learning rate the slope quickly reaches the
+floor of the valley, the best slope for the intercept it has so far, while the
+intercept crawls; and because the best slope depends on the intercept, the slope
+must then crawl along the floor with it. Notebook 1 shows exactly this after
+4,000 iterations: $b = -1{,}351$ against an exact $-51{,}025$, and $w = 2{,}369$,
+the best slope for that $b$, still 15% short of the exact 2,785.
 
 The cure is the one Lesson 2 insisted on without proving: scale the features,
 and both directions move at comparable speed. Section 4.4 below puts a number
@@ -472,9 +491,11 @@ by $(1 - \alpha c)^t$. That single expression contains all three regimes:
 
 So the update converges exactly when $\lvert 1 - \alpha c \rvert < 1$, which is
 to say $0 < \alpha < 2/c$. With several features the condition has to hold in
-every direction at once, and the binding one is the **largest** curvature, which
-belongs to the feature with the largest values. Section 4.4 says exactly what the
-curvatures are and how to compute them. This is Lesson 2's argument from the other side:
+every direction at once, and the binding one is the **largest** curvature. Section
+4.4 shows that the curvatures are the eigenvalues of the Hessian, so the largest is
+not simply one feature's variance: correlations between features move it too. On
+unscaled data, though, it comes almost entirely from the feature with the largest
+values. This is Lesson 2's argument from the other side:
 **the safe learning rate is set by your worst-scaled feature**, which is a good
 reason to scale them all.
 
@@ -686,12 +707,14 @@ different one, and why that is itself a symptom.)
 They are large because they work in **opposition**. With 21 points and 12
 coefficients there are many ways to pass close to every point, and the
 arrangement least squares finds involves terms that nearly cancel: one pushing
-the curve up where the next pushes it down, the cancellation failing exactly
-where a training point sits. Between the points, nothing constrains the swing.
+the curve up where the next pushes it down. At each training point the
+cancellation is tuned so that the curve lands near the point, because that is
+all least squares checks. Between the points, and beyond the last one, nothing
+tunes it, the cancellation fails, and the curve swings.
 
 ![](residuals.png)
 
-*The right degree leaves residuals with no pattern left in them — scattered around zero, no shape. That is what "nothing left to model" looks like, and it is the check to run on any fit.*
+*The housing model's residuals from notebook 1: scattered around zero, no shape. That is what "nothing left to model" looks like, and it is the check to run on any fit — against the predictions and against each feature, because a cloud in one plot shows only that this plot finds nothing more.*
 
 This observation is the whole basis of the next section. If large opposing
 coefficients are the symptom, **charge for coefficient size** and the symptom
@@ -865,8 +888,10 @@ Notebook 3 applies Ridge to the degree-12 disaster from Section 5:
 | `Ridge(alpha=100)` | 96.0 | 227.6 | 6 |
 
 **`Ridge(alpha=0.01)` reduces the largest coefficient from approximately 3.1 billion
-to 365** (exactly, from 3,097,038,010), and the test error from 24,656 to 23, which is
-the noise floor. A penalty that is barely a touch, $\lambda \approx 2.4 \times 10^{-4}$
+to 365** (exactly, from 3,097,038,010), and the test error from 24,656 to 23, the
+level of the noise: its standard deviation is 22 kWh, which is what even the true
+curve would score on average. It is not a bound a test set cannot beat — on these
+nine days degree 3 scored 16.9 — but no model can do better on average. A penalty that is barely a touch, $\lambda \approx 2.4 \times 10^{-4}$
 by Section 6.1's conversion, and a thousandfold improvement from one number.
 
 **And notice the training column: it gets worse at every step.** That is the
@@ -934,7 +959,7 @@ the price is:
 
 ![](regularisation_paths.png)
 
-*Every coefficient tracked as the penalty sweeps from nothing to a lot; each panel's horizontal axis is its own estimator's `alpha`, which for Ridge is $2m\lambda$ with $m = 450$ and for Lasso is $\lambda$. Ridge coefficients approach zero and arrive only in the limit; Lasso coefficients reach it at a finite penalty and stay there. What to look at on the left is `bedrooms`, which **triples** before it falls: as the penalty pushes `area_sqm` down, the feature correlated with it at 0.77 picks up the slack. Shrinkage is not the same thing as each coefficient falling monotonically, and Section 7.2 is why.*
+*Every coefficient tracked as the penalty sweeps from nothing to a lot; each panel's horizontal axis is its own estimator's `alpha`, which for Ridge is $2m\lambda$ with $m = 450$ and for Lasso is $\lambda$. On this data Ridge coefficients approach zero and arrive only in the limit; Lasso coefficients reach it at a finite penalty and stay there. Neither is a law of each curve: with correlated features a Ridge coefficient can cross zero on its way without stopping there, and a feature Lasso dropped can come back at a larger penalty. What to look at on the left is `bedrooms`, which **triples** before it falls: as the penalty pushes `area_sqm` down, the feature correlated with it at 0.77 picks up the slack. Shrinkage is not the same thing as each coefficient falling monotonically, and Section 7.2 is why.*
 
 | `Lasso(alpha=…)` | Features kept |
 |---|---|
@@ -993,9 +1018,12 @@ uncorrelated and still 9.6% out: a yes-or-no column varies little from house to
 house, so the 18,000 euros of noise weigh more on its coefficient. Correlation
 is one source of uncertainty in a coefficient, not the only one.
 
-**A coefficient is only as trustworthy as the independence of its feature.** With
-450 rows and 18,000 euros of noise, this is the precision the data supports — and
-on a real dataset the same wobble would be there with nothing to reveal it.
+**A coefficient is less trustworthy the more its feature overlaps with the
+others.** That is a tendency, not a law, and the table measures overlap with area
+only: `age_years` and `distance_km` correlate −0.43 with each other and are still
+recovered within 1%. With 450 rows and 18,000 euros of noise, this is the
+precision the data supports — and on a real dataset the same wobble would be
+there with nothing to reveal it.
 
 ### 7.3 Worked: when it cannot be trusted at all
 
@@ -1023,8 +1051,13 @@ because Ridge runs on scaled features, so they are not comparable with the table
 euros per square metre; what matters is that they are stable and equal. Two moderate coefficients cost less under a
 squared penalty than one huge positive and one huge negative.
 
+Stable is not the same as identified. The even split is the penalty's choice: no
+data can say which of two copies of one measurement carries the effect, so the
+number worth reading is the combined one, and Ridge makes it the same from one
+sample to the next.
+
 **That is the penalty's third job**, after curbing overfitting and making a number
-reproducible (Section 6.4): it makes coefficients readable when features overlap,
+reproducible (Section 6.4): it makes coefficients stable when features overlap,
 which in real data they nearly always do.
 
 ### 7.4 The warning that belongs on every coefficient

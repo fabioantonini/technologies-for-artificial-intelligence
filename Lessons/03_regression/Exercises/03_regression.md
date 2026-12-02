@@ -40,8 +40,8 @@ Two things to notice before you begin:
   exactly this situation.
 - **The target is a count**, not an unbounded quantity. A linear model can
   predict negative demand, which is impossible. You are not required to fix
-  that, but you are required to notice it, count how many of your predictions
-  are negative, and say what you would do.
+  that, but you are required to notice it: task 7 asks you to count your
+  negative predictions and say what you would do.
 - **The penalty may buy you very little here, and that is a real answer.** With
   thirteen thousand training rows and twenty columns there is not much
   overfitting to remove, so do not tune until the number moves. Report the sweep
@@ -114,8 +114,12 @@ reading of its coefficients scores lower than a modest model read carefully.
 
 ### 7. Conclude
 
-In no more than 150 words: what does your model predict well, what does it
-predict badly, and what would you do with another week?
+Report how many of your final model's test predictions are negative, and what
+fraction of the test set that is.
+
+Then, in no more than 150 words: what does your model predict well, what does it
+predict badly — the negative predictions included, and why a linear model makes
+them for a count — and what would you do with another week?
 
 ---
 

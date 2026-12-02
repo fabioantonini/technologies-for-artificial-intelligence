@@ -69,17 +69,22 @@ useful thing in today's lesson.
 ![](price_vs_area.png)
 
 ::: notes
-From notebook 1. Before any model, look at the data - the habit lesson 2 spent
-three hours arguing for.
+From notebook 1: the 450 training houses, price against area alone. Before any
+model, look at the data - the habit lesson 2 spent three hours arguing for - and
+look only at the training rows, as lesson 1 taught.
 
 Two things to point at. The cloud clearly slopes, so a line is a reasonable
-first guess; and the spread around that slope is wide, which is the 18,000 euros
-of noise we put in. That spread is a floor: no model, however clever, can
-predict these prices better than the noise allows.
+first guess; and the spread around that slope is wide. Only part of that spread
+is the 18,000 euros of noise we put in. The rest comes from the five features
+this picture leaves out: two houses of the same area differ in bedrooms, age,
+distance and garage, and their prices differ with them. A line through this
+cloud leaves about 36,000 euros of spread; the six-feature model of slide 12
+brings it down to about 20,000, close to the noise.
 
 Ask the room to eyeball the slope in euros per square metre before you show any
-fit. Someone usually lands near 2,400, and having guessed it makes the fitted
-number mean something when it arrives.
+fit. Guesses usually land between 2,000 and 3,000; the line fitted to this
+picture says 2,785, and having guessed makes that number mean something when it
+arrives.
 :::
 
 # What a linear model claims
@@ -372,8 +377,9 @@ NumPy, and notebook 1 shows it agreeing with scikit-learn's answer to within
 
 Handout section 3.1 derives it properly and section 3.2 does it by hand on three
 houses: X transpose X, determinant 22,400, the inverse, and out comes 2,536
-euros per square metre against a true 2,400. Three data points, two parameters,
-6% error. Worth doing on the board if the room is engaged.
+euros per square metre. The three houses are invented for the board, not drawn
+from the dataset, so the comparison with the generator's 2,400 is a coincidence,
+not a test. Worth doing on the board if the room is engaged.
 
 Why it is the minimum and not some other flat point is the next slide but one.
 :::
@@ -387,7 +393,7 @@ Why it is the minimum and not some other flat point is the next slide but one.
 | XᵀX | rows (3, 400) and (400, 60,800) |
 | Xᵀy | (1,100, 165,600) |
 | determinant | 22,400 |
-| **slope w** | **2,536 €/m²** (truth 2,400) |
+| **slope w** | **2,536 €/m²** (the dataset's generator: 2,400) |
 | intercept b | 28,600 € |
 
 ::: notes
@@ -395,8 +401,9 @@ Worth doing on the board if the room is awake - it takes four minutes and it
 turns the formula into something they have touched.
 
 The whole method on three data points: build the two-by-two matrix, take its
-determinant, invert it, multiply. Out comes a slope within 6% of the value that
-generated the data, from three houses and two parameters.
+determinant, invert it, multiply. Out comes a slope of 2,536, within 6% of the
+2,400 that generated the lesson's dataset - though these three houses are
+invented for the board, not drawn from that dataset.
 
 If you do put it on the board, show the dot product that gives the second entry
 of X transpose y - 80 times 240, plus 120 times 320, plus 200 times 540. It is
@@ -419,9 +426,10 @@ Handout section 3.2 carries every intermediate step.
 
 # And it really is the minimum
 
-- The second derivative is XᵀX, never negative in any direction
-- So the cost is **convex**: one bottom, no local traps
-- Any stationary point (zero gradient) is *the* answer, not *an* answer
+- The second derivative is XᵀX/m, never negative in any direction
+- So the cost is **convex**: no local traps
+- Any stationary point (zero gradient) is a **global** minimum
+- It is the only one when the columns of X are independent
 - In code: `LinearRegression().fit(X, y)` solves the same problem
 
 ::: notes
@@ -432,7 +440,14 @@ ridge or a local dip.
 Here it does, because the cost is convex. Give the one-line reason without the
 algebra: XᵀX can never be negative in any direction, since asking for its
 value in direction v gives the squared length of Xv, and a squared length is
-never negative.
+never negative. The second derivative of J is XᵀX divided by m; the m changes
+the size, not the sign.
+
+Then the condition on the last bullet. Convexity says every flat point is a
+lowest point; it does not say there is only one. If two columns carry the same
+fact, a whole line of coefficient vectors gives the same predictions and the same
+cost, and each is a global minimum. With independent columns XᵀX has no zero
+direction, and the minimum is a single point. The next slide is that case.
 
 Now flag it forward, because this is the slide they should remember in lesson 9:
 this property is a luxury. Neural network cost surfaces are full of local
@@ -445,7 +460,7 @@ Handout section 3.1, the paragraph headed "Is this really a minimum?".
 # So why learn anything else?
 
 - $(X^\top X)^{-1}$ costs about $n^3$ operations
-- Two columns carrying one fact → **no inverse exists**
+- Two columns carrying one fact → **no inverse**: many θ fit equally well
 - Nearly-redundant columns → an inverse that is useless
 
 ::: notes
@@ -456,7 +471,12 @@ At a thousand features the cube is a billion operations; at a hundred thousand
 it is out of reach. Every large model in this course is trained iteratively.
 
 For the second: notebook 3 constructs exactly this, an area column in metres and
-the same in feet.
+the same in feet. Be precise about what fails. The fit itself still exists: the
+best predictions are the projection of slide 15, and they are unique. What fails
+is the formula, because infinitely many θ produce those predictions and the
+inverse that would pick one does not exist. `LinearRegression` still returns an
+answer, because it solves the problem by a factorisation rather than by inverting
+XᵀX; it simply returns one of the many equivalent θ.
 
 For the third, give the number from notebook 3: a coefficient that moves from
 9,261 to 45,307 across four random splits of the same dataset. The matrix was invertible every time. The coefficients were meaningless every
@@ -589,13 +609,15 @@ The next slide is one pass through steps 1 to 4, on two houses.
 
 | 80 m² at 240k, 200 m² at 540k; α = 10⁻⁵ | Gradient | After one step |
 |---|---|---|
-| slope w | −63,600 | 0.636 |
-| intercept b | −390 | 0.0039 |
+| slope w, in k€ per m² | −63,600 | 0.636, so 636 €/m² |
+| intercept b, in k€ | −390 | 0.0039, so 3.9 € |
 
 ::: notes
 This is steps 1 to 4 of the previous slide, done once. Say first that the
 prices here are in thousands of euros, so 240 means 240,000, which keeps the
-numbers small enough to read.
+numbers small enough to read. The slope is then in thousands of euros per square
+metre: 0.636 is 636 euros per square metre, and the intercept's 0.0039 is 3.9
+euros.
 
 Both gradients are negative - the model starts at zero and predicts zero for
 every house, so every prediction is far too low - and both parameters therefore
@@ -607,9 +629,12 @@ identical step the slope has moved **163 times further** than the intercept.
 Nothing clever caused that. In the gradient, each house's error is multiplied
 by its area for the slope, and by 1 for the intercept (the intercept behaves like
 a feature that is always 1). The two areas are 80 and 200, so the slope's
-gradient comes out about 163 times larger before anything else happens. With one shared learning rate, the intercept crawls towards its
-value long after the slope has arrived - which is exactly what notebook 1 shows
-after 4,000 iterations.
+gradient comes out about 163 times larger before anything else happens. With
+one shared learning rate the slope quickly reaches the floor of the valley - the
+best slope for the intercept it has so far - while the intercept crawls; and
+because the best slope depends on the intercept, the slope has to crawl along
+with it. Notebook 1 shows exactly this after 4,000 iterations: the intercept at
+-1,351 against -51,025, the slope at 2,369 against 2,785.
 
 That is the concrete cost of unscaled features, and the cure is lesson 2's.
 Handout section 4.2.
@@ -622,9 +647,12 @@ Handout section 4.2.
 ::: notes
 Both panels are from notebook 1, and they are the same run seen two ways.
 
-Left: the cost against the iteration number. It falls steeply in the first few dozen steps and then flattens into a long tail that is still creeping at 4,000. Point
-at the flat part and say what it means - the model was essentially fitted very
-early, and almost all the iterations bought almost nothing.
+Left: the cost against the iteration number. It falls steeply in the first few
+dozen steps and then flattens into a long tail that is still creeping at 4,000.
+Point at the flat part and say what it means: a flat cost curve is not a finished
+fit. After 4,000 iterations the cost is still 16% above the minimum, the slope is
+15% short of the exact 2,785, and the intercept has covered less than a thirtieth
+of its way.
 
 Right: the same run drawn on the contours, with the star marking the exact
 solution from the normal equation. The path arrives quickly in the steep
@@ -650,8 +678,11 @@ of the valley.
 The threshold is not a rule of thumb. Handout section 4.3 derives it: for a bowl
 whose curvature (how quickly the slope changes) is c, gradient descent converges
 only when alpha is below 2/c. With several features the bowl has a different
-curvature in each direction, and the steepest one sets the limit; on unscaled
-data that steepest direction belongs to the feature with the largest spread.
+curvature in each direction - the eigenvalues of the second-derivative matrix,
+XᵀX/m, as slide 21 said - and the steepest one sets the limit. On unscaled data
+it comes almost entirely from the feature with the largest values; correlations
+between features move it too, which is why it is an eigenvalue and not simply a
+feature's variance.
 
 So the safe learning rate is set by your worst-scaled feature, which is another
 argument for scaling everything.
@@ -666,7 +697,7 @@ divide by three if it rises. Lesson 5 replaces the recipe with a search.
 |---|---|
 | one feature, 4-5 | `train_test_split` → 450 houses to fit, 150 to test |
 | the exact answer, 15-19 | the normal equation in NumPy, then `LinearRegression` → 2,785 €/m², agreeing to 1.82e-12 |
-| the iterative answer, 22-27 | NumPy only: gradient descent → the same answer, slowly |
+| the iterative answer, 22-27 | NumPy only: gradient descent → 2,369 €/m² after 4,000 steps |
 | all six features, 52-53 | `LinearRegression` → area 2,421, bedrooms −16.6% |
 | the baseline, 12 | `DummyRegressor(strategy="mean")`, `r2_score` → 96,440 € against 20,341 €, R² 0.956 |
 | **or atoms 1-9** | `Notebooks/atoms.ipynb`; also `mean_absolute_error` |
@@ -779,13 +810,15 @@ The contrast to the previous slide, and from notebook 1 - the housing fit, where
 the model did capture the structure.
 
 A formless cloud, centred on zero, with no pattern as you sweep left to right.
-The spread matches the 18,000 euros of noise we know we put in, which is the
-best possible outcome: the model has taken everything that was there to take,
-and what remains is the part nobody could have predicted.
+The spread, 20,340 euros, sits just above the 18,000 euros of noise we know we
+put in. Here, and only because we built the data, we can say the model has taken
+what there was to take.
 
-Put the two pictures side by side in words: a U means structure you missed, a
-cloud means you are done. That is the whole diagnostic, and it costs one line of
-code after every fit.
+Put the two pictures side by side in words: a U means structure you missed; a
+cloud means this plot finds nothing more. It is not proof that nothing is left -
+a pattern can hide in a single feature, or in one the model was never given -
+which is why the habit is one plot per feature, not one plot in total. It costs
+one line of code after every fit.
 
 Give them the habit explicitly - plot residuals against each feature, every
 time. A pattern means the model has missed something.
@@ -835,6 +868,11 @@ If someone asks why degree 3 wins when the truth is quadratic: the notebook also
 fits degree 2, which scores 17.4 against degree 3's 16.9. With nine test days
 that difference is noise; the two are equally good.
 
+Say what this table is for. It uses the test set to SHOW overfitting, not to
+choose a degree: picking the degree with the lowest test error would be selecting
+on the test set, lesson 1's leak. A real choice is made on validation data cut
+from the training set, which the homework asks for and lesson 5 does properly.
+
 So the model that fits the training data best is more than a thousand times
 worse on data it has not seen - and the training error congratulated us the
 whole way.
@@ -861,8 +899,10 @@ Test error is the other line, and it turns. The gap between the two curves is
 the thing with a name: that gap *is* overfitting, and it widens without limit.
 
 This is lesson 1's empirical risk versus expected risk, now with numbers and a
-picture. Lesson 5 is about measuring the upper curve, the test error, honestly when you
-do not have a test set to spend.
+picture. The dotted line marks the lowest test error, degree 3; it illustrates
+the turn, and is not how a degree is chosen, because choosing by it would be
+selecting on the test set. Lesson 5 is about measuring the upper curve, the test
+error, honestly when you do not have a test set to spend.
 :::
 
 # Notebook 2, live
@@ -990,9 +1030,12 @@ Handout sections 6.1 and 6.2.
 Read the last column first: `Ridge(alpha=0.01)` reduces the largest coefficient
 from approximately 3.1 billion to 365. That is lambda of about 2.4 times ten to
 the minus four on these 21 days, but the number to remember is the one the code
-takes. And the test error falls from 24,656 to 23, which is the noise floor: the
-noise we added to each day has a standard deviation of 22 kWh, and no model can
-predict below it. A thousandfold improvement, bought with one number.
+takes. And the test error falls from 24,656 to 23, the level of the noise: the
+noise we added to each day has a standard deviation of 22 kWh, which is what even
+the true curve would score on average. On nine test days a model can land a
+little either side of it - degree 3 scored 16.9 - so 23 means "as good as the
+noise allows", not a bound that was hit. A thousandfold improvement, bought with
+one number.
 
 Now the training column, which is the honest part: it gets WORSE at every step.
 13.6, 18, 45, 96. That is the trade being made deliberately - a worse fit on the
@@ -1134,8 +1177,15 @@ tolerance, not a numerical accident - the shape of the budget.
 ![](regularisation_paths.png)
 
 ::: notes
-From notebook 3. Left: ridge coefficients approach zero smoothly and never
-arrive. Right: lasso coefficients hit zero at a finite penalty and stay.
+From notebook 3. Left: ridge coefficients approach zero smoothly and, on this
+data, never arrive. Right: lasso coefficients hit zero at a finite penalty and,
+here, stay.
+
+The general statement is about exact zeros, not about each curve. A ridge
+coefficient can cross zero on its way when features are correlated, but nothing
+holds it there; lasso holds coefficients at zero, and on other correlated data a
+feature it dropped can come back at a larger penalty. Read the picture as this
+dataset's paths.
 
 The housing data again, with all six features scaled, and scikit-learn's
 `alpha` growing from left to right; each panel's axis is its own estimator's
@@ -1219,8 +1269,11 @@ deviation of area, not euros per square metre, and they cannot be set against
 the table. What matters is that they are stable and equal, because two moderate coefficients cost
 less under a squared penalty than one huge positive and one huge negative.
 
-So ridge is not only a cure for overfitting. It is what makes coefficients
-readable when features overlap - which in real data they always do.
+So ridge is not only a cure for overfitting. It makes coefficients stable when
+features overlap - which in real data they always do. Stable is not the same as
+identified: the even split is the penalty's choice, because no data can say which
+of two copies of one measurement carries the effect. The number worth reading is
+the combined one.
 :::
 
 # What a coefficient actually says
@@ -1262,8 +1315,12 @@ so it varies little, and the noise weighs more on its coefficient. Then the
 correlated ones: bathrooms, correlated 0.49 with area, is 9% out; bedrooms,
 correlated 0.77, is 17% out.
 
-State the rule: a coefficient is only as trustworthy as its feature is
-independent. And on a real dataset the same wobble is there with nothing to
+State the rule as a tendency, not a law: the more a feature overlaps with the
+others, the less its coefficient can be trusted. The picture measures overlap
+with area only. Age and distance correlate -0.43 with each other and are still
+recovered within 1%; garage overlaps with nothing and is 9.6% out. Overlap is one
+source of uncertainty, beside the noise, the sample size and how much the
+feature varies. And on a real dataset the same wobble is there with nothing to
 reveal it - you would just have a number.
 
 Then the harder point, briefly: a coefficient is an association, not a causal
@@ -1302,7 +1359,7 @@ Notebooks/atoms.ipynb, in the same time: each asks for a prediction, then runs.
 - An exact solution (a projection), and when it fails
 - An iterative one: walk downhill, mind your stride
 - Flexibility helps until it does not
-- Charging for size buys generalisation, and readable coefficients
+- Charging for size buys generalisation, and stable coefficients
 - **365** against 3.1 billion: what `Ridge(alpha=0.01)` costs, and buys
 
 ::: notes

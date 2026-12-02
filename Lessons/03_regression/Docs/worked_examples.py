@@ -127,6 +127,28 @@ for absorbed in ("bedrooms", "bathrooms"):
     assert TRUE_COEFFICIENTS[absorbed] > 0, \
         "3.2 argues the omitted features push the area coefficient UP"
 
+# ------------- 1, 4.2 and 7.2, claims the independent review checked
+#
+# Section 1: the floor at 25,000 euros changes 9 of the 600 prices (the review
+# found the generator's comment claiming one row in five hundred).
+same("1 the price floor changes 9 of 600 prices", int((houses["price"] == 25_000).sum()), 9)
+
+# Section 4.2: after notebook 1's 4,000 iterations the intercept is -1,350.9,
+# and the slope gradient descent reports, 2,368.6, is the best slope for THAT
+# intercept: the slope sits on the valley floor, not at the exact answer.
+_x = X_train["area_sqm"].to_numpy(float)
+_y = y_train.to_numpy(float)
+_b_gd = -1_350.9
+same("4.2 the best slope for the current intercept is 2,369",
+     ((_y - _b_gd) * _x).sum() / (_x * _x).sum(), 2_368.6, tolerance=0.5)
+same("4.2 which is 15% short of the exact 2,785",
+     100 * (1 - 2_368.6 / area_alone), 15.0, tolerance=0.1)
+
+# Section 7.2: the plot measures overlap with area only; age and distance
+# overlap with each other.
+same("7.2 age and distance correlate -0.43",
+     houses[features].corr().loc["age_years", "distance_km"], -0.43, tolerance=5e-3)
+
 # ------------- 4.3 and 4.4, the contraction factor and the iteration count
 #
 # Sections 4.3 and 4.4 now derive two things the handout used to assert: that

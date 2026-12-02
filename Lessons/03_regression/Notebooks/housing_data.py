@@ -38,7 +38,8 @@ NOISE_SD = 18_000.0
 
 
 def load_housing(n_samples: int = 600, random_state: int = RANDOM_STATE) -> pd.DataFrame:
-    """Return a housing table whose price is a known linear function plus noise.
+    """Return a housing table whose price is a known linear function plus noise,
+    rounded to the nearest 100 euros and floored at 25,000.
 
     The features are correlated the way they are in reality - bigger houses
     have more bedrooms, houses far from the centre are newer - which is what
@@ -68,8 +69,8 @@ def load_housing(n_samples: int = 600, random_state: int = RANDOM_STATE) -> pd.D
         coefficient * frame[name] for name, coefficient in TRUE_COEFFICIENTS.items()
     )
     price = price + rng.normal(0, NOISE_SD, n_samples)
-    # A floor, so noise cannot produce a house that costs nothing. It bites on
-    # roughly one row in five hundred and keeps the target plausible.
+    # A floor, so noise cannot produce a house that costs nothing. With the
+    # default seed it changes 9 of the 600 prices (1.5%); the handout says so.
     price = price.clip(lower=25_000)
     frame["price"] = price.round(-2).astype(int)  # to the nearest 100 euros
 

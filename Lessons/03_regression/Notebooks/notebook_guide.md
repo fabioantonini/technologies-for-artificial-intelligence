@@ -37,20 +37,25 @@ garage, intercept 45,000.
 4. **A worked check worth making aloud.** The fitted slope is 2,785 against a true
    2,400 — **16% too high**, because area alone has to absorb the effect of everything
    correlated with it. Not an error; an omitted-variable effect.
-5. **The iterative answer.** Gradient descent after its run: $w = 2{,}368$,
-   $b = -1{,}351$. The slope has essentially converged and **the intercept is still
-   crawling** — lesson 2's conditioning argument arriving exactly as predicted.
+5. **The iterative answer.** Gradient descent after 4,000 iterations: $w = 2{,}369$,
+   $b = -1{,}351$, against the exact 2,785 and −51,025. **Neither has arrived**: the
+   intercept has covered less than a thirtieth of its way, and the slope, 15% short,
+   is the best slope for that intercept, crawling along the valley floor with it —
+   lesson 2's conditioning argument arriving exactly as predicted.
 6. **All six features**, where the omitted-variable bias disappears:
 
    | | true | estimated | error % |
    |---|---|---|---|
    | area_sqm | 2400 | 2421 | +0.9 |
    | bedrooms | 9000 | 7503 | −16.6 |
+   | bathrooms | 14000 | 15229 | +8.8 |
    | age_years | −1800 | −1791 | −0.5 |
    | distance_km | −6500 | −6455 | −0.7 |
+   | garage | 12000 | 10850 | −9.6 |
 
    `bedrooms` stays off because it correlates 0.77 with area — the two cannot be
-   separated cleanly.
+   separated cleanly. `garage` correlates with nothing and is still 9.6% off: a
+   yes-or-no column varies little, so the noise weighs more on it.
 7. **Does the model hold?** Residual standard deviation **20,340 €** against the
    **18,000 €** of noise actually added. The excess is the model's own estimation
    error, and it shrinks with more data.
@@ -66,9 +71,11 @@ prices, so the true coefficients are known. Fit area alone and the normal equati
 gives 2,785 euros per square metre where the truth is 2,400 — 16% high, because area
 is standing in for everything correlated with it. Our implementation and scikit-learn
 agree to twelve decimal places. Gradient descent reaches the same slope but its
-intercept is still crawling, which is the scaling argument from lesson 2 showing up
-in the iterations. With all six features the estimates land within 1% of the truth,
-except bedrooms, which correlates 0.77 with area. And the residual spread, 20,340
+after 4,000 iterations neither parameter has arrived: the intercept is still
+crawling and the slope, 15% short, crawls with it, which is the scaling argument from
+lesson 2 showing up in the iterations. With all six features area, age and distance
+land within 1% of the truth; bathrooms (8.8%), garage (9.6%) and bedrooms (16.6%, the
+one correlated 0.77 with area) land further off. And the residual spread, 20,340
 euros, sits just above the 18,000 of noise we added — that gap is what the model does
 not know. The last section asks the question lesson 1 taught them to ask: against what?
 Always predicting the mean costs 96,440 euros against our 20,341, and R-squared is
@@ -110,7 +117,8 @@ $240 + 1.15(t - 18)^2$ plus noise of 22 kWh.
    degree 3. Training error cannot choose a model.
 4. **Why the wiggles appear.** Not because 12 is a large number: because **thirteen
    coefficients on 21 points** can be arranged to pass near all of them, and that
-   arrangement must swing violently between them. Largest coefficient at degree 2:
+   arrangement must swing violently between them. Thirteen is fewer than 21: the
+   trouble is not too few points but nearly redundant powers of $t$. Largest coefficient at degree 2:
    **411**. At degree 12: **3,097,038,010**.
 
 **The two-minute version.** *A relationship that bends, and 21 points to learn it from.
@@ -144,7 +152,7 @@ treatment.
    |---|---|---|---|
    | no penalty | 13.6 | 24,655.7 | 3,097,038,010 |
    | `Ridge(alpha=0.01)` | 18.0 | **22.8** | **365** |
-   | `Ridge(alpha=1)` | 44.5 | 105.2 | 157 |
+   | `Ridge(alpha=1)` | 44.5 | 105.2 | 156 |
    | `Ridge(alpha=100)` | 96.0 | 227.6 | 6.3 |
 
    **`Ridge(alpha=0.01)` reduces the largest coefficient from approximately 3.1
@@ -152,9 +160,9 @@ treatment.
    to remember. On the 21 training days that `alpha` is
    $\lambda = 0.01/(2 \times 21) \approx 2.4 \times 10^{-4}$: barely a touch.
 3. **The regularisation path.** Every coefficient tracked as the penalty sweeps, each
-   panel against its own estimator's `alpha`. Ridge coefficients approach zero smoothly
-   and never arrive; **Lasso coefficients reach zero at a finite penalty and stop** —
-   which is what makes it a selector.
+   panel against its own estimator's `alpha`. On this data Ridge coefficients approach
+   zero smoothly and never arrive; **Lasso coefficients reach zero at a finite penalty
+   and stay** — which is what makes it a selector.
 4. **The order of elimination is not arbitrary:** 6 features kept at `Lasso(alpha=1000)`,
    then 5, then 3, then only `area_sqm` at `alpha=40000`, where for Lasso `alpha` is
    $\lambda$ itself, in euros. `garage` goes first, being the smallest
@@ -170,8 +178,8 @@ treatment.
 put a price on size. Ridge charges the squares, Lasso the absolute values. On the
 degree-12 disaster a penalty of one hundredth takes the largest coefficient from three
 billion to 365 and the test error from 24,656 to 23, which is the noise floor. The
-regularisation path shows the difference between them: Ridge coefficients shrink
-towards zero forever, Lasso coefficients reach zero and stop, which is why Lasso
+regularisation path shows the difference between them: here Ridge coefficients shrink
+towards zero without reaching it, Lasso coefficients reach zero and stay, which is why Lasso
 selects features — and the order it drops them in is the order of their effect size.
 The last section is the case Ridge was designed for: two columns of the same
 measurement in different units, where least squares invents two huge opposing

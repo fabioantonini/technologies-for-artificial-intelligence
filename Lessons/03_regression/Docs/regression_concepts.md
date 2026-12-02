@@ -100,12 +100,12 @@ fits a curve. → § 5.1
 which puts the number back into the units of the target. → § 5.2
 
 **Training error against test error.** Training error falls with every degree
-added, monotonically, without ever warning you. Test error turns around, and where
-it turns is the model you want. → § 5.2
+added, monotonically, without ever warning you. Test error turns around; finding
+where without spending the test set is what validation data is for. → § 5.2
 
 **Why flexible models misbehave.** Not that they must wiggle — that the arrangement
-least squares finds involves large coefficients working in opposition, cancelling
-exactly where a training point sits and swinging freely between. → § 5.3
+least squares finds involves large coefficients working in opposition, tuned to
+cancel at the training points and free to swing between and beyond them. → § 5.3
 
 
 ## Regularisation
@@ -147,9 +147,10 @@ they get touched first. → § 6.3
 that feature, *with every other feature held fixed* — a clause that does enormous
 work and is almost always glossed over. → § 7.1
 
-**Correlated features.** A coefficient is only as trustworthy as the independence of
-its feature: the ones sharing information with others are the ones recovered worst.
-→ § 7.2
+**Correlated features.** A coefficient tends to be less trustworthy the more its
+feature overlaps with the others: the ones sharing information are usually the ones
+recovered worst, though noise, sample size and how much a feature varies matter
+too. → § 7.2
 
 **Collinearity.** Two columns carrying nearly the same information. Predictions stay
 fine while the coefficients swing wildly between splits, because the fit has almost
