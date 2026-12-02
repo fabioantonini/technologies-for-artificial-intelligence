@@ -418,8 +418,8 @@ def missing_data_decision():
                                      color=SLATE, lw=1.3))
 
     ax.text(6.0, 0.05,
-            "the mechanism decides, and every option except dropping the column\n"
-            "learns a statistic, so it is fitted on the training data only",
+            "the mechanism decides; imputing learns a statistic (a mean, a median,\n"
+            "the neighbours), so it is fitted on the training data only",
             ha="center", fontsize=10.5, color=INK, linespacing=1.6)
     ax.set_title("Which one you pick is a question about why the data is missing",
                  fontsize=12.5, weight="bold")

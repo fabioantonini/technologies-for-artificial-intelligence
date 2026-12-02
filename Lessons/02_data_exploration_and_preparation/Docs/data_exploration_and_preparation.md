@@ -108,8 +108,8 @@ case where it is actively misleading.
 columns that name it, and the intuition is a single question: *if I tell you
 this customer is above average on one column, how sure are you they are above
 average on the other?* Completely sure, and by a proportional amount, is $+1$;
-completely sure they are below is $-1$; no better off than before I told you is
-$0$. The measure ignores units, so it is the same number whether charges are in
+completely sure they are below is $-1$; no straight-line tendency either way is
+$0$ (which is not the same as "no relationship", as the caution below shows). The measure ignores units, so it is the same number whether charges are in
 euros or in cents, and it is symmetric — the cell says nothing about which
 column would be the cause.
 
@@ -120,13 +120,18 @@ other?** Two features correlated at $0.9$ are very nearly one column entered
 twice — the model is handed two inputs but barely more than one column's worth
 of information, and it has two coefficients to split between them with almost
 nothing to say how, which is why such pairs give unstable coefficients that
-swing between fits. Two features near $0$ are the opposite: each carries
-something the other cannot supply, so both earn their place.
+swing between fits. Two features near $0$ are the opposite: neither can stand
+in for the other. That says nothing about whether either is worth having — two
+columns of pure noise also correlate near $0$ — which is the last row's
+question, and in the end the model's.
 
-Here every feature-against-feature cell sits within **0.035** of zero — this
-dataset's inputs are, by construction, unrelated to one another. That is worth
-naming, because it means the difficulty in what follows is *not* redundancy
-between columns. It is that no single column says much about the target at all.
+Here every feature-against-feature cell sits within **0.035** of zero: the four
+numeric inputs barely move together. That is worth naming, because it means the
+difficulty in what follows is *not* redundancy between numeric columns. It is
+that no single column says much about the target at all. The matrix holds only
+numeric columns, so it cannot speak for the categorical ones: `monthly_charges`
+does depend on `contract_type` — the generator gives each contract its own base
+charge — and no cell here could show it.
 
 One caution before the picture. Pearson measures a *straight-line* relationship
 only. A column that rises with the target and then falls again — a perfect,
@@ -138,14 +143,20 @@ plot the pair, not a proof that there is nothing there.
 
 *The four numeric columns against each other and against the target. The diagonal is 1.00 by definition — every column agrees perfectly with itself — and the matrix is symmetric about it, so only one triangle carries information. The bottom row is the four features against churn; the block above it is the features against each other, where a large value would mean two columns saying the same thing twice. What to look at is how weak the strongest relationship is: `num_support_calls` correlates with churn at +0.16 and `tenure_months` at −0.12, and everything else sits within 0.03 of zero. No single column predicts churn on its own, which is why the rest of this chapter exists — and why Section 9's leaked feature, at a correlation far above anything here, should be read as an alarm rather than a discovery.*
 
-None of this fits a model or learns a parameter, which is exactly why it is
-safe to do on the *whole* dataset, including the portion that will later
-become the test set — looking is not fitting. The line you must not cross is
-using anything you see here to make a decision that changes how the model is
-built, before splitting. Reading that `monthly_charges` is skewed and
-deciding, on that basis alone, that a log transform is worth trying, is
-exploratory; computing the exact transform's parameters from the full dataset
-and applying them everywhere is not. Section 8 makes the boundary precise.
+None of this fits a model or learns a parameter, but that does not make all of
+it safe on the *whole* dataset. Looking is not fitting; a decision taken
+*because of* what you looked at is part of how the model is built, and if what
+you looked at included the future test rows, the test set has had a say in the
+model without a single `.fit()` call. So split the two kinds of looking. A
+sanity check on the whole file — size, types, class balance, where the gaps are
+— decides nothing about the model and is harmless. The looking that shapes
+choices — distributions, correlations with the target, which transform to try,
+which feature to build — is done on the training part, once it exists: Lesson 1
+put the split "before looking at correlations with the target" for exactly this
+reason. Reading on the training rows that `monthly_charges` is skewed and
+deciding to try a log transform is exploration; computing the transform's
+parameters from the full dataset and applying them everywhere is a leak.
+Section 8 makes the boundary precise.
 
 ---
 
@@ -225,10 +236,11 @@ $$P(\text{missing}^{(i)}_j \mid x^{(i)}) \neq P(\text{missing}^{(i)}_j \mid x^{(
 Read it as: the recorded part is *not* enough. The blank depends on the very
 value that is missing, so no column you hold can stand in for it.
 
-A customer who cancels because their bill was unexpectedly high, and who
-never finished a sign-up survey as a result, produces MNAR missingness in any
-field on that survey: the fact of leaving the field blank is correlated with
-the very value the field would have recorded. No amount of clever imputation
+A form that asks customers for their usual monthly bill, where those with
+unusually high bills are more likely to leave the field blank, produces MNAR
+missingness in that field: the fact of leaving it blank is correlated with the
+very value it would have recorded, even among customers who look the same on
+every recorded column. No amount of clever imputation
 recovers this — the information is not merely hidden, its absence *is*
 evidence about the value. MNAR is diagnosed from domain knowledge about how
 the data was collected, never from the data alone, and the honest response is
@@ -326,8 +338,11 @@ $\sqrt{\mathrm{Var}(X')}$, not $\mathrm{Var}(X')$ itself:
 $$\rho(X', Y) = \frac{(1-p)\,\mathrm{Cov}(X,Y)}{\sqrt{(1-p)\sigma_X^2}\,\sigma_Y} = \sqrt{1-p}\;\rho(X, Y)$$
 
 Mean imputation **attenuates every correlation** the imputed column has with
-anything else, by a factor of $\sqrt{1-p}$, even when the missingness is
-perfectly MCAR and the mean itself is unbiased. With $p = 0.08$, as for `age`
+another, fully observed column, by a factor of $\sqrt{1-p}$, even when the
+missingness is perfectly MCAR and the mean itself is unbiased. The factor is
+exact for the population and holds on average; on one finite sample, filled with
+that sample's own observed mean, it holds approximately, as Notebook 1 measures
+below. With $p = 0.08$, as for `age`
 in our dataset, the attenuation factor is $\sqrt{0.92} \approx 0.96$ — small,
 and easy to ignore. With $p = 0.4$, it is $\sqrt{0.6} \approx 0.77$: a
 substantial fraction of a genuine relationship erased by the act of filling
@@ -407,15 +422,21 @@ has**, in the `tenure_months` column sitting next to it. The indicator is a
 noisier copy of a column that is already in the table, which is Section 2's
 redundancy argument arriving from a different direction.
 
-Read the drop as "no gain" rather than "harm": two hundredths of an AUC point
+Read the drop as "no gain" rather than "harm": one hundredth of an AUC point
 is comfortably inside the spread a different train/test split would produce,
-which is the whole subject of Lesson 5. The rule that survives is sharper than
-"add indicators, they are free":
+which is the whole subject of Lesson 5. Notebook 2, Section 7, runs the
+comparison. The rule that survives is sharper than "add indicators, they are
+free":
 
 > Add the indicator when the fact of the gap could carry something **the other
 > columns cannot supply**. When the missingness depends on a column you already
-> hold — the definition of MAR — expect the model to have that information
-> already, and expect the indicator to earn nothing.
+> hold — the definition of MAR — expect the model to have most of that
+> information already, and measure the indicator rather than assuming it helps.
+
+"Most", not "all": a linear model may not be able to turn `tenure_months` into
+the exact pattern of who has a gap, and the indicator also tells it which values
+were invented rather than measured. Neither earned anything measurable here,
+but on another MAR column either could.
 
 The case where it does earn its place is the one this dataset does not contain:
 missingness driven by something unrecorded, where the blank is the only trace
@@ -426,10 +447,12 @@ left of it. That is MNAR, no imputation recovers the value, and a column saying
 
 *The decision, as a chart. Note that every branch depends on the mechanism, which is why Section 3.1 comes first.*
 
-Whichever you choose, Section 8 states the constraint that applies to every
-option except dropping columns outright: the statistic used to fill a gap —
-a mean, a median, a set of neighbours — is *learned from data*, and must be
-learned from the training data only.
+Whichever you choose, Section 8 states the constraint on the options that
+learn something: the statistic used to fill a gap — a mean, a median, a set of
+neighbours — is *learned from data*, and must be learned from the training data
+only. Dropping a row by a rule fixed in advance, or writing a 1 where a value
+was blank, computes nothing from other rows; they still have to be applied the
+same way to training and test rows, but there is nothing in them to fit.
 
 ---
 
@@ -746,11 +769,16 @@ descent itself has been built. Here the picture is what is needed.
   overshoots and the cost goes *up*. So the feature with the largest spread
   decides the step size, however uninformative that feature happens to be.
 - **At that pace the flat direction barely moves.** How many steps you need
-  grows with how stretched the ravine is — the ratio of the largest feature
-  variance to the smallest, which has a name, the **condition number**.
+  grows with how stretched the ravine is, which has a name, the **condition
+  number**. When the features are uncorrelated, as in the figure, it is simply
+  the ratio of the largest feature variance to the smallest; when they are
+  correlated, the correlations stretch the ravine too, and Lesson 3 computes it
+  in general.
 
-Standardising sets every variance to 1. The ravine becomes a bowl, the ratio
-falls to roughly 1, and one stride suits every direction at once.
+Standardising sets every variance to 1. For uncorrelated features the ravine
+becomes a bowl, the ratio falls to 1, and one stride suits every direction at
+once. Correlated features keep some of the stretch, and that is why Lesson 3's
+standardised housing data still has a condition number of 11.4 rather than 1.
 
 **On the data.** Notebook 2 builds two features with a variance ratio of 110 —
 standard deviations of 0.98 and 10.23 — and fits the same model twice. The
@@ -822,7 +850,7 @@ and what each is asserting:
 | Encoding | That customer becomes | The claim being made |
 |---|---|---|
 | **One-hot** | `[0, 1, 0]` | the three levels are simply different; no order, no distances |
-| **Ordinal** | `1` | they are ordered, **and** the gap from month-to-month to one-year equals the gap from one-year to two-year |
+| **Ordinal** | `1` | they are ordered, **and**, to a linear model, the gap from month-to-month to one-year equals the gap from one-year to two-year |
 | **Target** | `0.137` | the level's average outcome summarises it well enough to stand in for it |
 
 The middle row is where damage usually happens, and this column shows why. The
@@ -844,8 +872,10 @@ exactly one.
 
 Add an intercept — a column of ones — and the redundancy becomes exact: the
 three dummies always sum to that column. The model can now shift value between
-the intercept and the dummies without changing a single prediction, so there is
-no unique best answer, only infinitely many equally good ones.
+the intercept and the dummies without changing a single prediction, so an
+unpenalised fit has no unique best answer, only infinitely many equally good
+ones. (A penalty on large coefficients, Lesson 3's regularisation, picks one of
+them; the redundancy is still there.)
 
 Dropping one category fixes it by removing the spare degree of freedom. The
 proof below is that paragraph in matrix form.
@@ -885,8 +915,10 @@ safely use all $k$ columns.
 
 
 **Ordinal encoding** maps categories to integers, $\{0, 1, \dots, k-1\}$. It
-is appropriate only when the categories have a genuine order (`"low"`,
-`"medium"`, `"high"`) — imposing an arbitrary integer order on an unordered
+needs a genuine order (`"low"`, `"medium"`, `"high"`), and for a linear model it
+asks for more: one coefficient on the codes treats consecutive levels as equal
+steps in effect, which `contract_type` is not. A tree only uses the order,
+splitting between two codes, and does not mind unequal steps. Imposing an arbitrary integer order on an unordered
 category (encoding `"North"` as 0 and `"South"` as 1) tells a model that
 North and South are numerically closer than North and West, which is
 meaningless and actively misleading for any method that uses that number
@@ -919,16 +951,17 @@ the dimensions multiply.
 
 One-hot encoding is the fastest way to walk into it, because a column with $k$
 levels becomes $k$ columns and $k$ is not yours to choose — the data picks it.
-Count what `zip_code` would do here. It has 493 levels, so one-hot encoding it
-adds 493 columns, and a linear model then has 493 coefficients to estimate. The
-rows do not multiply to match: the training half holds 1,500 of them, spread
-across the 477 codes that appear in it. That is **3.1 rows per coefficient**,
-and 82 of those coefficients would be estimated from a single row each.
+Count what `zip_code` would do here. It has 493 levels in the whole dataset,
+and an encoder fitted on the training half — where 477 of them appear — adds 477
+columns, so a linear model has 477 coefficients to estimate. The rows do not
+multiply to match: the training half holds 1,500 of them. That is **3.1 rows per
+coefficient**, and 82 of those coefficients would be estimated from a single row
+each.
 
 Two distinct things go wrong, and it is worth keeping them apart:
 
 - **Estimation.** A coefficient fitted on three rows is mostly noise. Nothing
-  errors, nothing warns; the model simply reports 493 numbers of which most
+  errors, nothing warns; the model simply reports 477 numbers of which most
   are accidents of which customers happened to land in the training half.
   Lesson 5 gives this its proper name — variance — and measures it.
 - **Geometry.** One-hot rows are unit vectors — a single 1 and zeros
@@ -940,8 +973,8 @@ Two distinct things go wrong, and it is worth keeping them apart:
   away the only thing distance could have used.
 
 There is a third failure that shows up at prediction time rather than during
-fitting. Sixteen of the 493 codes appear in the test half and never in the
-training half, carrying 26 test rows between them. An encoder fitted on the
+fitting. The other sixteen of the 493 codes appear in the test half and never
+in the training half, carrying 26 test rows between them. An encoder fitted on the
 training data has no column for those codes and no coefficient to apply — the
 model meets a category it has never seen, which is why `OneHotEncoder` takes a
 `handle_unknown` argument at all.
@@ -980,11 +1013,12 @@ Three common constructions:
   `contract_type` and `monthly_charges` cannot represent "high charges matter
   more for month-to-month customers" unless that product is added explicitly.
   This is the one notebook 2 builds: `total_paid`, the monthly charge times the
-  months stayed, which is what this customer has been worth so far — in euros,
-  and interpretable as such. Note what the raw columns do to it:
+  months stayed — roughly what this customer has paid so far, in euros, on the
+  assumption that today's charge is what they always paid, since the data holds
+  no billing history. Note what the raw columns do to it:
   `tenure_months` still holds the $-3$ of Section 4, and multiplying by it
-  unclipped hands the model a customer who has paid minus two hundred euros. So
-  notebook 2 computes `monthly_charges * tenure_months.clip(lower=0)` — the
+  unclipped hands the model a customer who has paid minus two hundred euros.
+  So notebook 2 computes `monthly_charges * tenure_months.clip(lower=0)` — the
   clip is Section 4 arriving in Section 7, and it is the ordinary shape of
   feature engineering on real data, where a construction that is one line of
   algebra is three lines of defending it against the column you actually have.
@@ -1000,39 +1034,46 @@ area under the receiver operating characteristic curve (AUC) from **0.7514 to
 three the two numbers read as a gap of 0.004 while the gap is 0.0034, and a
 result this small does not survive that rounding.
 
-**And now the result worth more than the feature.** Build the identical column
-*after* applying Section 4's domain rule — `tenure_months` clipped to its
-legitimate 0–120 rather than merely at zero — and the gain does not shrink, it
-changes sign: **+0.0034 becomes −0.0075**. The improvement was never about what
-a customer had paid. It lived in the rows this lesson has already called broken:
-a tenure of 999 months multiplied by a billing error of 3,344.7 gives a
-`total_paid` no honest customer could have, and those rows happen to align with
-the target well enough to move the score. **Multiplying two contaminated columns
-concentrates the contamination rather than diluting it** — and the result looked
-like a discovery. The order in which the steps are done is part of the method,
-not an implementation detail.
-
 *(AUC appears repeatedly from here on, so fix it now: it is the probability
 that the model gives a randomly chosen churner a higher score than a randomly
-chosen non-churner. A coin flip scores 0.5, a perfect ranking 1.0, and unlike
-accuracy it does not change when the classes are imbalanced. Lesson 4 derives
-it properly; until then, read it as "how well does this rank the two groups
-apart".)* Worth stating
-plainly: that is **not** a success, and reporting it as one would be the first
-step towards the reasoning Lesson 5 exists to prevent. It is a legitimate
-result — the hypothesis that what a customer has been worth so far predicts
-whether they leave was reasonable, it was tested, and the data declined it — and
-it is also within the range that a
-different train/test split could produce on its own, which is precisely why
-Lesson 5 will not let a single split settle a question this small.
+chosen non-churner, with a tie counting as half. A coin flip scores 0.5, and so
+does a model that gives everyone the same score, since every pair is then a tie;
+a perfect ranking scores 1.0. Unlike accuracy it is not inflated by the majority
+class: add more non-churners of the same kinds to the test set and accuracy
+rises, while the AUC stays where it was. Lesson 4 derives it properly; until
+then, read it as "how well does this rank the two groups apart".)*
+
+Worth stating plainly: that gain is **not** a success, and reporting it as one
+would be the first step towards the reasoning Lesson 5 exists to prevent. It is
+a legitimate result — the hypothesis that what a customer has been worth so far
+predicts whether they leave was reasonable, it was tested, and the data declined
+it — and it is also within the range that a different train/test split could
+produce on its own, which is precisely why Lesson 5 will not let a single split
+settle a question this small.
+
+**And now the result worth more than the feature.** Build the identical column
+with `tenure_months` clipped to Section 4's legitimate 0–120 rather than only at
+zero. That changes four rows — the four tenures of 999, all of them in the
+training half — and nothing else: the billing errors are still there, and the
+original columns still enter the model exactly as before. The AUC moves to
+**0.7439**, and the gain of **+0.0034 becomes −0.0075**.
+
+Be exact about what that shows. It does not show *why* the scores differ: one
+split cannot say that, and both differences sit within what a different split
+would produce. What it shows is that the small gain was fragile — correcting
+four impossible values was enough to turn it into a loss — and a gain that four
+broken rows can erase is not evidence about what customers paid. A product
+inherits every error of both columns it multiplies, so the place to deal with
+those errors is before the multiplication. The order in which the steps are done
+is part of the method, not an implementation detail.
 
 The three constructions are worth seeing on the actual columns:
 
 | Construction | On this dataset | What it lets a linear model express |
 |---|---|---|
 | **Ratio** | `num_support_calls / (tenure_months + 1)` | a rate — five calls in three months is not five calls in sixty |
-| **Interaction** | `monthly_charges × tenure_months` | what the customer has paid so far, which neither column states on its own; the one notebook 2 builds |
-| **Binning** | `tenure_months` into 0–6, 6–24, 24+ | that churn runs at 0.399, 0.314 and 0.122 across the three bands — high, lower, then far lower, a shape no single coefficient on `tenure_months` can produce |
+| **Interaction** | `monthly_charges × tenure_months` | roughly what the customer has paid so far, which neither column states on its own; the one notebook 2 builds |
+| **Binning** | `tenure_months` into 0–6, 6–24, 24+ | that churn runs at 0.401, 0.314 and 0.121 across the three bands, counting the 1,990 customers whose tenure is valid — high, lower, then far lower, a shape no single coefficient on `tenure_months` can produce |
 
 And whenever the construction involves a statistic learned from data — bin edges
 chosen from quantiles, an interaction scaled by a learned coefficient — Section
@@ -1057,9 +1098,13 @@ parameters: a mean, a set of neighbours, a per-category average. The
 independence condition applies to $f$ as a whole, not to "the model part" of
 it. The moment any of those parameters is estimated using rows that later
 appear in $T$, $f$ is no longer independent of $T$, the equality above fails,
-and $\hat{R}_T(f)$ becomes an optimistic estimate by an amount that has no
-simple formula — it depends on how much information leaked and through which
-channel. Sections 3.2 and 9.2 quantify two specific channels; there is no
+and $\hat{R}_T(f)$ is no longer an unbiased estimate of $R(f)$. The error
+usually runs optimistic, and when labels leak it can be large, but it has no
+guaranteed direction and no simple formula — it depends on how much information
+leaked and through which channel. Section 9.1 measures a leak that moves the
+score up on some splits and down on others; it is a leak all the same, because
+what fails is the independence, not the number. Sections 9.1 and 9.2 trace two
+specific channels; there is no
 guarantee a third one is not lurking in a preprocessing step this lesson did
 not name.
 
@@ -1190,7 +1235,7 @@ to them without modification.
 
 ![](invisible_leaks.png)
 
-*Three ways to break one rule. None of them raises an error, and all three produce a score that is better than the truth.*
+*Three ways to break one rule. None of them raises an error, and none leaves a test score you can trust: the first and the third inflate it, the second, as Section 9.1 measures, moves it by less than a different split would.*
 
 **Imputation.** A `KNNImputer` (or any imputer that uses other rows' values,
 rather than a fixed global statistic) fitted on the concatenation of training
@@ -1264,16 +1309,21 @@ have received, if its own label had been left out:
 | a non-churner | 2 of the other 4 churned | 2/4 = 0.50 | 0.40 | **−0.10 down** |
 
 Read the last column, because it is the point. The leak is not a vague
-optimism sprinkled evenly over the data: **churners are pushed up and
-non-churners are pushed down, every time, in every category.** The encoded
-column separates the two classes by construction — not because it knows
-anything about them, but because each row's own answer was mixed into its own
-question. A model then discovers a "predictor" that is a slightly blurred copy
-of the labels.
+optimism sprinkled evenly over the data: **each churner sits above the value it
+should have had, and each non-churner below it, in every category.** Inside this
+one category the two still get the same 0.40, so the column cannot tell them
+apart *here*. The separation appears *across* categories: a category's average is
+higher because its own churners are in it, so over the whole column churners land
+on higher values than non-churners — not because the column knows anything about
+them, but because each row's own answer was mixed into its own question. The
+smaller the categories, the stronger that pull, and a model then discovers a
+"predictor" that is a blurred copy of the labels.
 
-That is why the number in Section 9.1 is what it is. On our churn data
-`zip_code` has, by construction, no relationship with churn at all — Section 2's
-correlation check already showed that. Encoded leakily, before the split, it
+That is where the next number comes from. On our churn data
+`zip_code` has, by construction, no relationship with churn at all: the generator
+draws it without looking at anything else. (No check in this lesson shows that —
+Section 2's matrix holds only numeric columns — which is why it is worth having
+built the data ourselves.) Encoded leakily, before the split, it
 still drives test AUC from **0.751** for a model without it to **0.891**. Nothing
 was discovered. The labels were fed back in.
 

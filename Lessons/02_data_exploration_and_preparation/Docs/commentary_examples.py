@@ -417,7 +417,8 @@ the five scores, returns the same number.
 
 Two readings follow. A model that ordered the customers at random would get about
 half the pairs right: 0.5. And the majority baseline, which answers "stays" for
-everyone, gives every customer the same score, so it orders no pair at all: its
+everyone, gives every customer the same score, so every pair is a tie, and a tie
+counts as half a pair: its
 AUC is 0.5, although its accuracy on the churn data is 0.806. That is why the AUC
 shows signal that accuracy hides.
 """

@@ -223,6 +223,17 @@ def _auc_domain_ruled() -> float:
 same("7 the domain rule turns the gain negative", _auc_domain_ruled() - _plain,
      -0.0075, tolerance=5e-4)
 
+# What the clip changes, counted rather than assumed: the four 999s, all in the
+# training half, and no other row. None of them is a billing error, so the
+# handout must not say the gain came from 999 months times a billing error.
+_tenure = frame["tenure_months"]
+_changed = _tenure.clip(lower=0) != _tenure.clip(0, 120)
+same("7 the clip changes four rows", _changed.sum(), 4, tolerance=0)
+same("7 all four in the training half", _changed.loc[X_train.index].sum(), 4,
+     tolerance=0)
+same("7 none of them carries a billing error",
+     (frame.loc[_changed, "monthly_charges"] > 500).sum(), 0, tolerance=0)
+
 # --- 3.2, covariance carries units and correlation does not -------------
 
 _cov = frame["tenure_months"].cov(frame["churned"])
@@ -340,10 +351,14 @@ same("6 so the first is about twice the second", first / second, 2.0, tolerance=
 # --- 7, what binning tenure into three bands exposes ---------------------
 import pandas as pd                                              # noqa: E402
 
-bands = pd.cut(frame["tenure_months"].clip(0, 72), [-0.1, 6, 24, 72],
+# On the valid tenures only: the six negative values and the four 999s are
+# errors, and clipping them into the end bands would move the first rate.
+valid = frame[frame["tenure_months"].between(0, 120)]
+same("7 the bands count the 1,990 valid tenures", len(valid), 1990, tolerance=0)
+bands = pd.cut(valid["tenure_months"], [-0.1, 6, 24, 72],
                labels=["0-6", "6-24", "24+"])
-by_band = frame.groupby(bands, observed=True)["churned"].mean()
-for band, printed in (("0-6", 0.399), ("6-24", 0.314), ("24+", 0.122)):
+by_band = valid.groupby(bands, observed=True)["churned"].mean()
+for band, printed in (("0-6", 0.401), ("6-24", 0.314), ("24+", 0.121)):
     same(f"7 churn rate in the {band} month band", by_band.loc[band], printed,
          tolerance=1e-3)
 

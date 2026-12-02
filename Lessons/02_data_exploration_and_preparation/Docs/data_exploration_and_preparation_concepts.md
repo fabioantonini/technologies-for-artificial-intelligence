@@ -13,8 +13,9 @@ before an exercise that there is no word here you could not define.
 ## Looking before touching
 
 **Exploratory analysis.** Reading size, types, target balance, gaps and shapes
-before transforming anything. It fits nothing and learns nothing, which is why it
-is safe to do on the whole dataset. → § 2
+before transforming anything. It fits nothing, but a choice taken because of what it
+shows is part of the model: a sanity check on the whole file is harmless, the
+looking that shapes choices is done on the training part. → § 2
 
 **Pearson correlation.** How much knowing that a row is above average on one
 column tells you it is above average on another. Unit-free, symmetric, and blind
@@ -82,9 +83,10 @@ extreme value, which can compress every ordinary value into a sliver. → § 5.1
 differences, so a numerically larger column dominates the sum regardless of how
 informative it is. → § 5.1
 
-**Condition number.** How stretched the cost surface is — the ratio of the largest
-feature variance to the smallest. It is what sets how many gradient descent steps
-you need. → § 5.2
+**Condition number.** How stretched the cost surface is; for uncorrelated
+features, the ratio of the largest feature variance to the smallest, while
+correlations stretch it too. It is what sets how many gradient descent steps you
+need. → § 5.2
 
 **Learning rate.** The single step size gradient descent applies to every
 direction at once, which is why the worst-scaled feature sets the pace for all of
@@ -100,15 +102,15 @@ been built. → § 5.2
 are different. → § 6.1
 
 **Dummy variable trap.** With an intercept, all $k$ dummies sum to the intercept
-column, so the design matrix loses rank and the fit stops being unique. Dropping
+column, so the design matrix loses rank and an unpenalised fit stops being unique. Dropping
 one level repairs it. → § 6.1
 
 **Reference category.** The level that is dropped and absorbed into the intercept.
 Nothing is lost: it is "all the other dummies are zero". → § 6.1
 
-**Ordinal encoding.** Mapping levels to integers. Appropriate only when the
-categories are genuinely ordered *and* equally spaced — the second condition is
-the one people skip. → § 6.2
+**Ordinal encoding.** Mapping levels to integers. It needs a genuine order; a
+linear model then also treats consecutive levels as equal steps in effect — the
+condition people skip. A tree only uses the order. → § 6.2
 
 **Target encoding.** Replacing a level with a statistic of the target over the
 rows sharing it. Compresses many levels into one column, and is the most dangerous

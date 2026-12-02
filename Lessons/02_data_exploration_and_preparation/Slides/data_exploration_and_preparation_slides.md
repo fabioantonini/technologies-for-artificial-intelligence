@@ -158,9 +158,10 @@ MAR, missing at random: depends on something you DO observe. Our num_support_cal
 with respect to tenure - long-standing customers' early call history predates the
 customer relationship management (CRM) system. Conditional on tenure, the gap carries no further information.
 
-MNAR, missing not at random: depends on the value itself, even unobserved. A customer who leaves
-because of a shockingly high bill and never finishes a survey. No column in
-the table can detect this - only knowing how the data was collected can.
+MNAR, missing not at random: depends on the value itself, even unobserved. A form
+asks for the customer's usual monthly bill, and the customers with unusually high
+bills are the ones more likely to leave it blank. No column in the table can
+detect this - only knowing how the data was collected can.
 Say plainly: this is the dangerous one, and it does not appear in today's
 dataset, which is itself worth noting - most real ones have some.
 :::
@@ -198,7 +199,7 @@ Point at the two markers. For age at 8% the factor is 0.96 - negligible, and thi
 
 The practical rule to state: mean imputation is fine when gaps are few, and quietly destructive when they are many. Nothing warns you at which point it crossed over.
 
-The algebra is Handout Section 3.2: filling a fraction p with a constant shrinks the variance to (1 - p) times the original, and multiplies every correlation by the square root of (1 - p). Write it on the board if the room wants it - the figure is what they will remember.
+The algebra is Handout Section 3.2: filling a fraction p with a constant shrinks the variance to (1 - p) times the original, and multiplies every correlation with a fully observed column by the square root of (1 - p) - exactly in the population, approximately on one sample. Write it on the board if the room wants it - the figure is what they will remember.
 :::
 
 # Support calls: missing at random
@@ -206,8 +207,8 @@ The algebra is Handout Section 3.2: filling a fraction p with a constant shrinks
 MAR, for short: long-tenure customers leave it blank more often.
 
 - Dropping those rows would remove mostly long-tenure customers
-- A **missingness indicator** (1 if missing, 0 if not) adds nothing here:
-  `tenure_months` already tells the model which rows tend to have a gap
+- A **missingness indicator** (1 if missing, 0 if not) added nothing measurable
+  here: `tenure_months` already tells the model which rows tend to have a gap
 
 ::: notes
 The predictable answer is "add an indicator, it keeps the MAR signal", and the
@@ -219,7 +220,10 @@ definition - so the model already has what the indicator would tell it. Handout
 Section 3.3 measures it: adding the indicator moves the area under the receiver
 operating characteristic curve (AUC) from 0.751 to 0.741 - no gain, well inside
 split-to-split noise. The AUC is defined on slide 39; for now, higher is better
-and 0.5 is a coin flip. The indicator is worth adding only if
+and 0.5 is a coin flip. Say "no gain on this split", not "useless under MAR": on
+another MAR column a linear model may not turn the observed column into the exact
+pattern of who has a gap, and the indicator also marks which values were invented.
+The indicator is most clearly worth adding when
 being missing tells the model something the other columns cannot - typically
 when the value is missing not at random (MNAR), because whether it is missing
 depends on the missing value itself. Handout Section 3.3.
@@ -239,7 +243,7 @@ Four options, and the choice is a question about WHY the data is missing rather 
 
 The one worth dwelling on is the fourth, because its usual justification is half right. An indicator keeps the fact of the gap in the table after the gap is filled; that fact only helps if no other column already carries it. Under MCAR it carries nothing; under MAR the column that explains the gap is already there; under MNAR the blank may be the only trace left, and that is where the indicator earns its place.
 
-Then the line at the bottom: every option except dropping the column learns a statistic, so all of them are fitted on the training data only. That is the thread the whole lesson pulls on.
+Then the line at the bottom: imputing learns a statistic - a mean, a median, a set of neighbours - so it is fitted on the training data only. Dropping rows by a rule fixed in advance, or writing a 1 where a value was blank, computes nothing from other rows; they are applied the same way everywhere, but there is nothing to fit. That is the thread the whole lesson pulls on: does this step learn from the rows it is given?
 :::
 
 # Choosing among the four
@@ -290,6 +294,8 @@ Handout Section 4 opening.
 
 # Rule 1: distance in standard deviations, flag beyond k = 3
 
+x̄ is the column's mean and $s$ its standard deviation:
+
 $$z_i = \frac{x_i - \bar{x}}{s}$$
 
 ::: notes
@@ -304,6 +310,9 @@ the next slides expose.
 :::
 
 # Rule 2: interquartile range (IQR)
+
+$Q_1$, $Q_3$ are the first and third quartiles, and IQR $= Q_3 - Q_1$, the middle
+half of the data. Flag a value outside:
 
 $$\left[\,Q_1 - 1.5\,\mathrm{IQR},\ \ Q_3 + 1.5\,\mathrm{IQR}\,\right]$$
 
@@ -494,10 +503,11 @@ than during the leakage section.
 # Why scale?
 
 - `tenure_months`: 0–72. `monthly_charges`: 15–128
-- **Training**: choose w₁, w₂ to minimise Lesson 1's average loss, a paraboloid
-  over (w₁, w₂). Lesson 1's slide 20 drew it for one number, the threshold
-- **Gradient descent** repeats w ← w − α∇R̂(w): a step downhill, its size set by
-  the **learning rate** α, for every column. Can one α suit both?
+- **Training** chooses two coefficients, w₁ and w₂, that make Lesson 1's average
+  loss small
+- **Gradient descent** gets there by small steps downhill, all of one size: the
+  **learning rate** α
+- If one feature varies much more than the other, can one step size suit both?
 
 ::: notes
 Reconnect to Lesson 1 before anything else, because the vocabulary is already
@@ -515,7 +525,8 @@ lowers the loss, and moves them all at once - each by the same step size, times
 how steeply the loss falls in that direction. One step size for the whole model,
 not one per feature. That is the sentence the next slide draws.
 
-Read the update rule on the slide aloud, symbol by symbol. ∇R̂(w) is the gradient:
+The update rule is not on the slide, by choice: write it on the board,
+w ← w − α∇R̂(w), and read it symbol by symbol. ∇R̂(w) is the gradient:
 the direction in which the average loss rises fastest, one component per
 coefficient. The minus sign turns it round, downhill. α, the learning rate, is how
 far each step goes. Lesson 3 writes the same rule as θ ← θ − α∇J(θ), where θ
@@ -574,9 +585,11 @@ still not at the star.
 
 Right: after scaling, the valley is a round bowl and every step points at the minimum.
 
-Give them the name without the derivation: how stretched the valley is - the
-ratio of the largest feature variance to the smallest - is called the condition
-number, and the number of steps you need grows with it.
+Give them the name without the derivation: how stretched the valley is is called
+the condition number, and the number of steps you need grows with it. For
+uncorrelated features like these two it is simply the ratio of the largest
+feature variance to the smallest; correlated features stretch the valley too,
+which is why standardising does not always bring it down to 1.
 
 If someone asks WHY the surface has that shape, that is the right question and
 the honest answer is "Lesson 3, where we derive gradient descent" - its Section
@@ -665,7 +678,7 @@ Handout Section 6.
 | Encoding | A one-year customer becomes | What that asserts |
 |---|---|---|
 | **One-hot** | `[0, 1, 0]` | all different, none closer to another |
-| **Ordinal**, `OrdinalEncoder` | `1` | ordered, **and** equally spaced |
+| **Ordinal**, `OrdinalEncoder` | `1` | ordered, **and**, to a linear model, equally spaced |
 | **Target** | `0.137` | replaced by the churn rate of its own category |
 
 ::: notes
@@ -715,7 +728,8 @@ Handout Section 6.2.
 - A column with $k$ categories becomes $k$ columns of 0s and 1s, a single 1 per
   row: `OneHotEncoder`
 - No order between categories, all equally far apart: that is why it is the default
-- The price is width: `zip_code` would add **493** columns to 2,000 rows
+- The price is width: `zip_code` adds **477** columns, one per code in the
+  training rows
 - Target encoding uses one column however many categories there are, but it is
   computed from the target - which is how leakage gets in
 
@@ -732,7 +746,9 @@ category is closer to any other, which is precisely the neutrality that makes it
 the safe default.
 
 Then the cost, which is the honest trade: k columns. Three is nothing;
-493 on 2,000 rows is the curse of dimensionality, on slide 34.
+477 on 1,500 training rows is the curse of dimensionality, on slide 34. Why 477
+and not 493: the encoder is fitted on the training rows, and 16 of the 493 codes
+appear only in the test rows.
 
 The last bullet raises a question rather than closing one. Target encoding is the obvious
 escape from the width problem and it is the more dangerous of the two
@@ -839,8 +855,9 @@ horizontal axis is how many customers share one zip code, the vertical axis is
 how many zip codes that happens to. The tallest bar stands at 3 and 4 - about
 a hundred codes each - and the whole thing stops at 12.
 
-Then say: notebook 1's correlation check already suggested this column carries
-nothing. One-hot encoding it would add 493 mostly-empty columns. The natural
+Then say: we know this column carries nothing because we generated it -
+churn_data.py draws zip codes without looking at churn. No check in notebook 1
+shows it: its correlation matrix holds only numeric columns. One-hot encoding it would add 493 mostly-empty columns. The natural
 alternative - replace each code with the average churn rate of its customers - is
 exactly the technique the leakage section is about. Leave the question open here;
 the leakage section answers it.
@@ -851,6 +868,9 @@ the leakage section answers it.
 $f$ is the whole pipeline: **every** number learned from data - the scaler's
 means, the imputer's fill values - not only the model's coefficients.
 
+The test score estimates the true risk only if all of $f$ was learned without
+the test set $T$:
+
 $$\mathbb{E}_{T \sim \mathcal{D}^m}\left[\hat{R}_T(f)\right] = R(f)$$
 
 ::: notes
@@ -859,8 +879,8 @@ R-hat of T is the average loss on those rows; R is the expected risk from lesson
 The equation says that, averaged over all the test sets we might have drawn, the
 test score equals the true risk.
 
-Then say the condition out loud, because it is not written on the slide and it is
-the whole content: this equality holds ONLY IF f is independent of T.
+Then read the condition out loud, because it is the whole content: this equality
+holds ONLY IF f is independent of T.
 
 Handout Section 8.1. Lesson 1's unbiasedness argument never mentioned "the
 model" specifically - it is about f, whatever function maps raw inputs to
@@ -927,7 +947,8 @@ thing the easy thing.
 - Accuracy: baseline **0.806**, model **0.820** (numeric + low-cardinality
   categoricals, no zip)
 - Area under the receiver operating characteristic curve (AUC): **0.751**, the
-  chance a random churner scores above a random non-churner; 0.5 is a coin flip
+  chance a random churner scores above a random non-churner, a tie counting
+  half; 0.5 is a coin flip
 - In code: `LogisticRegression` against `DummyClassifier`, `roc_auc_score`
 
 Accuracy barely beats the baseline. Why?
@@ -968,15 +989,17 @@ cases. Accuracy on its own would have reported this as progress.
 
 New columns built from existing ones, which a linear model cannot build itself.
 
-`total_paid` = charge × months stayed: AUC 0.7514 → 0.7548. Fix the 999s in
-`tenure_months` first and it scores **0.7439**: the gain came from the errors.
+`total_paid` = charge × months stayed, roughly what a customer has paid: AUC
+0.7514 → 0.7548. Clip the four 999s in `tenure_months` first and it scores
+**0.7439**: four broken rows were enough to erase the gain.
 
 In code: `FunctionTransformer(add_total_paid)`, inside the pipeline
 
 ::: notes
 Say the formula in one sentence - total_paid is the monthly charge times the
-months stayed, with tenure clipped at zero first - and let the three AUCs do the
-work.
+months stayed, with tenure clipped at zero first - and say what it assumes: that
+today's charge is what the customer always paid, since the data holds no billing
+history. Then let the three AUCs do the work.
 
 Do not let anyone in the room call three thousandths a win, and do not call it
 one yourself. Quote the four decimals, 0.7514 against 0.7548: at three, 0.751
@@ -988,11 +1011,14 @@ guarantee. Handout Section 7.
 
 Then the second number, which is the one to spend time on. Rebuild the same
 column after Section 4's domain rule - tenure clipped to 0-120, not just at
-zero - and +0.0034 becomes -0.0075. The gain was never about what the customer
-paid: 999 months times a billing error of 3,344.7 is a total_paid no real
-customer could have, and those rows line up with the target well enough to move
-the score. Multiplying two contaminated columns concentrates the contamination.
-Say the moral out loud: the order of the steps is part of the method.
+zero - and +0.0034 becomes -0.0075. That clip changes four rows, the four
+tenures of 999, all in the training half; the billing errors and the original
+columns are untouched. Be careful what you claim from it: one split cannot say
+why the scores differ. What it does show is that the gain was fragile - four
+impossible values were enough to turn it into a loss - and a gain four broken
+rows can erase says nothing about what customers paid. A product inherits the
+errors of both columns. Say the moral out loud: clean, then build; the order of
+the steps is part of the method.
 
 Then plant the flag for Lesson 5: a difference this small is inside the range
 a different train/test split would produce on its own, so a single split
@@ -1060,7 +1086,8 @@ the column selectors right is fiddlier than it looks.
 
 And leave time for section 8, which is the one they will get wrong on their own
 data: the engineered feature gains 0.0034, then loses 0.0075 once tenure is
-cleaned first. Ask them why before telling them.
+cleaned first. Ask them how many rows changed between the two runs before
+telling them: four.
 
 Two prediction cells to give a minute each: what learning rate 2.0 does on the
 raw features (most expect "slower"; it oscillates for ever), and what accuracy
@@ -1182,6 +1209,9 @@ unremarkable lines of preprocessing instead of an obviously wrong one.
 :::
 
 # How much of its own label a row sees
+
+n_c: customers in zip code $c$. $y_i$: row $i$'s label. ȳ_c: the churn rate of
+$c$ with row $i$ in; ȳ_c⁽⁻ⁱ⁾: with row $i$ left out.
 
 $$\bar y_c - \bar y_c^{(-i)} = \frac{y_i - \bar y_c^{(-i)}}{n_c}$$
 

@@ -101,11 +101,13 @@ the scaling half rather than assert it. It implements handout sections 5, 6 and 
 7. **`ColumnTransformer` + `Pipeline`.** Numeric columns imputed then scaled,
    categoricals imputed then one-hot, all in one object: accuracy **0.820** against a
    baseline of 0.806, area under the receiver operating characteristic curve (AUC) **0.751**
-   (the chance a random churner is scored above a random non-churner; 0.5 is a coin flip). The small accuracy gain is the imbalance doing
-   what lesson 1 warned it would.
+   (the chance a random churner is scored above a random non-churner, a tie counting as half; 0.5 is a coin flip). The small accuracy gain is the imbalance doing
+   what lesson 1 warned it would. The same pipeline with missingness indicators
+   scores **0.741**: no gain, because `tenure_months` already says which rows have a gap.
 8. **Feature engineering, inside the pipeline.** `total_paid` moves AUC from **0.7514
    to 0.7548**, a gain of 0.0034 — and **to 0.7439 when the domain rule is applied
-   first**, a loss of 0.0075.
+   first**, a loss of 0.0075. That clip changes four training rows, the four
+   tenures of 999: the gain was fragile, and one split cannot say more.
 
 **The two-minute version.** *This is where the preprocessing gets built and one claim
 gets proved. The two features differ in variance by a factor of 110, and that is
@@ -114,8 +116,9 @@ exactly what decides the learning rate: raw data tolerates 0.1, scaled data tole
 0.69 and 8.29 forever — no error, just never converging. Then encoding: all the dummies
 plus an intercept give four columns of rank three, which is the dummy trap on the real
 matrix. Everything goes into one ColumnTransformer and Pipeline, AUC 0.751. The last
-section adds an engineered feature and gains 0.003 — and loses 0.008 when the data is
-cleaned first, because the feature had been multiplying the contamination.*
+section adds an engineered feature and gains 0.003 — and loses 0.008 when four
+impossible tenures are clipped first: a gain that four broken rows can erase is not a
+finding.*
 
 ---
 

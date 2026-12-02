@@ -52,8 +52,9 @@ Report the shape, the dtypes, the churn rate and the resulting baseline
 accuracy. Report which columns have missing values and by how much. For each,
 state whether you believe it is missing completely at random (MCAR) or
 missing at random (MAR), and what observation led you to
-that judgement (you do not have access to the generating code's internals —
-argue from what you can observe, the way you would with a real dataset).
+that judgement. For this task, do not read how `churn_data.py` makes the gaps:
+argue from what you can observe, as if the data came from someone else, the way
+you would with a real dataset.
 
 ### 2. Split, before anything else
 

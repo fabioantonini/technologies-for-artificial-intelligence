@@ -131,6 +131,14 @@ why a model at 81% should impress nobody.
 The second alarm is the maximum of `tenure_months`: 999 months, about 83 years.
 It is not a typo on the slide; the data really contains impossible values.
 
+**A predictable mistake.** "80.6% is the score every model must beat, on any test
+split." It is reasonable: the slide gives one exact baseline and every later score
+is compared with it. But 80.6% is the share of non-churners in the whole dataset.
+The baseline that matters is the majority share **of the test rows the model is
+scored on**, which a different split can move slightly; recompute it for the split
+you have. (A stratified split keeps it close to 80.6%, which is why the lesson's
+split reports 0.806.)
+
 ---
 
 ## Slide 7 — Outliers squash two of these four
@@ -199,6 +207,22 @@ The intuition to leave with the class:
 - **MAR**: the gap can be explained by columns you have;
 - **MNAR**: the gap depends on something you cannot see.
 
+### Question — how is it "at random" if tenure decides?
+
+> *If long tenure makes a support-call count more likely to be missing, how can
+> that be called missing **at random**?*
+
+Because "at random" is about what is left once the observed columns are taken
+into account. Among customers with the same tenure, whether the count is missing
+no longer depends on the count itself, or on anything else: it is random *given*
+tenure. The name promises that, not that the gaps are unrelated to everything.
+
+**A predictable mistake.** "The bar chart and the indicator table prove that `age`
+is MCAR and the support calls are MAR." It is reasonable: the figures sit next to the
+labels, and the indicator table matches them. But the data can only suggest a
+mechanism, and can never rule out MNAR; we *know* the mechanisms here because we
+wrote the generator. On a real dataset the same tables are evidence, not proof.
+
 ### Question — the support-calls story
 
 > *`num_support_calls` is said to be missing more often for long-tenure customers
@@ -253,18 +277,21 @@ before the CRM existed, so the complete count is unknown." It is also why the va
 
 ### Question — an example of MNAR
 
-> *The handout illustrates MNAR with customers who receive a very high bill and
-> abandon a questionnaire. What does that mean, and is there an example using the
+> *What does MNAR look like in practice, and is there an example using the
 > lesson's own dataset?*
 
-The handout's example is this: a customer receives an unusually high bill, decides
-to cancel, and for that reason does not complete a questionnaire, leaving some of
-its fields empty. The probability that those fields are missing is linked to
-something unobserved that also caused the cancellation. A more direct version is a
-questionnaire asking "how much was your last bill?", where customers with very high
-bills are more likely not to answer: the probability that the answer is missing
-depends on the very value that is missing. Note that no bill column exists in the
-lesson's dataset; the example is a story, not a feature.
+The handout's example is a form asking customers for their usual monthly bill,
+where those with unusually high bills are more likely to leave the field blank:
+the probability that the answer is missing depends on the very value that is
+missing, even among customers who look the same on every recorded column. Note
+that no such field exists in the lesson's dataset; the example is a story, not a
+feature.
+
+An earlier version told it as customers who abandon a whole survey after a high
+bill. That is weaker, and worth seeing why: abandoning the survey makes *every*
+field blank, but a field is MNAR only if its own unseen value drives its gaps.
+The answer to "how old are you?" is not MNAR just because the customer left over
+a bill.
 
 The lesson's dataset contains **no MNAR column**: `age` is MCAR and
 `num_support_calls` is MAR. The cleanest example therefore uses a real
@@ -304,6 +331,12 @@ shrinks the variance and weakens every relationship `age` has with other columns
 The slide is the set-up for the derivation on the next one; the misconception is
 stated on purpose and corrected there.
 
+**A predictable mistake.** "Unbiased means the filled column has exactly the
+complete column's mean." It is reasonable: the slide says the mean stays correct.
+But unbiased means right *on average* over the many ways the gaps could have
+fallen; one particular set of gaps can shift the observed mean a little, as the
+worked example under the next slide shows (40.0 becomes 41.2).
+
 ---
 
 ## Slide 11 — What mean imputation actually costs
@@ -328,6 +361,12 @@ $$\rho_{X'Y} = \frac{(1-p)\operatorname{Cov}(X,Y)}{\sqrt{1-p}\,\sigma_X\sigma_Y}
 
 Mean imputation **weakens the signal $X$ carries about $Y$**. Filling gaps is not
 neutral bookkeeping: it makes $X$ less able to move together with anything.
+
+Two conditions sit under that derivation: the gaps are MCAR, and $Y$ is fully
+observed. And it is a statement about the population, or about the average over
+many samples: on one finite sample filled with its own observed mean, the factor
+holds approximately, which is why the notebook's measurements and the worked
+example below land close to $\sqrt{1-p}$ rather than on it.
 
 **Notebook 1's experiment** does not impute the churn data progressively. It builds
 a controlled pair of variables with correlation 0.700, hides a growing fraction of
@@ -391,15 +430,27 @@ In the last row both values are missing, so both indicators are 1. The indicator
 a coefficient, a tree can split on it. `SimpleImputer(add_indicator=True)` creates
 these columns inside the pipeline.
 
-**But on this dataset the indicator adds nothing.** What it would tell the model,
-"this is a long-tenure customer", the model already has in `tenure_months`. The
-handout measures it: adding the indicator moves the area under the receiver
-operating characteristic curve (AUC) from
+**But on this dataset the indicator adds nothing measurable.** What it would tell
+the model, "this is a long-tenure customer", the model already has in
+`tenure_months`. Notebook 2, Section 7, measures it: adding the indicator moves the
+area under the receiver operating characteristic curve (AUC) from
 **0.751 to 0.741**, no gain, well inside the noise of a different split. (The AUC is
 the probability that the model scores a randomly chosen churner above a randomly
-chosen non-churner: 0.5 is a coin flip, 1 a perfect ranking; slide 39 returns to
-it.) Under MAR
-the column that explains the gap is in the table by definition.
+chosen non-churner, a tie counting as half: 0.5 is a coin flip, 1 a perfect
+ranking; slide 39 returns to it.) Under MAR the column that explains the gap is in
+the table by definition.
+
+### Question — informative, and still no gain?
+
+> *The indicator separates churn rates, 12.5% against 19.7%. How can it be
+> informative and still not raise the AUC?*
+
+Because informative is not the same as *new*. The indicator is informative because
+it marks long-tenure customers, and long tenure is already a column the model
+reads. Adding a second, noisier way of saying the same thing gives the model
+nothing to rank with. That is a finding about this split and this column, not a
+law: on another MAR column a linear model might not be able to turn the observed
+column into the exact pattern of the gaps, and there the indicator could help.
 
 ### Question — what links `age_imputed` to `age_missing`?
 
@@ -491,8 +542,16 @@ The four strategies:
   random.
 
 A precision: dropping rows by a fixed rule does not learn
-a number from the data. But every imputation does: as soon as a mean, a median or a
-set of neighbours is computed, it must be computed on the training data only.
+a number from the data, and neither does writing a 1 where a value was blank. But
+every imputation does: as soon as a mean, a median or a set of neighbours is
+computed, it must be computed on the training data only.
+
+**A predictable mistake.** "Adding an indicator is an alternative to imputing." It
+is reasonable: the slide lists the two as separate options, side by side. But the
+indicator does not fill anything; the model still needs a number in the gap. In
+practice the indicator goes **alongside** an imputation — `SimpleImputer(add_indicator=True)`
+does both at once — with the filled column letting the model run and the
+indicator keeping the fact that the value was invented.
 
 ### Question — why is the indicator for MAR and not MCAR?
 
@@ -541,9 +600,11 @@ The most dangerous branch is often **drop rows**, precisely because it is easy a
 looks harmless. If the probability of a gap depends on a subgroup, dropping those
 rows under-represents exactly that subgroup.
 
-The bottom line of the figure is the thread of the lesson: every option except
-dropping the column learns a statistic from the data, so it is fitted on the
-training data only.
+The bottom line of the figure is the thread of the lesson: imputing learns a
+statistic from the data, a mean, a median or a set of neighbours, so it is fitted on
+the training data only. Dropping rows by a rule fixed in advance, or flagging a gap,
+learns nothing from other rows; it is applied the same way to training and test
+rows, with nothing to fit.
 
 ---
 
@@ -596,6 +657,17 @@ own z-score. This is **masking**: with the charges 40, 45, 50, 55, 60, 65, 70 an
 data-entry error of 500, the error inflates the standard deviation so much that its
 own z-score is only about 2.47, and the $3\sigma$ rule does not flag it.
 
+### Question — why three standard deviations?
+
+> *Why $k = 3$ and not 2 or 4?*
+
+Because of what it costs on a column with nothing wrong in it. On a normal column
+$|z| > 3$ happens about 0.27% of the time, both tails together, so on this lesson's
+2,000 rows the rule would flag about 5 perfectly ordinary values; $k = 2$ would flag
+well over ten times as many. The choice of $k$ sets how many false alarms you accept;
+nothing in the data picks it for you, and the handout's "Try this" asks you to see
+what $k = 2$ sweeps in.
+
 <!-- example:begin -->
 
 \Needspace{19\baselineskip}
@@ -638,6 +710,13 @@ $$Q_3 + 1.5\,\mathrm{IQR} = \mu + 0.6745\sigma + 1.5 \times 1.349\sigma \simeq \
 So Tukey's rule and the $3\sigma$ rule are not unrelated: on a normal column they put
 their thresholds in a similar place. Similar, but not the same, which is the next
 slide.
+
+**A predictable mistake.** "Tukey's rule makes no assumption about the
+distribution, so what it flags must be errors." It is reasonable: "assumes no shape"
+sounds like "cannot be fooled". But a rule that defines *unusual* without a model
+of the distribution is still a rule about unusualness, not about correctness:
+genuine customers in a long tail fall outside the fence too, and slide 19 shows
+twelve of them.
 
 <!-- example:begin -->
 
@@ -727,6 +806,17 @@ population we do not want to model; **correct** it if the true value is known; o
 The distinction to keep is **detection is not decision**. Removing every outlier
 automatically is dangerous, because it silently changes the population the model is
 trained on.
+
+### Question — why cap rather than delete?
+
+> *If a value is wrong, why keep the row at all?*
+
+Because the row is more than that one value. A customer with an impossible charge
+still has a real tenure, age, contract and churn label; deleting the row throws all
+of it away to get rid of one cell. Capping keeps the customer and limits only the
+damage the extreme value can do. Which is right depends on what the value is: an
+error you cannot correct, a rare but real value, or a member of a population you are
+not modelling. That is the domain decision the slide leaves to a person.
 
 ---
 
@@ -821,6 +911,18 @@ chain is:
 Without scaling the path bounces between the walls of the valley while creeping
 along its floor. After scaling the surface is close to a round bowl, and a single
 $\alpha$ works in both directions.
+
+How stretched the valley is has a name, the **condition number**. For two
+uncorrelated features like these it is simply the ratio of the larger variance to
+the smaller; when features are correlated, the correlation stretches the valley
+too, and lesson 3 computes it in general.
+
+**A predictable mistake.** "Standardising always turns the valley into a round
+bowl." It is reasonable: the figure's scaled panel is perfectly round. But the two
+features in the figure are uncorrelated. Standardising equalises each feature's
+spread; it does nothing about two features that move together, and those still
+leave the valley tilted and stretched. Lesson 3's standardised housing data keeps a
+condition number of 11.4, not 1.
 
 ### Question — where the paraboloid comes from
 
@@ -935,6 +1037,12 @@ range. `StandardScaler` is distorted too, since a mean and a standard deviation 
 not robust, but less directly, because it does not depend on the extreme values
 alone. Both scalers are fitted on the training data only.
 
+**A predictable mistake.** "A test value outside $[0, 1]$ after `MinMaxScaler`
+means the scaler was fitted wrongly." It is reasonable: min-max is described as a
+map into $[0, 1]$. But the map is fixed by the training rows' minimum and maximum. A
+test customer paying more than anyone in the training rows lands above 1, and
+that is the scaler working correctly, not a bug.
+
 <!-- example:begin -->
 
 \Needspace{23\baselineskip}
@@ -970,6 +1078,13 @@ text, so an encoding has to turn categories into numbers. But no encoding is
 neutral: **each one imposes some structure**. The slide also gives the churn rates
 the next slides use: month-to-month 0.266, one-year 0.137, two-year 0.071.
 
+### Question — why do the three contracts churn so differently?
+
+Because the generator says so: `churn_data.py` gives each contract type its own
+contribution to the probability of churning, largest for month-to-month and
+negative for two-year. The table is that rule showing through 2,000 random draws,
+and it is the concrete reason not to treat the three labels as arbitrary numbers.
+
 ---
 
 ## Slide 29 — One customer, three encodings
@@ -978,11 +1093,14 @@ Take a customer on a one-year contract.
 
 - **One-hot**: `[0, 1, 0]`. The only claim is that the three categories are
   different, none closer to another.
-- **Ordinal**: month-to-month 0, one-year 1, two-year 2. This claims an order **and**
-  equal spacing between neighbours.
+- **Ordinal**: month-to-month 0, one-year 1, two-year 2. This claims an order and,
+  to a linear model, **equal spacing** between neighbours: one coefficient means one
+  change per step. A tree only uses the order.
 - **Target**: 0.137, the churn rate of the customer's own category. Compact and
   apparently informative, but the number was computed from $y$, and that is where
-  the danger of leakage begins.
+  the danger of leakage begins. It is not a fact about this customer: everyone on a
+  one-year contract gets the same 0.137, and whether their own label was among the
+  rows that produced it is exactly what the leakage section is about.
 
 <!-- example:begin -->
 
@@ -1046,9 +1164,12 @@ each contract its own coefficient and asks nothing.
 
 A column with $k$ categories becomes $k$ columns of 0s and 1s, with a single 1 per
 row. It puts the categories in no order and all equally far apart, which is why it
-is the default. The price is width: for `zip_code`, $k = 493$, so one column becomes
-493, almost all zeros. That is what makes target encoding tempting: it turns 493
-categories into **one** column. But it uses the target, so it needs great care.
+is the default. The price is width: `zip_code` has 493 codes, and an encoder fitted
+on the 1,500 training rows makes one column for each of the 477 codes it sees there,
+almost all zeros. (The other 16 codes appear only in the test rows, which is what
+`handle_unknown` is for.) That is what makes target encoding tempting: it turns all
+those categories into **one** column. But it uses the target, so it needs great
+care.
 
 ---
 
@@ -1129,6 +1250,18 @@ not suffer from this in the same way, and regularisation can make the solution
 unique even with redundant columns (lesson 3). For this lesson the point is to see
 the dependence and the role of the reference category.
 
+### Question — does rank 3 mean the model cannot predict?
+
+No. Predictions are perfectly well defined; what is not defined is a *unique* set of
+coefficients, for a fit with no penalty. Many coefficient vectors give exactly the
+same predictions, as the worked example shows, so the coefficients cannot be read as
+"the effect of a one-year contract". Dropping one dummy makes them unique again.
+
+**A predictable mistake.** "`drop="first"` throws away the customers in the first
+category." It is reasonable: "drop" sounds like removing data, and the matrix gets
+narrower. But it drops a **column**, not rows. Every customer is still there, and
+the dropped category is the one whose remaining dummies are all 0.
+
 <!-- example:begin -->
 
 \Needspace{23\baselineskip}
@@ -1157,12 +1290,21 @@ reference the other coefficients are measured from.
 
 ## Slide 34 — The curse of dimensionality, briefly
 
-Deliberately introductory. One-hot encoding `zip_code` adds 493 dimensions to 2,000
-examples, with two consequences announced here and developed later. For methods
+Deliberately introductory. One-hot encoding `zip_code` adds hundreds of dimensions,
+one per code — 493 over the whole dataset — with two consequences announced here and
+developed later. For methods
 based on distances (lesson 6), in many dimensions all points end up roughly equally
 far apart, so "nearest" stops meaning much. And more columns mean more coefficients
 estimated from the same 2,000 rows, so the estimates get noisier and the model can
 fit noise. Here it mainly explains why someone would be tempted by target encoding.
+
+### Question — why are one-hot distances useless here?
+
+Each customer's zip code becomes a vector with a single 1. Two customers with the
+same code are at distance 0; two with *different* codes are always at distance
+$\sqrt{2}$, whichever two codes they are. Neighbouring postcodes and opposite ends
+of the country come out equally far apart, so the column offers a distance-based
+method nothing to measure closeness with.
 
 ---
 
@@ -1178,6 +1320,14 @@ customers**. Most codes have only 2, 3, 4 or 5 customers; on average
 $2{,}000 / 493 \simeq 4.1$. This prepares the target-encoding problem: computing "the
 churn rate of this zip code" from four customers makes each customer's own label a
 quarter of the number assigned to them.
+
+### Question — how do we know `zip_code` carries nothing?
+
+From the generator, and only from it: `churn_data.py` draws the zip codes without
+looking at churn, and churn is computed without looking at the zip codes. No check
+in notebook 1 shows it — its correlation matrix holds only the numeric columns — and
+that is the honest situation on a real dataset too: an empty categorical column and
+a useful one look alike until a model is tested on data it was not built from.
 
 ### Question — about 100 codes with 4 customers?
 
@@ -1267,6 +1417,22 @@ results; the outer `Pipeline` passes them to the classifier. One call,
 the classifier, in the right order and **on the training data only**. This is not
 just tidier code: it makes the methodology correct by construction.
 
+### Question — why both objects?
+
+They do different jobs. `ColumnTransformer` sends each group of columns through
+its own preparation, numeric and categorical, and joins the results side by side.
+`Pipeline` puts steps one after another, so the joined result flows into the
+classifier and one `fit` call fits everything in order. Without the first you could
+not treat the two kinds of column differently; without the second the
+preparation and the classifier would be fitted separately, and nothing would stop
+one of them from seeing the test rows.
+
+**A predictable mistake.** "Anything inside a `Pipeline` is safe from leakage." It
+is reasonable: the lesson presents the pipeline as the safeguard. But it only
+protects what it fits. A feature computed on the whole dataset *before* the data
+reaches the pipeline, like the leaky target encoding of slide 47, arrives already
+contaminated, and the pipeline cannot know.
+
 ---
 
 ## Slide 38 — The code
@@ -1311,6 +1477,12 @@ pragmatic: **where a column may hold extreme values, fill gaps with a statistic 
 resists them.** And the median is learned from the data too: `SimpleImputer` computes
 it on the training rows, inside the pipeline, never once on the whole dataset.
 
+**A predictable mistake.** "A row of zeros in the one-hot columns means the customer
+is in the reference category." It is reasonable: with `drop="first"` that is
+exactly what zeros mean. But `handle_unknown="ignore"` also writes all zeros for a
+category the encoder never saw, so after encoding the two cases look identical. The
+handout calls that a trade, and it is: the encoder cannot tell them apart.
+
 ---
 
 ## Slide 39 — The model, on churn
@@ -1318,8 +1490,16 @@ it on the training rows, inside the pipeline, never once on the whole dataset.
 Baseline accuracy 0.806, model accuracy 0.820: a gain of only 0.014. But the area
 under the receiver operating characteristic curve (AUC) is **0.751**. Read it, for
 now, as the probability that the model scores a randomly chosen churner above a
-randomly chosen non-churner: 0.5 is a coin flip, 1 a perfect ranking. Lesson 4
-builds it properly.
+randomly chosen non-churner, a tie counting as half: 0.5 is a coin flip, 1 a perfect
+ranking. Lesson 4 builds it properly.
+
+### Question — how can accuracy be 0.820 and the AUC only 0.751?
+
+They are not on the same scale and do not measure the same thing. Accuracy counts
+correct labels after one threshold, and with 80.6% non-churners it starts at 0.806
+before the model does anything. The AUC ignores any threshold and asks how well the
+scores rank churners above non-churners, where 0.5 is chance. 0.751 is well above its
+own chance level; 0.820 is barely above its own.
 
 A precision on the claim that the AUC is "unaffected by the imbalance": more
 exactly, it does not depend on the share of each class the way accuracy does,
@@ -1329,7 +1509,7 @@ customers are.
 
 <!-- example:begin -->
 
-\Needspace{27\baselineskip}
+\Needspace{28\baselineskip}
 
 ### Worked example — the AUC by counting pairs
 
@@ -1349,7 +1529,8 @@ the five scores, returns the same number.
 
 Two readings follow. A model that ordered the customers at random would get about
 half the pairs right: 0.5. And the majority baseline, which answers "stays" for
-everyone, gives every customer the same score, so it orders no pair at all: its
+everyone, gives every customer the same score, so every pair is a tie, and a tie
+counts as half a pair: its
 AUC is 0.5, although its accuracy on the churn data is 0.806. That is why the AUC
 shows signal that accuracy hides.
 
@@ -1378,22 +1559,43 @@ to useless for the actual business goal. (The counts also reproduce the other
 numbers: 403 customers stayed, so always predicting "stay" scores $403/500 = 0.806$,
 the baseline.)
 
+**A predictable mistake.** "The model misses most churners because its AUC is only
+0.751." It is reasonable: the two numbers sit side by side. But the AUC does not
+depend on any threshold, and the confusion matrix is drawn at one: the default 0.5
+on the predicted probability. The same scores, cut at a lower threshold, would
+catch more churners at the cost of more unnecessary calls. Which threshold to use is
+lesson 4's question.
+
 ---
 
 ## Slide 41 — Feature engineering
 
 The new column is $\text{total\_paid} = \text{monthly\_charges} \times
 \text{tenure\_months}$, on a reasonable hypothesis: what a customer has paid in total
-may say something that the charge and the tenure do not say separately. The AUC goes
-from **0.7514** to **0.7548**, a change of +0.0034, and it would be wrong
-to call it a success: it is tiny.
+may say something that the charge and the tenure do not say separately. It is only
+roughly that: today's charge times the months stayed, as if the charge had never
+changed, since the data holds no billing history. The AUC goes from **0.7514** to
+**0.7548**, a change of +0.0034, and it would be wrong to call it a success: it is
+tiny.
 
-The interesting part comes when `tenure_months` is cleaned first with the domain rule:
-the AUC becomes **0.7439**, and the "gain" changes sign. A tenure of 999 times an
-anomalous charge of 3,344.7 gives about $3.34 \times 10^6$: the new feature had not
-discovered anything about customers' spending, it had **amplified the contamination**.
-Two lessons: feature engineering is a hypothesis, not a guaranteed improvement; and
-the order **clean, then engineer** can be part of the method.
+The interesting part comes when `tenure_months` is clipped first with the domain
+rule, at 0 and 120: the AUC becomes **0.7439**, and the "gain" changes sign. The clip
+changes four rows, the four tenures of 999, all in the training half; the billing
+errors and the original columns enter both models unchanged. A tenure of 999 times
+an ordinary charge already gives a `total_paid` no real customer could have.
+
+### Question — did the clip prove the gain came from the errors?
+
+> *The slide says four broken rows were enough to erase the gain. Does that mean
+> the errors caused it?*
+
+Not in that strong sense. One split cannot say *why* two scores differ, and both
+differences, +0.0034 and −0.0075, are within what a different split would produce.
+What the comparison does show is that the gain was fragile: correcting four
+impossible values turned it into a loss, and a gain four broken rows can erase is not
+evidence about what customers paid. Two lessons: feature engineering is a hypothesis,
+not a guaranteed improvement; and a product inherits the errors of both columns, so
+the order **clean, then engineer** is part of the method.
 
 ---
 
@@ -1419,12 +1621,14 @@ for a prediction before it runs.
 
 ![](invisible_leaks.png)
 
-*Three ways to break one rule. None of them raises an error, and all three produce a score that is better than the truth.*
+*Three ways to break one rule. None of them raises an error, and none leaves a test score you can trust: the first and the third inflate it, the second, as Section 9.1 measures, moves it by less than a different split would.*
 
 Three violations of one rule side by side: lesson 1's feature selection before the
 split, and lesson 2's imputation and target encoding before the split. The last two
 are more dangerous because they look like plain data cleaning. The common criterion:
-**no quantity learned from data may use the test set.**
+**no quantity learned from data may use the test set.** What they share is not a
+better-looking score — slide 46 shows a leak that leaves the score where it was —
+but a broken independence between the model and the rows it is graded on.
 
 ---
 
@@ -1551,6 +1755,13 @@ the rest of its group, divided by the size of the group.** In the small case,
 $(1 - 1/3)/4 = 1/6$, exactly the difference found above. The decisive factor is
 $1/n_c$: the smaller the group, the more a row sees of its own label.
 
+**Where the separation comes from.** Inside one category every row gets the same
+leave-in value, churners and stayers alike, so within a category the column cannot
+tell them apart. The pull is measured against what each row *should* have received.
+The separation appears **across** categories: a small category's average is high
+partly because its own churners are in it, so over the whole column churners end up
+on higher values than stayers. The worked example below shows it on four zip codes.
+
 <!-- example:begin -->
 
 \Needspace{31\baselineskip}
@@ -1601,6 +1812,13 @@ rows per category. `zip_code` has 493 categories for 2,000 rows, about 4.1 custo
 each, exactly the danger zone:
 $$\text{high cardinality} \rightarrow \text{small groups} \rightarrow \text{large } 1/n_c \rightarrow \text{strong leakage}.$$
 
+**A predictable mistake.** "A weight of $1/n_c$ means the AUC goes up by $1/n_c$." It
+is reasonable: both are fractions, and the figure puts the leak on a percentage
+scale. But $1/n_c$ is the weight of one label inside its own category's average, a
+statement about one feature value. How much a model's AUC moves depends on how many
+rows sit in small categories and how the model uses the column; the two numbers are
+not on the same scale.
+
 ---
 
 ## Slide 51 — The fix
@@ -1611,6 +1829,19 @@ by **cross-fitting**: it splits the training rows into five parts and encodes ea
 from the statistics of the other four, so $y_i$ is never in the average used for row
 $i$. The aim is the same as leave-one-out, done a group of rows at a time instead of
 recomputing an average for every single row.
+
+### Question — why cross-fit, if the encoder is already inside the pipeline?
+
+Because the two protect different things. Fitting inside the pipeline keeps the
+**test** labels out of the encoder. Cross-fitting keeps each **training** row's own
+label out of that row's own feature, so the model is not trained on a column that
+partly copies the answer. `TargetEncoder` does both in one `fit`.
+
+**A predictable mistake.** "Once the test set is excluded, a plain per-category
+average on the training rows is safe." It is reasonable: excluding the test set is
+the rule the whole lesson repeats. It is safe for the **test score**, but each
+training row still sees $1/n_c$ of its own label, and a flexible model can learn to
+trust that echo. Cross-fitting removes it.
 
 **Smoothing** is a separate idea: for small categories, pull the category's average
 towards the overall average. It reduces noise and overfitting, but **it cannot repair an
@@ -1656,6 +1887,13 @@ edges of bins. But the list is not the point. The question to ask of any preproc
 step is: **when it is fitted, does it compute anything from the rows it is given?** If
 yes, it goes inside the pipeline.
 
+### Question — does `total_paid` have to be learned on the training fold?
+
+No. Multiplying two columns of the same row computes nothing from other rows, so it
+gives the same result wherever it is done. Binning by quantiles is different: the bin
+edges are computed from the rows given to `fit`, so they must come from the training
+rows only.
+
 ---
 
 ## Slide 53 — Notebook 3, live
@@ -1699,6 +1937,12 @@ the numbers will not match the lesson's exactly. As in Exercise 1, what counts i
 methodologically correct workflow and the ability to explain where leakage would occur
 and why, not the best possible score.
 
+### Question — what if my leaky imputer gives a lower AUC?
+
+That is allowed, and it can happen: notebook 3's own leak came out negative in 14 of
+20 splits. A leak is shown by tracing it, which donors came from the test rows, not
+by the score going up. What is assessed is whether you can show the mechanism.
+
 ---
 
 ## Slide 56 — Before the next lesson
@@ -1728,7 +1972,6 @@ reaches the model through a preparation that is consistent and uncontaminated.
 0.014: 0.820 - 0.806, computed in the text
 398 85 403: read off the confusion-matrix figure; no notebook prints the counts
 0.124: 12 / 97, computed in the text
-3.34: 999 x 3,344.7, computed in the text
 73: 94 / 128 as a percentage, computed in the text
 34: 128 - 94, computed in the text
 -->
