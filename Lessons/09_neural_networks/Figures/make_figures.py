@@ -502,6 +502,46 @@ def backprop_by_hand():
     plt.close(fig)
 
 
+def diamond_cells():
+    """Four ReLU units, z = 1 - h1 - h2 - h3 - h4: four cells, a straight side in each,
+    the corners on the units' lines. The worked example of handout section 3.4."""
+    fig, ax = plt.subplots(figsize=(12.5, 7.0))
+    n = 400
+    g = np.linspace(-1.5, 1.5, n)
+    G1, G2 = np.meshgrid(g, g)
+    cell = (G1 > 0).astype(int) + 2 * (G2 > 0)        # which quadrant: which units are on
+    colours = matplotlib.colors.ListedColormap(["#FDD0A2", "#DADAEB", "#C7E9C0", "#9ECAE1"])
+    ax.pcolormesh(G1, G2, cell, cmap=colours, shading="auto")
+    ax.axvline(0, color=GOLD, lw=3, label="the units' lines: x₁ = 0 and x₂ = 0")
+    ax.axhline(0, color=GOLD, lw=3)
+    corners = np.array([[1, 0], [0, 1], [-1, 0], [0, -1], [1, 0]])
+    ax.plot(corners[:, 0], corners[:, 1], color=RUST, lw=3.5,
+            label="the boundary, z = 0: a diamond")
+    ax.plot(corners[:4, 0], corners[:4, 1], "o", color=RUST, ms=10, zorder=5)
+    labels = [((0.98, 1.12), "cell 1: h₁, h₃ on\nz = 1 − x₁ − x₂"),
+              ((-0.98, 1.12), "cell 2: h₂, h₃ on\nz = 1 + x₁ − x₂"),
+              ((-0.98, -1.12), "cell 3: h₂, h₄ on\nz = 1 + x₁ + x₂"),
+              ((0.98, -1.12), "cell 4: h₁, h₄ on\nz = 1 − x₁ + x₂")]
+    for (x, y), text in labels:
+        ax.text(x, y, text, ha="center", va="center", fontsize=15,
+                bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="none", alpha=0.85))
+    ax.annotate("a straight side:\nx₁ + x₂ = 1", xy=(0.5, 0.5), xytext=(1.08, 0.6),
+                fontsize=15, color=RUST, ha="center",
+                arrowprops=dict(arrowstyle="->", color=RUST, lw=1.5))
+    ax.annotate("a corner, on a line", xy=(1, 0), xytext=(1.0, -0.4), fontsize=15,
+                color=RUST, ha="center", arrowprops=dict(arrowstyle="->", color=RUST, lw=1.5))
+    ax.set_xlim(-1.5, 1.5); ax.set_ylim(-1.5, 1.5)
+    ax.set_aspect("equal")
+    ax.set_xlabel("x₁", fontsize=13); ax.set_ylabel("x₂", fontsize=13)
+    ax.set_title("h₁ = max(0, x₁), h₂ = max(0, −x₁), h₃ = max(0, x₂), h₄ = max(0, −x₂)\n"
+                 "z = 1 − h₁ − h₂ − h₃ − h₄: one formula per cell", fontsize=15)
+    ax.legend(loc="center left", bbox_to_anchor=(1.03, 0.5), ncol=1, fontsize=14,
+              frameon=False)
+    fig.tight_layout()
+    fig.savefig(OUT / "diamond_cells.png", dpi=150, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+
+
 def digit_network():
     """The digit network drawn: 64 pixels in, 32 ReLU units, 10 outputs, with its code."""
     from sklearn.datasets import load_digits
@@ -647,9 +687,10 @@ if __name__ == "__main__":
     one_unit_step()
     blame_backwards()
     backprop_by_hand()
+    diamond_cells()
     digit_network()
     dropout_drawn()
     network_timeline()
     print("wrote drift_clouds, two_unit_network, one_neuron, forward_pass_map, "
-          "learning_loop, one_unit_step, blame_backwards, backprop_by_hand, "
+          "learning_loop, one_unit_step, blame_backwards, backprop_by_hand, diamond_cells, "
           "digit_network, dropout_drawn, network_timeline")

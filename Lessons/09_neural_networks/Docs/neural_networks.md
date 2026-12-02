@@ -10,17 +10,17 @@ date: "Lesson 9 · academic year 2026/27 · reading time about 70 minutes"
 | Time | Minutes | Segment | Material |
 |---|---|---|---|
 | 0:00–0:10 | 10 | Exercise 8 discussed; what a network adds; three problems | Slides 2–5 |
-| 0:10–0:30 | 20 | One neuron is one line: the perceptron, the sigmoid, the acceptance test | Slides 6–13 |
-| 0:30–0:51 | 21 | A hidden layer: several lines, combined; why the activation is needed | Slides 14–27 |
-| 0:51–1:12 | 21 | **Notebook 01**, or atoms 1–7 — from one line to a hidden layer | Slide 28 |
-| 1:12–1:24 | 12 | **Break** | Slide 29 |
-| 1:24–1:46 | 22 | How a network learns: the loop, mini-batches, one step by hand, backpropagation by hand | Slides 30–39 |
-| 1:46–2:04 | 18 | A network in Keras on the digits; softmax and two classes; 39 points against 2.8 | Slides 40–52 |
-| 2:04–2:19 | 15 | **Notebook 02**, or atoms 8–12 — a network in Keras | Slide 53 |
-| 2:19–2:39 | 20 | Training in practice: the learning rate, memorising, two remedies, the vanishing gradient, shuffled pixels | Slides 54–65 |
-| 2:39–2:54 | 15 | **Notebook 03**, or atoms 13–17 — training in practice | Slide 66 |
-| 2:54–3:00 | 6 | What to take away; where networks went next; homework | Slides 67–70 |
-| | **180** | **Total** | **70 slides, 3 notebooks** |
+| 0:10–0:29 | 19 | One neuron is one line: the perceptron, the sigmoid, the acceptance test | Slides 6–13 |
+| 0:29–0:51 | 22 | A hidden layer: several lines, combined; why the activation is needed; where the corners come from | Slides 14–28 |
+| 0:51–1:12 | 21 | **Notebook 01**, or atoms 1–7 — from one line to a hidden layer | Slide 29 |
+| 1:12–1:24 | 12 | **Break** | Slide 30 |
+| 1:24–1:46 | 22 | How a network learns: the loop, mini-batches, one step by hand, backpropagation by hand | Slides 31–40 |
+| 1:46–2:04 | 18 | A network in Keras on the digits; softmax and two classes; 39 points against 2.8 | Slides 41–53 |
+| 2:04–2:19 | 15 | **Notebook 02**, or atoms 8–12 — a network in Keras | Slide 54 |
+| 2:19–2:39 | 20 | Training in practice: the learning rate, memorising, two remedies, the vanishing gradient, shuffled pixels | Slides 55–66 |
+| 2:39–2:54 | 15 | **Notebook 03**, or atoms 13–17 — training in practice | Slide 67 |
+| 2:54–3:00 | 6 | What to take away; where networks went next; homework | Slides 68–71 |
+| | **180** | **Total** | **71 slides, 3 notebooks** |
 
 ---
 
@@ -226,7 +226,8 @@ origin, such as $a = 0.32$, $b = 0.47$, where $a + b$ is only 0.79.
 *Left: the sensors as measured, which no line separates. Right: the same
 sensors as the two hidden units see them. Look at where the clouds went: the
 correctable ones onto two segments, one along each axis, the others together
-at the origin, and now one line separates them.*
+at the origin, and now one line separates them: the output unit's line,
+$10h_1 + 10h_2 - 1 = 0$, that is $h_1 + h_2 = 0.1$.*
 
 The cloud centres land at $(1, 0)$ and $(0, 1)$, but the sensors around them do
 not: on the $h_1$ axis, $h_1 = a + b - 1$ still varies with the drifts, so each
@@ -386,8 +387,15 @@ $z = 1 - |x_1| - |x_2|$, and the accepted region $z > 0$ is the diamond
 $|x_1| + |x_2| < 1$, with its corners at $(\pm 1, 0)$ and $(0, \pm 1)$: exactly
 where the boundary crosses the lines $x_1 = 0$ and $x_2 = 0$. One point to
 check: $(0.3, 0.2)$ is in the first cell, $z = 1 - 0.3 - 0.2 = 0.5 > 0$,
-accepted. What it means: four lines, two corners on each of the two lines that
-cross the region, four sides.
+accepted. What it means: four units draw two lines, each line is met twice by
+the boundary, so four corners and four sides.
+
+![](diamond_cells.png)
+
+*The diamond seen from above. Look at the four colours: each is a cell, where
+the same two units are on and $z$ has one formula, written in it; the red
+boundary crosses each cell as one straight side, and turns only at the red
+dots, which sit on the gold lines.*
 
 Notebook 01 counts the lines that cross the region the
 network accepts: four, all within 0.19 of the centre and with negative output
@@ -412,6 +420,11 @@ Training repeats four steps, many times:
 *Training as a loop. Look at the arrow back to step 1: after the weights move,
 every prediction, every error and every blame has to be computed again; only
 the weights carry over from one round to the next.*
+
+Steps 1, 2 and 4 are lesson 3's gradient descent. Step 3 computes the gradient
+as before, but through the layers: a hidden unit's weights do not touch the loss
+directly, so the gradient is carried back layer by layer with the chain rule.
+That is backpropagation, section 4.4, and it is the new part.
 
 One word in the figure needs a definition. A weight's **blame** is how much of
 the error it is responsible for: precisely, its gradient, the rate at which the
@@ -648,7 +661,12 @@ hidden layers, Keras counts every layer with weights, the output layer
 included. `keras.Input` is not a layer of units; it only says that 64 numbers
 come in. Keras is the
 interface; underneath it **TensorFlow** does the arithmetic and computes the
-gradients (notebook 02 has one cell in plain TensorFlow). `compile` chooses the
+gradients (notebook 02 has one cell in plain TensorFlow). Keras 3 can run on
+three such engines, TensorFlow, JAX or PyTorch; this course uses TensorFlow.
+Python itself only orchestrates: the heavy arithmetic runs in compiled code (C,
+C++, CUDA on a graphics card) inside NumPy and TensorFlow, which is why the code
+writes `D @ W1`, one operation on a whole matrix, rather than a Python loop over
+the examples. `compile` chooses the
 loss, cross-entropy for integer class labels, and the optimiser. `fit` runs the
 loop of section 4.1, in mini-batches of 32, Keras's default:
 $1{,}077 / 32 = 33.7$, so 34 mini-batches per epoch and

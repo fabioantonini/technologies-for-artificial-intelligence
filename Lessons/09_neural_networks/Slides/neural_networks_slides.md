@@ -59,7 +59,8 @@ best score the data allows, which the next slides set at 0.97, not against 1.
 - A line, axis-parallel boxes, a kernel's curves: all on the original
   features
 - A neural network also learns **new features**: its hidden units
-- The inner layers of units are the **hidden layers**
+- A **layer**: units side by side, each with its own weighted sum of
+  the same inputs; the inner ones are **hidden layers**
 
 ::: notes
 This is the one-sentence thesis of the lesson, and it is worth saying slowly,
@@ -119,7 +120,7 @@ are read as percentages and the difference of two percentages sounds like one;
 but "2.8%" would mean 2.8% of the score, which is not what was measured.
 :::
 
-# The perceptron, and a unit you already have
+# The perceptron, and the unit you already know: logistic regression
 
 - The **perceptron** (Rosenblatt, 1958): output 1 if the weighted sum plus
   a bias is positive, else 0
@@ -466,7 +467,8 @@ uncorrectable clouds have been stacked on top of each other at the origin,
 where both units are off. Notebook 01 counts it: of the 400 correctable
 sensors, 199 land on the h₁ axis, 199 on the h₂ axis and 2 at the origin; of
 the 400 others, 397 at the origin. In the right-hand panel a single line
-separates them easily.
+separates them easily: the output unit's line, where ŷ = 0.5, that is
+10h₁ + 10h₂ − 1 = 0, or h₁ + h₂ = 0.1.
 
 A predictable slip: "the clouds become two points". The cloud centres do; the
 sensors spread along the two axes, and the line still separates them.
@@ -732,6 +734,36 @@ the output unit.
 Handout section 3.4.
 :::
 
+# A diamond: corners on the lines
+
+![](diamond_cells.png)
+
+::: notes
+The same mechanism as the previous slide, on the smallest case that can be
+checked by hand. Four ReLU units on two inputs: h₁ = max(0, x₁),
+h₂ = max(0, −x₁), h₃ = max(0, x₂), h₄ = max(0, −x₂); the output's sum is
+z = 1 − h₁ − h₂ − h₃ − h₄. The units' lines are x₁ = 0 and x₂ = 0, the gold
+lines, and they cut the plane into four cells, the four colours.
+
+Point at cell 1, top right. There h₁ = x₁ and h₃ = x₂ are on, the other two are
+0, so z = 1 − x₁ − x₂: one linear formula for the whole cell. Read z as a height
+and it is a flat, tilted plane; the boundary is where z = 0, and a tilted plane
+crosses height 0 along a straight line: x₁ + x₂ = 1, a straight side. Each cell
+has its own formula, written in the figure, so each cell holds one straight
+side.
+
+Now point at a red dot. Crossing a gold line switches a unit on or off, z changes
+formula, and the boundary changes direction: a corner, and it sits on the line.
+Two lines cross the region, each met twice, so four corners: a diamond,
+|x₁| + |x₂| < 1. One point to check aloud: (0.3, 0.2) is in cell 1,
+z = 1 − 0.3 − 0.2 = 0.5 > 0, accepted.
+
+Go back to the previous slide with this picture in mind: eight lines, four of
+them crossing the region, two corners each, eight corners. The rule is two
+corners for each line that crosses the region, not one side per unit.
+Handout section 3.4.
+:::
+
 # Notebook 1, live
 
 | section, and its slides | you call (→ the number to come back with) |
@@ -741,7 +773,7 @@ Handout section 3.4.
 | one unit by hand, 7-9 | NumPy only → ŷ = 0.8808 at (1, 1) |
 | drift, hand-built network, 14-22 | NumPy only, the two-unit network → 0.9938 |
 | training finds the weights, 23-24 | `MLPClassifier`, 20 runs per size → 6 of 20 at two units |
-| widths and hidden lines, 25-27 | `MLPClassifier`, then `coefs_[0]` → 0.9445 at eight units |
+| widths and hidden lines, 25-28 | `MLPClassifier`, then `coefs_[0]` → 0.9445 at eight units |
 | what it was worth, 25 | 0.9445 − 0.5507 → 39.4 points |
 | **or atoms 1-7** | `Notebooks/atoms.ipynb` |
 
@@ -789,7 +821,10 @@ every error and every blame has to be computed again. Only the weights carry
 over from one round to the next.
 
 Ask the room which of the four steps they have already seen in this course.
-Steps 1, 2 and 4 are lesson 3's gradient descent; only step 3 is new.
+Steps 1, 2 and 4 are lesson 3's gradient descent. Step 3 computes the
+gradient as before, but through the layers: a hidden unit's weights do not
+touch the loss directly, so the gradient is carried back layer by layer with
+the chain rule. That is backpropagation, the new part.
 Handout section 4.1.
 
 A predictable slip: "backpropagation updates the weights". It computes the
@@ -876,7 +911,7 @@ do not do it on the board.
 Which weights is this formula about? Those of one sigmoid unit: logistic
 regression, or the output unit of a network, whose weights are W² and whose
 inputs xⱼ are the hidden activations aⱼ. Every weight of a network has a
-blame, the weights of W¹ too; how theirs is found is slides 35 to 38.
+blame, the weights of W¹ too; how theirs is found is slides 36 to 39.
 
 A predictable slip: "ŷ − y is every weight's blame". It is the blame of z, the
 output; each weight multiplies it by its own input.
@@ -898,7 +933,7 @@ move? Not at all, because the blame is zero. Handout sections 4.2 and 4.3.
 One step, every number shown: forward in blue, blame in rust. The unit is the
 one from slide 9, weights 1 and 2, bias minus 1. It sees the point (1, 1),
 whose true label is 0. The unit and the point are slide 9's, not the sensors:
-the sensors come back in slides 36 to 38.
+the sensors come back in slides 37 to 39.
 
 The last rows of the figure apply the rule new = old − α × blame to each
 parameter in turn: 1 − 0.5 × 0.881, 2 − 0.5 × 0.881, −1 − 0.5 × 0.881.
@@ -1037,7 +1072,7 @@ the top of the right-hand side:
 ∂L/∂w = ∂L/∂z × ∂z/∂h₁ × ∂h₁/∂z₁ × ∂z₁/∂w.
 
 Read each factor off a formula the room has already seen. ∂L/∂z = ŷ − y =
-0.953, the result of slide 32. ∂z/∂h₁ = 10, because z = 10h₁ + 10h₂ − 1.
+0.953, the result of slide 33. ∂z/∂h₁ = 10, because z = 10h₁ + 10h₂ − 1.
 ∂h₁/∂z₁ = 1, because the ReLU is on; it would be 0 if the unit were off.
 ∂z₁/∂w = a = 1.5, because z₁ = w·a + 1·b − 1. The product,
 0.953 × 10 × 1 × 1.5, is 14.29.
@@ -1056,7 +1091,7 @@ Handout section 4.4, worked example.
 
 # One step on the same sensor
 
-- Slide 37's blames, α = 0.01: new = old − α × blame
+- Slide 38's blames, α = 0.01: new = old − α × blame
 - Unit 1: 1 − 0.01 × 14.29 = 0.857, 1 − 0.01 × (−0.95) = 1.0095,
   −1 − 0.01 × 9.53 = −1.095
 - Output: 10 − 0.01 × 0.381 = 9.996; unit 2 stays
@@ -1086,7 +1121,7 @@ prints the same blames and the same 0.471. Handout section 4.4, worked example.
 - A weight's blame = the chain rule along its path:
   (ŷ − y) × weights × ReLU slopes × its input
 - Computed from the output back, so each shared factor is computed
-  once (9.53, slide 37)
+  once (9.53, slide 38)
 - Cost: every blame for about the work of one more forward pass
 - Nudging one weight at a time: one forward pass per weight, 33 for
   the 8-unit sensor network
@@ -1094,7 +1129,7 @@ prints the same blames and the same 0.471. Handout section 4.4, worked example.
 
 ::: notes
 The name sounds technical; the idea is the chain rule of calculus, applied one
-layer at a time, starting from the output. The first bullet is slide 37 said
+layer at a time, starting from the output. The first bullet is slide 38 said
 in general: along a weight's path to the loss, the factors are the output's
 ŷ − y, the weights crossed on the way back, the slope of each activation
 crossed, and the input the weight carried.
@@ -1146,7 +1181,7 @@ MNIST collection. These are far coarser, and the coarseness is part of why some
 are misread.
 
 Ask the room: a linear model gives each pixel one weight per digit. How well
-do you expect that to do here? Keep the guesses for slide 50. Handout section
+do you expect that to do here? Keep the guesses for slide 51. Handout section
 5.1.
 :::
 
@@ -1197,7 +1232,14 @@ numbers come in.
 Keras is the library students
 write; underneath it, TensorFlow, Google's
 library, does the arithmetic and computes the gradients. Notebook 02 has one
-cell in plain TensorFlow that shows the gradient being computed.
+cell in plain TensorFlow that shows the gradient being computed. Keras 3 can
+run on three such engines, TensorFlow, JAX or PyTorch; this course uses
+TensorFlow.
+
+If someone asks whether Python is too slow for this: Python only orchestrates.
+The heavy arithmetic runs in compiled code (C, C++, CUDA on a graphics card)
+inside NumPy, TensorFlow and PyTorch. That is why the code writes D @ W1, one
+operation on the whole matrix, rather than a Python loop over the sensors.
 
 compile chooses the loss, cross-entropy for integer class labels, and the
 optimiser. Adam is gradient descent with two additions, made weight by weight.
@@ -1207,7 +1249,7 @@ adaptive step: each weight's step is divided by the recent size of its own
 gradient, so a weight whose blame has been large or jumpy takes shorter
 steps, and one whose blame has been small and steady takes longer ones. That
 is why Adam works at a learning rate of 0.001 with no tuning here. fit runs
-the loop of slide 30 for 60 epochs, in mini-batches of 32, which is Keras's
+the loop of slide 31 for 60 epochs, in mini-batches of 32, which is Keras's
 default size: 1,077 / 32 = 33.7, so 34 mini-batches per epoch and
 60 × 34 = 2,040 steps. The notebook also passes the validation images so that
 both curves are recorded.
@@ -1333,7 +1375,7 @@ mattered? Handout section 5.3.
 
 ::: notes
 Loss and accuracy after every epoch, on the training and the validation
-images, for the network of slide 42, one run.
+images, for the network of slide 43, one run.
 
 Point at the first ten epochs: almost all the learning happens there. After
 the first epoch the network scores 0.2667 on the validation images; after 60
@@ -1384,7 +1426,7 @@ digit. It is the rows that do; some books put the true class on the columns,
 so always read the axis labels first.
 
 Ask the room which confusions they would have predicted from the digit images
-on slide 40. Handout section 5.4.
+on slide 41. Handout section 5.4.
 :::
 
 # Is the hidden layer worth it here?
@@ -1411,7 +1453,7 @@ runs per row, 60 epochs each with Adam. The parameter counts: softmax alone
 has 64 × 10 + 10 = 650; one hidden layer of 64 has 64 × 64 + 64 = 4,160, plus
 64 × 10 + 10 = 650, which is 4,810.
 
-Compare with the guesses from slide 40. The linear model already scores
+Compare with the guesses from slide 41. The linear model already scores
 0.9324. The hidden layer of 32 adds 2.8 points. Doubling it to 64 adds almost
 nothing, far less than the run-to-run standard deviation, so the 32 and 64
 rows cannot be ranked.
@@ -1421,7 +1463,7 @@ but on the sensors going from four units to eight is what made training
 reliable (slide 25). The right width depends on the problem, and it is chosen
 the way this table chooses it: by comparing on validation data.
 
-The single run of slide 48 scored 0.9639; this table averages three runs, and
+The single run of slide 49 scored 0.9639; this table averages three runs, and
 that is the number to quote. Handout section 5.5.
 :::
 
@@ -1496,10 +1538,10 @@ Handout section 5.5.
 
 | section, and its slides | you call (→ the number to come back with) |
 |---|---|
-| digits, building, training, 40-42, 48 | `train_test_split`, `keras.Sequential`, `keras.Input`, `layers.Dense`, `Adam`, `fit` → 2,410 parameters, 0.9639 |
-| what fit does inside, 35-38 | `tf.GradientTape` → blame 14.29, ŷ 0.4712 |
-| softmax, confusion, 43-49 | `model.predict`, `confusion_matrix` → 13 of 360 wrong |
-| worth it?, 50-52 | the baseline, three architectures, the sensors again → 0.1028, 0.9324, 0.9602; 39.4 and 2.8 points |
+| digits, building, training, 41-43, 49 | `train_test_split`, `keras.Sequential`, `keras.Input`, `layers.Dense`, `Adam`, `fit` → 2,410 parameters, 0.9639 |
+| what fit does inside, 36-39 | `tf.GradientTape` → blame 14.29, ŷ 0.4712 |
+| softmax, confusion, 44-50 | `model.predict`, `confusion_matrix` → 13 of 360 wrong |
+| worth it?, 51-53 | the baseline, three architectures, the sensors again → 0.1028, 0.9324, 0.9602; 39.4 and 2.8 points |
 | **or atoms 8-12** | `Notebooks/atoms.ipynb` |
 
 ::: notes
@@ -1511,7 +1553,7 @@ Have them read the model summary in section 3 and check the parameter count by
 hand before moving on: 2,080 plus 330.
 
 The short TensorFlow cell at the end of section 3 repeats the backward sweep
-of slides 36-38 with tf.GradientTape: worth two minutes, because it shows the
+of slides 37-39 with tf.GradientTape: worth two minutes, because it shows the
 library producing the numbers the room computed by hand.
 
 If time runs short, keep section 4: printing the probabilities for one image
@@ -1527,7 +1569,7 @@ deviation.
 ![](learning_rate_regimes.png)
 
 ::: notes
-Say what changes from slide 42 first. Notebook 03 uses a slightly larger
+Say what changes from slide 43 first. Notebook 03 uses a slightly larger
 network, two hidden layers of 64, and trains it with plain stochastic gradient
 descent (SGD), not Adam: SGD is lesson 3's update, applied per mini-batch,
 with one α for every weight, so the learning rate alone decides how long each
@@ -1555,7 +1597,7 @@ At 0.5, notice the spike at epoch 8: one step too long, from which the network
 recovers within two epochs. Even there, 10 of the 64 first-layer units ended
 dead, which costs a little capacity and nothing more.
 
-A predictable slip: "0.001 is too small a learning rate". Slide 42 trains with
+A predictable slip: "0.001 is too small a learning rate". Slide 43 trains with
 Adam at 0.001 and it works. The difference is the optimiser: here it is plain
 SGD, the same step length for every weight; Adam adapts each weight's step,
 so learning rates do not carry over from one optimiser to another.
@@ -1566,7 +1608,7 @@ Handout section 6.1.
 
 - α = 0.001, 60 epochs: training 0.4689, validation 0.4806
 - Low on both sets usually means a model too simple
-- But the loss is still falling at epoch 60 (slide 54): not finished
+- But the loss is still falling at epoch 60 (slide 55): not finished
 - The same network at α = 0.5: **0.9722**
 - First try rates ten times apart: 0.001, 0.01, 0.1, 1
 - In code: `keras.optimizers.SGD(0.5)`
@@ -1675,7 +1717,7 @@ Early stopping watches the validation loss after every epoch. When it has not
 improved for a set number of epochs, 25 here, training stops and the weights
 from the best epoch are put back. Why wait 25 epochs rather than stop at the
 first rise: the curve is noisy, and a rise can be one bad step from which the
-network recovers, like the spike at epoch 8 on slide 54. Why put the weights
+network recovers, like the spike at epoch 8 on slide 55. Why put the weights
 back: when it stops, the network is 25 epochs past its best, already a little
 worse. It needs a validation set, which is lesson 5's discipline again.
 
@@ -1783,13 +1825,13 @@ itself the slope is undefined, and libraries use 0).
 
 Does an off unit learn nothing? From that example, nothing: its slope is 0.
 But whether it is on depends on the example, and it learns from the examples
-on its side of its line, as unit 1 did in the backward sweep of slide 37. The
+on its side of its line, as unit 1 did in the backward sweep of slide 38. The
 real risk is a unit that is off for every example: it never receives blame
 again, and is "dead", as most units were at the learning rate of 2.0 on
-slide 54. A common fix is the leaky ReLU, which keeps a small slope, such as
+slide 55. A common fix is the leaky ReLU, which keeps a small slope, such as
 0.01, for negative z, so even a unit that is off receives a little blame.
 
-Remind the room of slide 39: the backward sweep multiplies the blame by the
+Remind the room of slide 40: the backward sweep multiplies the blame by the
 activation's slope at every layer. Ask: what happens to a number multiplied by
 at most one quarter, six times over? Handout section 6.4.
 :::
@@ -1813,11 +1855,11 @@ problem? Not in the data, not in the size: in the slope. Handout section 6.4.
 Say the condition: this is one experiment, plain SGD at 0.1 for 80 epochs.
 Better starting weights or another optimiser can rescue a sigmoid network:
 Adam, for example, divides each weight's step by the recent size of its
-gradient (slide 42), so it takes longer steps where the blame is small. The
+gradient (slide 43), so it takes longer steps where the blame is small. The
 ReLU removes the cause.
 
 A predictable slip: "the sigmoid network started badly; with another seed it
-would learn". It is natural after slide 54, where the dead units at α = 2.0
+would learn". It is natural after slide 55, where the dead units at α = 2.0
 came from the first, too-long steps. Here the cause does not depend on the
 start: the next slide shows that every layer multiplies the blame by a slope
 of at most 1/4, whatever the seed.
@@ -1825,7 +1867,7 @@ of at most 1/4, whatever the seed.
 
 # The vanishing gradient
 
-- Each layer multiplies the blame by its **slope** (slide 39):
+- Each layer multiplies the blame by its **slope** (slide 40):
   sigmoid at most 1/4, active ReLU 1
 - Six sigmoid layers: at most 0.25⁶ = 1/4096 of the blame
   gets through, the **vanishing gradient**
@@ -1857,12 +1899,12 @@ Another predictable slip: the ReLU's slope is 1, so a ReLU network can never hav
 vanishing gradient. It removes one cause, the repeated small slope. For each
 example a ReLU either passes the blame whole, when it is on, or stops it, when
 it is off; it never shortens it a little at every layer. What remains are
-units off for every example, dead, as on slide 54, and the weights, which
+units off for every example, dead, as on slide 55, and the weights, which
 multiply the blame too.
 
 This is why deep networks use the ReLU. The scores are validation accuracy on
 the 360 validation digits after 80 epochs. The ReLU's 0.9611 equals the
-one-layer-of-64 row of slide 50 by coincidence: both are 346 of the 360
+one-layer-of-64 row of slide 51 by coincidence: both are 346 of the 360
 images.
 
 A historical note: Sepp Hochreiter analysed the vanishing gradient in his 1991
@@ -1889,7 +1931,7 @@ Be precise about the experiment before asking: one shuffle, the same for all
 images. It is not the network trained on the original images, applied to
 shuffled ones; that one would collapse.
 
-Ask the room to predict what the one-hidden-layer network of slide 42, trained
+Ask the room to predict what the one-hidden-layer network of slide 43, trained
 again on the shuffled images, will score. Most will expect it to collapse, and that is a
 reasonable expectation: people read digits through their shapes. Handout
 section 6.5.
@@ -1897,7 +1939,7 @@ section 6.5.
 
 # Nothing notices
 
-- Hidden layer of 32, 3 runs: **0.9602** (slide 50), **0.9630** shuffled
+- Hidden layer of 32, 3 runs: **0.9602** (slide 51), **0.9630** shuffled
 - 0.0028 apart, inside the standard deviations 0.0052 and 0.0035
 - A dense layer has no built-in notion of which pixel is next to which
 - **Permute the pixels consistently and nothing here notices.**
@@ -1926,11 +1968,11 @@ Handout section 6.5.
 
 | section, and its slides | you call (→ the number to come back with) |
 |---|---|
-| the learning rate, 54-55 | `keras.optimizers.SGD` at three rates → 0.9722 at α = 0.5 |
-| memorising, 56-57 | two `Dense` layers of 512 on 300 digits → validation loss lowest at epoch 13 |
-| two remedies, 58-60 | `EarlyStopping`, `Dropout(0.4)`, 3 runs each → 0.9426, 0.9463, 0.9481 |
-| sigmoid against ReLU, 61-63 | six `Dense` layers of 32 → 0.1000 against 0.9611 |
-| shuffled pixels, 64-65 | one fixed permutation of the 64 pixels → 0.9602 against 0.9630 |
+| the learning rate, 55-56 | `keras.optimizers.SGD` at three rates → 0.9722 at α = 0.5 |
+| memorising, 57-58 | two `Dense` layers of 512 on 300 digits → validation loss lowest at epoch 13 |
+| two remedies, 59-61 | `EarlyStopping`, `Dropout(0.4)`, 3 runs each → 0.9426, 0.9463, 0.9481 |
+| sigmoid against ReLU, 62-64 | six `Dense` layers of 32 → 0.1000 against 0.9611 |
+| shuffled pixels, 65-66 | one fixed permutation of the 64 pixels → 0.9602 against 0.9630 |
 | **or atoms 13-17** | `Notebooks/atoms.ipynb` |
 
 ::: notes

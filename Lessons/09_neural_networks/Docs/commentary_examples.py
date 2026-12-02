@@ -54,8 +54,8 @@ nothing alike: the line runs through every point whose weighted sum is zero.
 """
 
 
-# --------------------------------------------------------------- slide 27
-@example(27)
+# --------------------------------------------------------------- slide 28
+@example(28)
 def diamond_from_four_units():
     relu = lambda v: max(0.0, v)
     def z(x1, x2):
@@ -94,8 +94,8 @@ region $z > 0$ is a diamond with its corners at $(\\pm 1, 0)$ and $(0, \\pm 1)$,
 exactly where the boundary crosses the units' lines.
 """
 
-# --------------------------------------------------------------- slide 34
-@example(34)
+# --------------------------------------------------------------- slide 35
+@example(35)
 def one_step_with_a_zero_input():
     w1, w2, b, x1, x2, y, alpha = 1.0, 2.0, -1.0, 0.0, 1.0, 0, 0.5
     z = w1 * x1 + w2 * x2 + b
@@ -124,8 +124,8 @@ from $x_1$ has not moved: its input was 0.
 """
 
 
-# --------------------------------------------------------------- slide 35
-@example(35)
+# --------------------------------------------------------------- slide 36
+@example(36)
 def a_mini_batch_of_two():
     w1, w2, b, alpha = 1.0, 2.0, -1.0, 0.5
     pts = ((1.0, 1.0), (0.0, 1.0))
@@ -160,8 +160,8 @@ moves half as far as with $(1, 1)$ alone: the second point carried $x_1 = 0$ and
 it no blame.
 """
 
-# --------------------------------------------------------------- slide 44
-@example(44)
+# --------------------------------------------------------------- slide 45
+@example(45)
 def softmax_three_scores():
     z = (1.0, 1.0, 0.0)
     e = [math.exp(v) for v in z]
