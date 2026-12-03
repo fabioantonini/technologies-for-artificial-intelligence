@@ -71,6 +71,10 @@ to a separate course in the programme. [`Course/BRIDGE.md`](Course/BRIDGE.md) is
 reading for students going on to it: what this course leaves them holding, and what
 it turns into there.
 
+[`Course/COURSE_TAKEAWAYS.md`](Course/COURSE_TAKEAWAYS.md) folds the course into one document:
+the ideas that run through every lesson, each lesson in a few lines, and questions you
+may be asked at a job interview, with short answers.
+
 ---
 
 ## For instructors
