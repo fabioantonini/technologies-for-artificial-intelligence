@@ -80,6 +80,9 @@ this one number being inside, on, or outside $(-1, 1)$. → § 4.3
 therefore where descent stops converging. With several features the largest curvature
 binds. → § 4.3
 
+**Hessian.** The matrix of second derivatives of the cost; for least squares it is fixed by
+the design matrix alone. Its eigenvalues are the curvatures of the bowl in each direction. → § 4.4
+
 **Condition number.** The ratio of the steepest curvature to the shallowest: how
 stretched the valley is, and near enough what sets the number of iterations you
 will need. The curvatures are the eigenvalues of $X^\top X$, so it equals

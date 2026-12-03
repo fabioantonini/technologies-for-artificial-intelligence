@@ -42,6 +42,10 @@ the data changes the tree's shape. The strongest split survives resampling; the
 weaker ones, which are most of the tree, do not. → § 4
 
 
+**Sampling without replacement.** Drawing rows so that none can appear twice, like dealing
+cards without putting them back; the way the lesson draws two training sets to show a tree's
+instability, unlike the bootstrap. → § 4
+
 ## Averaging trees
 
 **Bootstrap sample.** $m$ rows drawn with replacement from $m$ rows, so some appear

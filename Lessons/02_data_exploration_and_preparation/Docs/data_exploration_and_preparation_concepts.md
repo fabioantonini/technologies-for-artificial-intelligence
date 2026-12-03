@@ -21,6 +21,10 @@ looking that shapes choices is done on the training part. → § 2
 column tells you it is above average on another. Unit-free, symmetric, and blind
 to any relationship that is not a straight line. → § 2
 
+**Covariance.** For two columns, the average product of how far each row sits from each
+column's mean; positive when they rise together. Correlation is covariance rescaled by the
+two spreads. → § 3.2
+
 **Redundancy between features.** Two columns correlated near 1 are nearly one
 column entered twice: the model gets two coefficients and almost nothing to
 decide between them, so they swing between fits. → § 2
@@ -141,6 +145,9 @@ linear model follow a non-monotonic relationship piecewise. → § 7
 **Pipeline.** An object that fits every preprocessing step inside the same call
 that fits the model, so no step can see held-out rows. → § 8.2
 
+**Confusion matrix.** A table counting predictions against truth, one cell per
+combination; it shows what an accuracy or an area under the curve averages away. → § 8.2
+
 **`ColumnTransformer`.** Applies a different sub-pipeline to each named group of
 columns and concatenates the results. → § 8.2
 
@@ -150,6 +157,9 @@ whole dataset, so a rare class cannot land unevenly by chance. → § 8.2
 **Data leakage in preprocessing.** Any step that learns from data — a mean, a set
 of neighbours, a per-category average — estimated using rows that later serve as
 test data. → § 9.1
+
+**Hyperparameter.** A setting chosen around a model rather than fitted inside it, such as
+a penalty or a number of neighbours. Choosing it on the test rows is leakage too. → § 9.3
 
 **Cross-fitting.** Computing each training row's encoded value from the *other*
 folds, so a row's own label never votes on its own feature. The repair for target

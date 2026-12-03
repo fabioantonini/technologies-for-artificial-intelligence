@@ -19,9 +19,15 @@ choice when you can recognise the answer but cannot articulate it. → § 2
 **Input and output space.** The set of things you observe and the set of answers
 you want, written $\mathcal{X}$ and $\mathcal{Y}$. → § 2.1
 
+**Design matrix.** The table of inputs with one row per example and one column per
+feature, written $X$; the shape a scikit-learn model expects. → § 2.1
+
 **Loss function.** $L(\hat{y}, y)$: the cost of answering $\hat{y}$ when the truth
 is $y$. Where you state what counts as a bad mistake, before any model exists.
 → § 2.1
+
+**Zero-one loss.** The simplest loss for a classifier: nothing for a right answer, one
+for a wrong one. Its empirical risk is the error rate, so accuracy is one minus it. → § 2.1
 
 **Expected risk.** The average loss over all data the world might produce,
 including data that does not exist yet. The quantity we want small, and the one
@@ -87,6 +93,14 @@ answer is a category, regression when it is continuous. → § 5.1
 lower-dimensional description, unusual points. There is still a loss; what is
 missing is something to check the answer against. → § 5.2
 
+**Within-cluster sum of squares (WCSS).** What k-means minimises: the total squared
+distance from each point to the centre of its group, an empirical risk measured against the
+model's own summary rather than a label. → § 5.2
+
+**Adjusted Rand index (ARI).** How well found groups agree with known labels, corrected so
+that random groups score zero and perfect agreement scores one. Only available when the
+labels exist, as in a demonstration. → § 5.2
+
 **Self-supervised learning.** Part of the input is treated as the answer: a real
 measurement, hidden and recovered from the rest, that nobody asked to predict. The
 supervision is free because the answer was already there. An intuition here; the
@@ -119,6 +133,10 @@ systematic. Worth more than another decimal place of accuracy. → § 6
 **Data leakage.** Information from the test set reaching the training procedure —
 through a scaler, a feature selection, or a column recorded after the outcome. No
 error is raised. → § 7
+
+**True and false positives and negatives.** The four counts behind every classification
+metric: flagged and right (TP), flagged and wrong (FP), missed (FN), correctly left alone
+(TN). Which class is "positive" is a choice: the one that matters. → § 7
 
 **Class imbalance.** When the interesting class is rare, accuracy measures the
 class you are not interested in. → § 7

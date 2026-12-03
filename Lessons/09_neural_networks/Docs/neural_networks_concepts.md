@@ -82,6 +82,9 @@ move every weight against its blame, repeat. → § 4.1
 **Mini-batch.** A small random group of training examples used for one step of
 training. → § 4.1
 
+**Stochastic gradient descent (SGD).** Lesson 3's update applied to one mini-batch at a
+time, with one learning rate for every weight, so the learning rate alone sets each step. → § 6.1
+
 **Epoch.** One pass through all the mini-batches, so through every training example
 once. → § 4.1
 
