@@ -74,6 +74,9 @@ it turns into there.
 [`Course/COURSE_TAKEAWAYS.md`](Course/COURSE_TAKEAWAYS.md) folds the course into one document:
 the ideas that run through every lesson, each lesson in a few lines, and questions you
 may be asked at a job interview, with short answers.
+[`Course/MATHEMATICAL_TOOLKIT.md`](Course/MATHEMATICAL_TOOLKIT.md) gathers every
+mathematical tool the lessons use — linear algebra, calculus, probability, statistics —
+each with a worked example and a pointer to the handout sections that need it.
 
 ---
 

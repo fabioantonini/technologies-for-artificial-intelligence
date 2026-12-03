@@ -351,6 +351,8 @@ than training from scratch. *(Lesson 10)*
 ## 4. Where to go next
 
 - `Course/BRIDGE.md` — what this course leaves you holding for the next one.
+- `Course/MATHEMATICAL_TOOLKIT.md` — every mathematical tool the lessons use, each with
+  a worked example and a pointer to where it is used.
 - `Course/BIBLIOGRAPHY.md` — the books that explain the same material in another
   voice.
 - Each lesson's `Docs/` — the handout for the derivations, the concepts index for the

@@ -818,7 +818,8 @@ disc around the design point and faulty ones the ring around it. On a ring, a
 pump whose vibration is far from the design point must have a pressure close to
 it, or it would fall outside the ring. That is a strong dependence, but a
 symmetric one — far-out vibration goes with central pressure on both sides —
-so the straight-line summary averages it to zero.
+so the straight-line summary averages it to zero. (The formula for Pearson correlation,
+worked by hand, is in section 4.2 of `Course/MATHEMATICAL_TOOLKIT.md`.)
 
 Concretely, by the rule that generated the data and leaving the flipped labels
 aside: a healthy pump at 42 Hz can have any pressure from 5.15 to 6.05 bar,
