@@ -97,14 +97,14 @@ moves from "make it run" to "make it true".
 # How you will be assessed
 
 - **Weekly exercises**: set each Friday, discussed the next. Never collected
-- **Exam**: **one of the ten is drawn**, and you talk through your own notebook
-- No written paper, no project. Keep all ten
+- **Exam**: **one of the exercises set is drawn**, and you talk through your own notebook
+- No written paper, no project. Keep every one
 
 ::: notes
 Set expectations now, and be explicit, because the arrangement is unusual and they
 will assume the ordinary one. Nothing is handed in, nothing comes back with a mark on
 it, and there is no written paper to revise for. Each lesson opens by discussing the
-exercise set the week before; at the exam one of the ten is drawn and they talk
+exercise set the week before; at the exam one of the exercises set is drawn and they talk
 through their own notebook for it.
 
 Say the consequence plainly, because it is the whole design: an exercise they skipped

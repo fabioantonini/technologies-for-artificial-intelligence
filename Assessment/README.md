@@ -1,14 +1,15 @@
 # Assessment
 
-One component, and it is the ten weekly exercises.
+One component, and it is the weekly exercises. In 2026/27 eight are set: exercises 1 to 7
+and 9.
 
 | What | What it tests | When |
 |---|---|---|
 | [**Weekly exercises**](Exercises/) | That you can apply each method soon after meeting it, and can say why you did what you did | Set at the end of each lesson, discussed at the start of the next |
 | [**Exam**](Exam/) | The same thing, out loud, about one of those exercises drawn at random | End of course |
 
-Nothing is collected and nothing is marked week by week. At the exam **one of the ten
-is drawn** and you talk through your own notebook for it, so all ten are worth
+Nothing is collected and nothing is marked week by week. At the exam **one of the exercises set
+is drawn** and you talk through your own notebook for it, so every one is worth
 keeping and none is optional.
 
 ---
@@ -39,8 +40,7 @@ is not.
 You may use libraries freely unless an exercise explicitly asks for a from-scratch
 implementation. You may use AI assistants to help you understand material or debug
 code — but you must be able to explain every line you write. Work you cannot explain
-is treated as work you did not write — and since the exam draws one of the ten
-exercises for you to discuss, that is not a threat but a description of how the
+is treated as work you did not write — and since the exam draws one of the exercises set for you to discuss, that is not a threat but a description of how the
 exercises are assessed.
 
 Cite any source you drew on: datasets, papers, blog posts, code. A short "Sources"

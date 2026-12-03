@@ -5,8 +5,8 @@ lives with its lesson, in `Lessons/NN_topic/Exercises/`.
 
 **Nothing is handed in, and nothing is marked week by week.** The lesson that follows
 opens by discussing the exercise, and that discussion is where the answer comes from.
-They are assessed all the same, once: at the exam, **one of the ten is drawn** and you
-talk through your own notebook for it. So keep all ten.
+They are assessed all the same, once: at the exam, **one of the exercises set is drawn** and you
+talk through your own notebook for it. So keep all of them.
 
 That is the whole reason they are never optional. An exercise you skipped is one you
 may be asked to discuss with nothing to say, and an exercise someone else wrote for

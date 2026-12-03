@@ -2083,7 +2083,7 @@ examinable; the further-reading list in the handout has the sources.
 ::: notes
 Set it explicitly and say out loud when it comes back: the first ten minutes
 of the next lesson. Nothing is collected; we discuss it, and at
-the exam one of the ten exercises is drawn and the student talks through their
+the exam one of the exercises set is drawn and the student talks through their
 own notebook.
 
 The skill assessed is the prediction made before fitting: reading the

@@ -25,7 +25,7 @@ hands, who treated quality as binary and who kept it as an integer regression
 problem. Both are defensible if justified; that was the whole point of Task 1.
 
 Say once, here and only here, why it is worth having done: at the exam one of
-the ten exercises is drawn and they talk through their own notebook for it.
+the exercises set is drawn and they talk through their own notebook for it.
 Then move to today's material.
 :::
 

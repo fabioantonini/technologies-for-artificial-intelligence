@@ -1,15 +1,14 @@
 # Exam
 
-**One of the ten weekly exercises is drawn at random, and you talk through your own
+**One of the weekly exercises set is drawn at random, and you talk through your own
 notebook for it.** That is the whole exam.
 
-**Bring all ten**, on a laptop or printed. An exercise you cannot produce is an
+**Bring every exercise set**, on a laptop or printed. An exercise you cannot produce is an
 exercise you did not do, and you will be sitting in front of it with nothing to say.
 
-**There are three sittings, between January and February 2027.** The exact dates come
-from the degree programme and are not yet published; `Course/SCHEDULE.md` carries them
-as soon as they are. Prepare once — the exercises do not change between sittings, and
-the ten notebooks you bring are the same ten whichever one you take.
+**There are three sittings**, on the dates in `Course/SCHEDULE.md`. Prepare once — the
+exercises do not change between sittings, and the notebooks you bring are the same
+whichever one you take.
 
 ---
 
@@ -49,7 +48,7 @@ those are what the discussion is about.
 
 ## How to prepare
 
-1. **Find all ten notebooks** and check each one runs. Do this in the week before,
+1. **Find every exercise notebook** and check each one runs. Do this in the week before,
    not on the day.
 2. **Read your own markdown cells.** Where a cell says what you did but not why, that
    is the question you will be asked.
@@ -66,7 +65,7 @@ those are what the discussion is about.
 You may use libraries freely unless an exercise asks for a from-scratch
 implementation, and you may use AI assistants to understand material or debug code.
 But **you must be able to explain every line you wrote**. Work you cannot explain is
-treated as work you did not write — and since the exam draws one of the ten for you
+treated as work you did not write — and since the exam draws one of the exercises set for you
 to discuss, that is not a threat but a description of how the exercises are assessed.
 
 Cite any source you drew on: datasets, papers, blog posts, code. A short "Sources"

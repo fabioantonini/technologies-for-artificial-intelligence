@@ -1587,6 +1587,6 @@ still an argument about which inductive bias to encode and what to measure it
 against, so the questions you have practised for ten weeks are the ones that
 transfer.
 
-Thank them, remind them that the exam draws one of the ten exercises and asks them
+Thank them, remind them that the exam draws one of the exercises set and asks them
 to talk through their own notebook, point them to the office hours, and stop.
 :::

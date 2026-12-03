@@ -1165,7 +1165,7 @@ Handout summary.
 
 ::: notes
 Set it explicitly and say when it comes back: the first ten minutes of the next
-lesson. Nothing is collected; at the exam one of the ten exercises
+lesson. Nothing is collected; at the exam one of the exercises set
 is drawn and the student talks through their own notebook.
 
 The exercise gives two account books from one fictional bank. On one, flagging

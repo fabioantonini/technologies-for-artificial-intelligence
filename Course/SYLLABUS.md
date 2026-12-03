@@ -71,13 +71,13 @@ Plus a self-check quiz and an assessed weekly exercise.
 
 ## Assessment
 
-**One of the ten weekly exercises is drawn at random at the exam, and the student
+**One of the weekly exercises set is drawn at random at the exam, and the student
 talks through their own notebook for it.** There is no written paper and no separate
 project; the exercises are the whole assessment.
 
 They are not collected or marked week by week. Each is set at the end of a lesson and
 discussed at the start of the next, and the one drawn at the exam is where the mark
-comes from — so keep all ten notebooks, and treat none of them as optional.
+comes from — so keep every exercise notebook, and treat none of them as optional.
 
 | Criterion | Weight |
 |---|---|

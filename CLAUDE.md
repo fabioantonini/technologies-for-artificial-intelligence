@@ -153,10 +153,11 @@ notebook** worked through live. Three notebooks of substance is a normal lesson.
 **Homework, every time.** Every lesson ends by setting an exercise from
 `Exercises/`, and the next lesson opens by discussing it. Nothing is collected and
 nothing is marked week by week: the exercises are assessed once, at the exam, where
-**one of the ten is drawn and the student talks through their own notebook**. That is
+**one of the exercises set is drawn and the student talks through their own notebook**. That is
 what makes them non-negotiable rather than a marking deadline.
 
-**The ten exercises are the whole assessment.** Settled with the degree programme's
+**The exercises are the whole assessment.** In 2026/27 eight are set (1-7 and 9; lessons 8
+and 10 may not be taught, and the course leader was told). Settled with the degree programme's
 course leader on 12 September 2026: there is no written paper and no final project.
 Everything the course examines, it examines through a student's own exercise
 notebook, which is why each one must ship with its data, be workable in two to three

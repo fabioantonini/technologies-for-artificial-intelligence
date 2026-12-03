@@ -33,8 +33,8 @@ lesson opens with the exercise of the lesson before it in that order.
 
 | Milestone | Date |
 |---|---|
-| Weekly exercises | Set at the end of each lesson, discussed at the start of the next. Exercise 4 is set on 6 November and discussed on 13 November; lesson 5 runs over to 13 November, so exercise 5 is set that day and discussed on 20 November. Nothing is collected: one of the ten is drawn at the exam and you talk through your own notebook. Exercise 10 has no lesson after it, so it is worked for the exam alone. |
-| Exam: one of the ten exercises drawn and discussed | **Friday 22 January, Friday 5 February and Friday 19 February 2027.** |
+| Weekly exercises | Set at the end of each lesson, discussed at the start of the next. Exercise 4 is set on 6 November and discussed on 13 November; lesson 5 runs over to 13 November, so exercise 5 is set that day and discussed on 20 November. Nothing is collected: one of the exercises set is drawn at the exam and you talk through your own notebook. Exercise 10 has no lesson after it, so it is worked for the exam alone. |
+| Exam: one of the exercises set drawn and discussed | **Friday 22 January, Friday 5 February and Friday 19 February 2027.** |
 
 ## Material release policy
 

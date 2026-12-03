@@ -2147,7 +2147,7 @@ convex, so any minimum gradient descent finds is the global one.
 Set it explicitly and say out loud when it comes back: the start of the next
 lesson.
 
-Emphasise which part matters at the exam, where one of the ten exercises is
+Emphasise which part matters at the exam, where one of the exercises set is
 drawn and they talk through their own notebook. The classifier is a few lines
 and everyone will get it. The paragraph defending the threshold choice is where
 the learning is, and it is what they will be asked to defend.

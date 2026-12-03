@@ -155,7 +155,7 @@ $$
 ## Slide 6 — How you will be assessed
 The exam format directly reinforces the course's philosophy.
 
-The weekly exercises are not handed in. At the exam one of the ten notebooks is drawn and the student must discuss **their own work**.
+The weekly exercises are not handed in. At the exam one of the exercise notebooks is drawn and the student must discuss **their own work**.
 
 The interesting consequence is that simply memorising a result becomes difficult. The questions will inevitably be of the kind:
 
@@ -3029,7 +3029,7 @@ Instead it wants to install the **right way of thinking about an ML experiment**
 ### Question — what must be kept for the exam?
 
 For every exercise, a notebook that runs from top to bottom, with its outputs and with the
-reasoning written in it. At the exam one of the ten is drawn, and the questions are about
+reasoning written in it. At the exam one of the exercises set is drawn, and the questions are about
 the choices made in it.
 
 \newpage

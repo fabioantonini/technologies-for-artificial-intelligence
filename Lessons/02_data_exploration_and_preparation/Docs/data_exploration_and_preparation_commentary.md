@@ -55,7 +55,7 @@ quality could be treated as:
 - **regression**, keeping the numerical score.
 
 Both are defensible. What counts is being able to say **why** one was chosen. That
-matters because at the exam one of the ten exercises is drawn and you talk through
+matters because at the exam one of the exercises set is drawn and you talk through
 your own notebook. The course is not teaching a
 sequence of scikit-learn calls; it is teaching the reasoning behind them.
 

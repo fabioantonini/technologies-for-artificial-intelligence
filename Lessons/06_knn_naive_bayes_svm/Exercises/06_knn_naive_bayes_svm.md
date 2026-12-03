@@ -22,7 +22,7 @@ course container. Written answers go in markdown cells beside the evidence for
 them.
 
 Nothing is handed in: the next lesson opens by discussing this exercise, and at the
-exam one of the ten is drawn for you to talk through your own notebook.
+exam one of the exercises set is drawn for you to talk through your own notebook.
 
 ---
 

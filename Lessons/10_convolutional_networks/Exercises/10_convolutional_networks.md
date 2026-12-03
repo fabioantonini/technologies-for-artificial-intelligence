@@ -249,5 +249,5 @@ transfers with the dataset swapped.
 
 Keep one notebook, `exercise10.ipynb`, executed top to bottom, with the prose in
 markdown cells. Nothing is handed in, and no lesson follows to discuss this one:
-it is worked for the exam, where one of the ten exercises is drawn for you to talk
+it is worked for the exam, where one of the exercises set is drawn for you to talk
 through your own notebook.

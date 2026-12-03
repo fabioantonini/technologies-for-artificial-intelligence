@@ -18,7 +18,7 @@ and defend one decision that the data cannot make for you.
 course container. Written answers go in markdown cells beside the evidence for
 them.
 
-Nothing is handed in: it is discussed at the start of the next lesson, and at the exam one of the ten is drawn for you to talk through your
+Nothing is handed in: it is discussed at the start of the next lesson, and at the exam one of the exercises set is drawn for you to talk through your
 own notebook.
 
 ---

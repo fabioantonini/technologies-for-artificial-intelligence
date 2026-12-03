@@ -132,7 +132,7 @@ A single notebook named `exercise01.ipynb` that:
   lives
 
 Nothing is handed in: the next lesson opens by discussing this exercise, and at the
-exam one of the ten is drawn for you to talk through your own notebook.
+exam one of the exercises set is drawn for you to talk through your own notebook.
 
 ---
 
