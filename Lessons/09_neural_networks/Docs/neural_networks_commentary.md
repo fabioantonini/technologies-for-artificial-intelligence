@@ -883,7 +883,8 @@ $0.953 \times 10 \times 1 \times 1.5 = 14.29$.
 
 The other weights into unit 1 share the first three factors, $0.953 \times 10 \times 1 =
 9.53$, and differ only in the last: $9.53 \times (-0.1) = -0.95$ for the weight from $b$,
-$9.53 \times 1 = 9.53$ for the bias. At the output, $0.953 \times h_1 = 0.381$ and
+$9.53 \times 1 = 9.53$ for the bias. The output weight, the 10 from $h_1$, has a shorter
+path, two factors: $\partial L / \partial z \times h_1 = 0.953 \times 0.4 = 0.381$; and
 $0.953 \times h_2 = 0$. Unit 2 is off, its ReLU factor is 0, and from this sensor it
 learns nothing.
 
@@ -984,7 +985,8 @@ of the lesson.
 the gradients. `keras.Sequential` lists the layers: `keras.Input`, the 64 pixels, with no
 weights, then two `layers.Dense`, layers in which every unit sees every input: the
 hidden layer of 32 and the output layer of 10. `compile` chooses the
-loss, cross-entropy for integer class labels, and the optimiser; `fit` runs the loop
+loss, cross-entropy for integer class labels ("sparse": labels 0 to 9 rather than
+one-hot vectors; the loss is the same), and the optimiser; `fit` runs the loop
 of slide 31 for 60 epochs, in mini-batches of 32, Keras's default:
 $1{,}077 / 32 = 33.7$, so 34 mini-batches per epoch and $60 \times 34 = 2{,}040$ steps.
 
@@ -1015,9 +1017,11 @@ make a 34th.
 
 ---
 
-## Slide 44 — Softmax
+## Slide 44 — Softmax: the ten output units' scores zₖ become probabilities
 
-The output layer computes ten numbers per image, one per digit. Softmax exponentiates
+The output layer computes ten numbers per image, one per digit: score $z_k$ is the
+weighted sum of output unit $k$, $z_k = w_{1k}a_1 + \dots + w_{32k}a_{32} + b_k$, with the
+weights in column $k$ of $W^{[2]}$. Softmax exponentiates
 each one, so they are all positive, and divides by their total, so they add up to 1.
 The prediction is the digit with the largest probability. The loss for ten classes is
 still cross-entropy: minus the logarithm of the probability given to the true class.

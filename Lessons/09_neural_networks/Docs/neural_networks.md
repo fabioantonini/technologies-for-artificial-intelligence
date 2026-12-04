@@ -586,8 +586,8 @@ $$\frac{\partial L}{\partial w} = \frac{\partial L}{\partial z} \cdot \frac{\par
 The other weights into unit 1 share the first three factors,
 $0.953 \times 10 \times 1 = 9.53$, and differ only in the last: the weight from
 $b$ gets $9.53 \times (-0.1) = -0.95$, the bias $9.53 \times 1 = 9.53$. The
-output weight's path is one factor shorter: $0.953 \times h_1 = 0.953 \times 0.4
-= 0.381$, and $0.953 \times h_2 = 0$. Unit 2 is off, its ReLU factor is 0, so
+output weight, the 10 from $h_1$, has a shorter path, two factors:
+$\partial L / \partial z \times h_1 = 0.953 \times 0.4 = 0.381$, and $0.953 \times h_2 = 0$. Unit 2 is off, its ReLU factor is 0, so
 none of its weights gets any blame from this sensor.
 
 A step with $\alpha = 0.01$ (small, because the output weight of 10 made the
@@ -667,7 +667,9 @@ Python itself only orchestrates: the heavy arithmetic runs in compiled code (C,
 C++, CUDA on a graphics card) inside NumPy and TensorFlow, which is why the code
 writes `D @ W1`, one operation on a whole matrix, rather than a Python loop over
 the examples. `compile` chooses the
-loss, cross-entropy for integer class labels, and the optimiser. `fit` runs the
+loss, cross-entropy for integer class labels (the "sparse" in
+`sparse_categorical_crossentropy`: labels 0 to 9 rather than one-hot vectors of
+ten numbers; the loss is the same), and the optimiser. `fit` runs the
 loop of section 4.1, in mini-batches of 32, Keras's default:
 $1{,}077 / 32 = 33.7$, so 34 mini-batches per epoch and
 $60 \times 34 = 2{,}040$ steps in 60 epochs.
@@ -693,8 +695,10 @@ layer has $32 \times 10 + 10 = 330$. Total **2,410**, the number Keras prints.
 
 ### 5.3 Softmax: ten scores become ten probabilities
 
-The output layer computes ten numbers per image, one per digit. **Softmax** makes
-them positive and makes them add up to 1:
+The output layer computes ten numbers per image, one per digit: score $z_k$ is
+the weighted sum of output unit $k$, $z_k = \sum_{j=1}^{32} w_{jk} a_j + b_k$, with
+the weights in column $k$ of $W^{[2]}$. **Softmax** makes them positive and makes
+them add up to 1:
 
 $$\mathrm{softmax}(z)_k = \frac{e^{z_k}}{\sum_{j=1}^{10} e^{z_j}}$$
 

@@ -1079,8 +1079,8 @@ Read each factor off a formula the room has already seen. ∂L/∂z = ŷ − y =
 
 The other weights into unit 1 share the first three factors, 0.953 × 10 × 1 =
 9.53, and differ only in the last: −0.1 for the weight from b, so −0.95; 1 for
-the bias, so 9.53. The output weight's path is one factor long: 0.953 × h₁ =
-0.381. Unit 2 is off, its ReLU factor is 0, and from this sensor it learns
+the bias, so 9.53. The output weight, the 10 from h₁, has a shorter path, two
+factors: ∂L/∂z × h₁ = 0.953 × 0.4 = 0.381. Unit 2 is off, its ReLU factor is 0, and from this sensor it learns
 nothing.
 
 Point at the shared 9.53: it is computed once and reused for all three weights
@@ -1242,7 +1242,9 @@ inside NumPy, TensorFlow and PyTorch. That is why the code writes D @ W1, one
 operation on the whole matrix, rather than a Python loop over the sensors.
 
 compile chooses the loss, cross-entropy for integer class labels, and the
-optimiser. Adam is gradient descent with two additions, made weight by weight.
+optimiser. "Sparse" in its name is about the labels only: they are integers, 0
+to 9, rather than one-hot vectors of ten numbers with a single 1; the loss is
+the same, minus the log of the true digit's probability. Adam is gradient descent with two additions, made weight by weight.
 Momentum: the step follows a running average of recent gradients rather than
 the last one alone, which smooths out the noise of small mini-batches. An
 adaptive step: each weight's step is divided by the recent size of its own
@@ -1262,13 +1264,15 @@ A historical note: François Chollet released Keras in 2015, and Diederik
 Kingma and Jimmy Ba published Adam in 2014.
 :::
 
-# Softmax
+# Softmax: the ten output units' scores zₖ become probabilities
 
 $$\mathrm{softmax}(z)_k = \frac{e^{z_k}}{\sum_{j=1}^{10} e^{z_j}}$$
 
 ::: notes
 Read it in words: the output layer computes ten numbers per image, one per
-digit. Exponentiate each one, so they are all positive, then divide by their
+digit. Each score zₖ is the weighted sum of output unit k, exactly as for any
+unit: zₖ = w₁ₖa₁ + … + w₃₂ₖa₃₂ + bₖ over the 32 hidden activations, with the
+weights in column k of W², the 330 parameters of slide 43. Exponentiate each one, so they are all positive, then divide by their
 total, so they add up to 1. The prediction is the digit with the largest
 probability. They have met it once already: lesson 4's slide 60 used the same
 softmax for three classes of drive.
