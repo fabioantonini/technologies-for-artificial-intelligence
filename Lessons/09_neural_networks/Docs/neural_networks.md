@@ -1114,4 +1114,4 @@ lesson 10.
 | Cybenko, "Approximation by superpositions of a sigmoidal function", *Mathematics of Control, Signals and Systems* 2, 1989 | Paper | One hidden layer can approximate any continuous function (section 6.6) |
 | Krizhevsky, Sutskever and Hinton, "ImageNet classification with deep convolutional neural networks", NeurIPS 2012 | Paper | AlexNet: the ReLU, dropout and GPUs together (section 6.6) |
 | Kingma and Ba, "Adam: a method for stochastic optimization", 2014 | Paper | The optimiser of section 5.2 |
-| `Advanced/09_neural_networks_advanced/` in this repository | Lesson | Backpropagation in matrix form, gradient checking, initialisation, optimisers: the material this lesson leaves out |
+| The advanced version of this lesson, in this repository's `Advanced/` folder | Lesson | Backpropagation in matrix form, gradient checking, initialisation, optimisers: the material this lesson leaves out |

@@ -833,4 +833,4 @@ sitting near the middle of every picture.
 | Ester, Kriegel, Sander & Xu, *A Density-Based Algorithm for Discovering Clusters* (1996) | Paper | The original DBSCAN paper: section 3.4's algorithm from its source |
 | van der Maaten & Hinton, *Visualizing Data using t-SNE* (2008) | Paper | How t-SNE works, which this lesson leaves out |
 | James, Witten, Hastie & Tibshirani, *An Introduction to Statistical Learning*, ch. 12 | Book | Clustering and PCA at the level of this lesson, with more examples |
-| `Advanced/08_unsupervised_learning_advanced/` | This repository | The proofs this lesson states: why k-means stops, PCA derived and computed from the singular value decomposition, four linkages compared, whether `eps` transfers to the following week's data |
+| The advanced version of this lesson, in the repository's `Advanced/` folder | This repository | The proofs this lesson states: why k-means stops, PCA derived and computed from the singular value decomposition, four linkages compared, whether `eps` transfers to the following week's data |

@@ -345,8 +345,8 @@ unchanged.** Not *is this number correct* — but:
 
 | Source | Type | Why |
 |---|---|---|
-| `Lessons/05_experimental_methodology/Resources/the_replication_crisis.md` | this course | The garden of forking paths, and why the problem is not one of beginners |
-| `Lessons/06_knn_naive_bayes_svm/Resources/finding_neighbours_at_scale.md` | this course | Approximate nearest-neighbour search: the vector-database industry, from first principles |
-| `Lessons/07_trees_and_ensembles/Resources/right_to_explanation.md` | this course | GDPR Article 22 and what an explanation is legally required to be |
+| *The Replication Crisis, and Machine Learning's Version of It*, lesson 5's `Resources/` | this course | The garden of forking paths, and why the problem is not one of beginners |
+| *Finding Neighbours at Scale*, lesson 6's `Resources/` | this course | Approximate nearest-neighbour search: the vector-database industry, from first principles |
+| *The Right to an Explanation*, lesson 7's `Resources/` | this course | GDPR Article 22 and what an explanation is legally required to be |
 | Gelman and Loken, *The Garden of Forking Paths* (2013) | paper | The original statement of the multiple-comparisons problem without explicit multiple comparisons |
 | Leskovec, Rajaraman and Ullman, *Mining of Massive Datasets*, chapter 3 | book, free online | Similarity search at scale, derived rather than described |

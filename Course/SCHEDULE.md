@@ -18,16 +18,16 @@ lesson opens with the exercise of the lesson before it in that order.
 
 | # | Date | Lesson | Materials |
 |---|---|---|---|
-| 1 | Fri 2 Oct 2026 | Introduction and the machine learning workflow | [`01_introduction_and_workflow`](../Lessons/01_introduction_and_workflow) |
-| 2 | Fri 9 Oct 2026 | Data: exploration and preparation | [`02_data_exploration_and_preparation`](../Lessons/02_data_exploration_and_preparation) |
-| 3 | Fri 16 Oct 2026 | Regression | [`03_regression`](../Lessons/03_regression) |
-| 4 | Fri 30 Oct 2026, ending Fri 6 Nov | Classification and evaluation metrics | [`04_classification_and_metrics`](../Lessons/04_classification_and_metrics) |
-| 5 | Fri 6 Nov 2026, ending Fri 13 Nov | Experimental methodology and model selection | [`05_experimental_methodology`](../Lessons/05_experimental_methodology) |
-| 6 | Fri 20 Nov 2026 | k-NN, Naive Bayes and support vector machines | [`06_knn_naive_bayes_svm`](../Lessons/06_knn_naive_bayes_svm) |
-| 7 | Fri 27 Nov 2026 | Trees and ensembles | [`07_trees_and_ensembles`](../Lessons/07_trees_and_ensembles) |
-| 8 | to be confirmed | Unsupervised learning | [`08_unsupervised_learning`](../Lessons/08_unsupervised_learning) |
-| 9 | Fri 4 Dec 2026 | Neural networks | [`09_neural_networks`](../Lessons/09_neural_networks) |
-| 10 | to be confirmed | Convolutional networks and course synthesis | [`10_convolutional_networks`](../Lessons/10_convolutional_networks) |
+| 1 | Fri 2 Oct 2026 | Introduction and the machine learning workflow | [folder](../Lessons/01_introduction_and_workflow) |
+| 2 | Fri 9 Oct 2026 | Data: exploration and preparation | [folder](../Lessons/02_data_exploration_and_preparation) |
+| 3 | Fri 16 Oct 2026 | Regression | [folder](../Lessons/03_regression) |
+| 4 | Fri 30 Oct 2026, ending Fri 6 Nov | Classification and evaluation metrics | [folder](../Lessons/04_classification_and_metrics) |
+| 5 | Fri 6 Nov 2026, ending Fri 13 Nov | Experimental methodology and model selection | [folder](../Lessons/05_experimental_methodology) |
+| 6 | Fri 20 Nov 2026 | k-NN, Naive Bayes and support vector machines | [folder](../Lessons/06_knn_naive_bayes_svm) |
+| 7 | Fri 27 Nov 2026 | Trees and ensembles | [folder](../Lessons/07_trees_and_ensembles) |
+| 8 | to be confirmed | Unsupervised learning | [folder](../Lessons/08_unsupervised_learning) |
+| 9 | Fri 4 Dec 2026 | Neural networks | [folder](../Lessons/09_neural_networks) |
+| 10 | to be confirmed | Convolutional networks and course synthesis | [folder](../Lessons/10_convolutional_networks) |
 
 ## Assessment dates
 
