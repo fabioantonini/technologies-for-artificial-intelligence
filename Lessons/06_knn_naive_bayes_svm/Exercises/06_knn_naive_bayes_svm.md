@@ -172,8 +172,7 @@ you then investigated is worth more here than a cautious one.
 
 ## Getting help
 
-Email fabio.antonini.1969@gmail.com. There is no lesson between the day this
-is set and the morning it is due, so the inbox is the only channel. If you are stuck on Part 3, notebook 2 of this
+Email fabio.antonini.1969@gmail.com. Between lessons the inbox is the only channel. If you are stuck on Part 3, notebook 2 of this
 lesson does exactly this kind of measurement — it finds the within-class
 correlations near zero, shows the readings are dependent all the same, and then
 measures why Naive Bayes works anyway.

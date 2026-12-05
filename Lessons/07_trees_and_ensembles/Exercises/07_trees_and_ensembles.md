@@ -224,8 +224,7 @@ worth more than a cautious one that hedged.
 
 ## Getting help
 
-Email fabio.antonini.1969@gmail.com. There is no lesson between the day this
-is set and the morning it is due, so the inbox is the only channel. If you are stuck on Part 3, notebook 2 of
+Email fabio.antonini.1969@gmail.com. Between lessons the inbox is the only channel. If you are stuck on Part 3, notebook 2 of
 lesson 7 does exactly this kind of measurement for the lesson's own
 dataset — it claims a random forest decorrelates its trees, and then
 measures the tightening spread across resampled splits to show it.

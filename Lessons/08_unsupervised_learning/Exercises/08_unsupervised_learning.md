@@ -292,8 +292,7 @@ hedged.
 
 ## Getting help
 
-Email fabio.antonini.1969@gmail.com. There is no lesson between the day this
-is set and the morning it is due, so the inbox is the only channel. If you are stuck on Part 3, section 5.4 of
+Email fabio.antonini.1969@gmail.com. Between lessons the inbox is the only channel. If you are stuck on Part 3, section 5.4 of
 the handout does exactly this kind of measurement for Aurora's own account
 table — it claims the anomalies sit closer to the centre than genuine
 accounts do, on average, and then checks that claim at two further seeds

@@ -58,8 +58,9 @@ rate**.
 
 1. Load the data, split it into training and test sets **stratified by the
    label**, and say in one sentence why stratification matters here.
-2. Build a scikit-learn `Pipeline` containing every preprocessing step from
-   lesson 2 and a `LogisticRegression`. Nothing may be fitted before the split.
+2. Build a scikit-learn `Pipeline` with the preprocessing steps from lesson 2
+   that this data needs, and a `LogisticRegression`; say in one sentence which
+   steps you left out and why. Nothing may be fitted before the split.
 3. Report the **accuracy of the always-negative baseline** and the accuracy of
    your model, side by side, and comment on the gap in one sentence.
 4. Report the confusion matrix at threshold 0.5.
@@ -169,7 +170,6 @@ exercise is drawn.
 
 ## Getting help
 
-Email fabio.antonini.1969@gmail.com. There is no lesson between the day this
-is set and the morning it is due, so the inbox is the only channel. If you are stuck on the mechanics of Part 3,
+Email fabio.antonini.1969@gmail.com. Between lessons the inbox is the only channel. If you are stuck on the mechanics of Part 3,
 re-read notebook 3 section 4 — the cost sweep there is the same computation on
 different numbers.

@@ -365,8 +365,7 @@ Marks are **not** lost for:
 
 ## Getting help
 
-Email fabio.antonini.1969@gmail.com. There is no lesson between the day this
-is set and the morning it is due, so the inbox is the only channel.
+Email fabio.antonini.1969@gmail.com. Between lessons the inbox is the only channel.
 
 If you are stuck on Part 1, handout section 2.3 does exactly this kind of
 reasoning for the acceptance data: it argues from the *symmetry* of the accept

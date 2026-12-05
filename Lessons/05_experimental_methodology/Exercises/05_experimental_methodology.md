@@ -170,6 +170,5 @@ headline. That is the expected outcome and the reason the exercise exists.
 
 ## Getting help
 
-Email fabio.antonini.1969@gmail.com. There is no lesson between the day this
-is set and the morning it is due, so the inbox is the only channel. If you are stuck on Part 2, notebook 3 of this
+Email fabio.antonini.1969@gmail.com. Between lessons the inbox is the only channel. If you are stuck on Part 2, notebook 3 of this
 lesson does the same kind of isolation on a different dataset.
