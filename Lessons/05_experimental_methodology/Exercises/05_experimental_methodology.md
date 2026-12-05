@@ -103,7 +103,8 @@ Two hints, because they are methodology rather than puzzle:
 ## Part 3 — Produce the honest number (25 marks)
 
 4. Build the analysis as it should have been done, and report the result with
-   its spread.
+   its spread; then repeat it with a few different shuffles of the turbines and
+   say how much the figure moves.
 5. State plainly how much lower it is than the headline, in AUC points.
 6. **In a paragraph of five to eight sentences**, write what you would tell the
    maintenance team. They are not statisticians; they want to know whether they
