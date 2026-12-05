@@ -1,0 +1,88 @@
+% Characters Latin Modern does not have, for every PDF build.py makes from
+% markdown (handouts, commentaries, guides, exercises, course documents).
+%
+% Written as plain Unicode in prose and in code, these letters and symbols were
+% dropped from the PDFs without a word: "γ = 0.1" printed as " = 0.1". Each is
+% mapped here to the mathematics it stands for, so the typeface stays the
+% handouts' own and no source file has to change. Found on 5 December 2026 by
+% compiling every non-ASCII character the sources use and reading xelatex's
+% "Missing character" warnings.
+\usepackage{newunicodechar}
+\newcommand{\greekfix}[1]{\ensuremath{#1}}
+% Greek
+\newunicodechar{α}{\greekfix{\alpha}}
+\newunicodechar{β}{\greekfix{\beta}}
+\newunicodechar{γ}{\greekfix{\gamma}}
+\newunicodechar{δ}{\greekfix{\delta}}
+\newunicodechar{ε}{\greekfix{\varepsilon}}
+\newunicodechar{θ}{\greekfix{\theta}}
+\newunicodechar{κ}{\greekfix{\kappa}}
+\newunicodechar{λ}{\greekfix{\lambda}}
+\newunicodechar{μ}{\greekfix{\mu}}
+\newunicodechar{ξ}{\greekfix{\xi}}
+\newunicodechar{π}{\greekfix{\pi}}
+\newunicodechar{ρ}{\greekfix{\rho}}
+\newunicodechar{σ}{\greekfix{\sigma}}
+\newunicodechar{φ}{\greekfix{\varphi}}
+% Letters with marks, and script and double-struck capitals
+\newunicodechar{ȳ}{\greekfix{\bar{y}}}
+\newunicodechar{ℓ}{\greekfix{\ell}}
+\newunicodechar{𝒟}{\greekfix{\mathcal{D}}}
+\newunicodechar{𝔼}{\greekfix{\mathbb{E}}}
+% Superscripts and subscripts
+\newunicodechar{⁰}{\greekfix{^{0}}}
+\newunicodechar{⁴}{\greekfix{^{4}}}
+\newunicodechar{⁵}{\greekfix{^{5}}}
+\newunicodechar{⁶}{\greekfix{^{6}}}
+\newunicodechar{⁸}{\greekfix{^{8}}}
+\newunicodechar{⁹}{\greekfix{^{9}}}
+\newunicodechar{⁻}{\greekfix{^{-}}}
+\newunicodechar{⁽}{\greekfix{^{(}}}
+\newunicodechar{⁾}{\greekfix{^{)}}}
+\newunicodechar{ⁿ}{\greekfix{^{n}}}
+\newunicodechar{ⁱ}{\greekfix{^{i}}}
+\newunicodechar{ᵀ}{\greekfix{^{\top}}}
+\newunicodechar{ᶻ}{\greekfix{^{z}}}
+\newunicodechar{₀}{\greekfix{_{0}}}
+\newunicodechar{₁}{\greekfix{_{1}}}
+\newunicodechar{₂}{\greekfix{_{2}}}
+\newunicodechar{₃}{\greekfix{_{3}}}
+\newunicodechar{₄}{\greekfix{_{4}}}
+\newunicodechar{₊}{\greekfix{_{+}}}
+\newunicodechar{₋}{\greekfix{_{-}}}
+\newunicodechar{ₖ}{\greekfix{_{k}}}
+\newunicodechar{ᵢ}{\greekfix{_{i}}}
+\newunicodechar{ⱼ}{\greekfix{_{j}}}
+% Operators, relations and arrows
+\newunicodechar{∂}{\greekfix{\partial}}
+\newunicodechar{∇}{\greekfix{\nabla}}
+\newunicodechar{∓}{\greekfix{\mp}}
+\newunicodechar{∥}{\greekfix{\|}}
+\newunicodechar{≈}{\greekfix{\approx}}
+\newunicodechar{≠}{\greekfix{\neq}}
+\newunicodechar{≤}{\greekfix{\leq}}
+\newunicodechar{≥}{\greekfix{\geq}}
+\newunicodechar{⋯}{\greekfix{\cdots}}
+\newunicodechar{⌊}{\greekfix{\lfloor}}
+\newunicodechar{⌋}{\greekfix{\rfloor}}
+\newunicodechar{↔}{\greekfix{\leftrightarrow}}
+\newunicodechar{⇔}{\greekfix{\Leftrightarrow}}
+\newunicodechar{⟹}{\greekfix{\Longrightarrow}}
+\newunicodechar{⟺}{\greekfix{\Longleftrightarrow}}
+\newunicodechar{✓}{\greekfix{\checkmark}}
+% Box drawing, used in working files only: plain ASCII is enough
+\newunicodechar{─}{-}
+\newunicodechar{│}{|}
+\newunicodechar{┌}{+}
+\newunicodechar{┐}{+}
+\newunicodechar{└}{+}
+\newunicodechar{┘}{+}
+\newunicodechar{├}{+}
+\newunicodechar{┬}{+}
+\newunicodechar{┴}{+}
+% unicode-math claims the prime and the summation sign at \begin{document},
+% after this header, so these two are set once it has done so.
+\AtBeginDocument{%
+  \newunicodechar{′}{\ifmmode{}^{\prime}\else'\fi}%
+  \newunicodechar{∑}{\ensuremath{\Umathchar"1"0"2211}}%
+}

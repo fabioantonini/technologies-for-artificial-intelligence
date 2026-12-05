@@ -257,6 +257,11 @@ in PowerPoint before a lecture.
 Handout PDFs need a working LaTeX engine. If none is available the script says so and
 still builds the slides; the markdown sources render with full math on GitHub anyway.
 
+Latin Modern has no Greek letters, sub- or superscript digits or many operators as text:
+written as plain Unicode outside `$...$` they used to vanish from the PDF without a
+word. `tools/pdf_header.tex` maps each to its mathematics for every handout-style PDF,
+and the build prints a warning naming any new character the font cannot print.
+
 Rebuild the template only when the visual identity changes:
 
 ```bash

@@ -39,6 +39,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -47,6 +48,7 @@ import render_math  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "Course" / "template.pptx"
+PDF_HEADER = ROOT / "tools" / "pdf_header.tex"
 LESSONS = ROOT / "Lessons"
 
 PDF_ENGINES = ("xelatex", "lualatex", "pdflatex", "tectonic")
@@ -168,12 +170,21 @@ def resource_path(source: Path) -> str:
     )
 
 
+MISSING_CHAR = re.compile(r"Missing character: There is no (\S+) \((U\+[0-9A-F]+)\)")
+
+
 def run(cmd: list[str]) -> bool:
     result = subprocess.run(cmd, capture_output=True, text=True, env=BUILD_ENV)
     if result.returncode != 0:
         tail = (result.stderr or result.stdout).strip().splitlines()
         print(f"    FAILED: {' '.join(tail[-2:]) if tail else 'unknown error'}")
         return False
+    # The font has no glyph for these, so they are simply absent from the PDF.
+    # Map each new one in tools/pdf_header.tex.
+    missing = sorted(set(MISSING_CHAR.findall(result.stderr or "")))
+    if missing:
+        names = ", ".join(f"{char} {code}" for char, code in missing)
+        print(f"    WARNING: missing from the PDF, add to tools/pdf_header.tex: {names}")
     return True
 
 
@@ -261,9 +272,42 @@ def pdf_name(source: Path) -> Path:
     return source.with_suffix(".pdf")
 
 
+def own_header_includes(source: Path) -> list[str]:
+    """The `header-includes` lines a document's front matter declares.
+
+    pandoc's -H replaces the front matter's header-includes instead of adding to
+    them, so a document that loads its own packages (the commentaries load
+    needspace) would lose them. Only the simple list form is used in this
+    repository, so a line reader is enough.
+    """
+    text = source.read_text(encoding="utf8")
+    if not text.startswith("---"):
+        return []
+    front = text.split("\n---", 1)[0].splitlines()[1:]
+    lines, inside = [], False
+    for line in front:
+        if line.startswith("header-includes:"):
+            inside = True
+            rest = line.split(":", 1)[1].strip()
+            if rest:
+                lines.append(rest)
+            continue
+        if inside and line.startswith(("  -", "- ")):
+            lines.append(line.split("-", 1)[1].strip())
+        elif inside and line and not line.startswith(" "):
+            break
+    return lines
+
+
 def build_handout(source: Path, engine: str) -> tuple[int, int]:
     pdf = pdf_name(source)
     print(f"  {source.relative_to(ROOT)} -> {pdf.name}")
+    header = PDF_HEADER
+    own = own_header_includes(source)
+    if own:
+        header = Path(tempfile.mkdtemp()) / "header.tex"
+        header.write_text(PDF_HEADER.read_text(encoding="utf8") + "\n" + "\n".join(own) + "\n",
+                          encoding="utf8")
     ok = run(
         [
             "pandoc",
@@ -278,6 +322,10 @@ def build_handout(source: Path, engine: str) -> tuple[int, int]:
             "fontsize=11pt",
             "-V",
             "colorlinks=true",
+            # Latin Modern has no Greek, sub- or superscript digits, or many
+            # operators as text; without this they vanish from the PDF silently.
+            "-H",
+            str(header),
             f"--resource-path={resource_path(source)}",
         ]
     )
