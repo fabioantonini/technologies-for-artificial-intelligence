@@ -181,7 +181,7 @@ afterwards. The rest of the exercise is much less instructive if you do.
 
 One warning, now that your Part 1 prediction is written down and not before.
 If your **lens assembly** logistic regression comes out at essentially the
-majority-class baseline — half a point above it, or below it, on a batch where
+majority-class baseline — a point or so above it, or below it, on a batch where
 half the units pass — that is not a bug in your code, not a convergence
 warning you should silence with more iterations, and not a scaling mistake.
 Check it at a second generator seed and then explain it in Part 3. Handout
@@ -245,8 +245,8 @@ these.
   of, and how you can tell.
 
 - *For a claim that more capacity is not free.* Your sweep will show widths at
-  which accuracy goes **down**, on both lines, and the two-layer `(32, 32)` is
-  the worst configuration on both. Report where it starts and give a reason
+  which accuracy goes **down**, on both lines, and the two-layer `(32, 32)` is the worst of the configurations from eight
+  units up, on both. Report where it starts and give a reason
   per line — the reasons are not the same, and six of the eight columns on one
   of these lines have nothing to do with its verdict, which is a relevant fact
   for exactly one of them.
