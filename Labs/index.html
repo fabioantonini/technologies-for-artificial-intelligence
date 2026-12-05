@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Offline interactive machine learning experiments for Technologies for Artificial Intelligence, University of L'Aquila.">
+  <title>TAI Interactive Learning Lab | Explore machine learning</title>
+  <link rel="stylesheet" href="assets/theme.css">
+</head>
+<body class="lab-hub">
+<div class="lab-site-header">
+  <div class="lab-site-inner">
+    <a class="lab-brand" href="index.html" aria-current="page"><span class="brand-symbol" aria-hidden="true">T<span>AI</span></span><span class="brand-name">Interactive Learning Lab</span></a>
+    <nav class="lab-site-nav" aria-label="Lab navigation">
+      <a href="#experiments">Experiments</a>
+      <a href="#lessons">All lessons</a>
+      <a href="#about">About the lab</a>
+    </nav>
+  </div>
+</div>
+<main>
+  <section class="hub-hero" aria-labelledby="hero-title">
+    <div>
+      <div class="hub-kicker">TECHNOLOGIES FOR ARTIFICIAL INTELLIGENCE · 2026–27</div>
+      <h1 id="hero-title">Explore the model.<br><em>Understand the why.</em></h1>
+      <p>Change a parameter. Make a prediction. Observe what happens — and connect the result to the mathematics in your course notebooks.</p>
+      <div class="hub-actions">
+        <a class="hub-action" href="#experiments">Explore Lesson 03</a>
+        <a class="hub-action secondary" href="#lessons">View the 10 lessons</a>
+      </div>
+    </div>
+    <aside class="hero-stat" aria-label="Lab status">
+      <strong>03</strong>
+      <span>Interactive experiments available</span>
+      <small>Regression · Lesson 03<br>Runs locally, no setup needed</small>
+    </aside>
+  </section>
+  <div class="hub-meta" aria-label="Lab features">
+    <span>Offline-first</span><span>No accounts or runtime libraries</span><span>English</span><span>Numerically tested</span>
+  </div>
+
+  <section id="experiments" aria-labelledby="experiments-title">
+    <div class="hub-section-head">
+      <div><h2 id="experiments-title">Start with regression</h2><p>Lesson 03 · Three complementary experiments</p></div>
+      <span class="hub-chip">Available now</span>
+    </div>
+    <div class="lab-feature-grid">
+      <article class="lab-feature-card"><a href="03_regression/polynomial/index.html">
+        <img src="assets/previews/polynomial.png" alt="Polynomial fit and training-versus-test error plots" loading="lazy">
+        <div class="lab-feature-card-body"><span class="card-eyebrow">EXPERIMENT 01 · MODEL COMPLEXITY</span><h3>Polynomial Regression Explorer</h3><p>What changes when the model gets more flexible? Compare underfitting, overfitting, noise and the effect of Ridge.</p><span class="card-link">Open experiment</span></div>
+      </a></article>
+      <article class="lab-feature-card"><a href="03_regression/gradient/index.html">
+        <img src="assets/previews/gradient.png" alt="Gradient descent cost landscape and optimisation trajectory" loading="lazy">
+        <div class="lab-feature-card-body"><span class="card-eyebrow">EXPERIMENT 02 · OPTIMISATION</span><h3>Gradient Descent Explorer</h3><p>Watch optimisation move across a quadratic loss surface. Compare raw and standardised features, stable steps and divergence.</p><span class="card-link">Open experiment</span></div>
+      </a></article>
+      <article class="lab-feature-card"><a href="03_regression/regularisation/index.html">
+        <img src="assets/previews/regularisation.png" alt="Ridge and Lasso penalty geometry and coefficient paths" loading="lazy">
+        <div class="lab-feature-card-body"><span class="card-eyebrow">EXPERIMENT 03 · REGULARISATION</span><h3>Ridge &amp; Lasso Explorer</h3><p>See how penalties shrink coefficients, why Lasso creates sparsity, and how correlated predictors affect stability.</p><span class="card-link">Open experiment</span></div>
+      </a></article>
+    </div>
+  </section>
+
+  <section id="lessons" aria-labelledby="lessons-title">
+    <div class="hub-section-head"><div><h2 id="lessons-title">The complete course</h2><p>Our goal is an exploratory lab for each of the ten lessons. Unavailable lessons are clearly marked.</p></div><span class="hub-chip">1 / 10 lessons</span></div>
+    <div class="hub-lessons">
+      <div class="lesson-card"><div class="lesson-num">01</div><div class="lesson-card-title">Introduction and the ML workflow</div><span class="lesson-state">Planned</span></div>
+      <div class="lesson-card"><div class="lesson-num">02</div><div class="lesson-card-title">Data: exploration and preparation</div><span class="lesson-state">Planned</span></div>
+      <div class="lesson-card current"><div class="lesson-num">03</div><div class="lesson-card-title">Regression</div><span class="lesson-state">3 experiments</span></div>
+      <div class="lesson-card"><div class="lesson-num">04</div><div class="lesson-card-title">Classification and evaluation metrics</div><span class="lesson-state">Planned</span></div>
+      <div class="lesson-card"><div class="lesson-num">05</div><div class="lesson-card-title">Experimental methodology and model selection</div><span class="lesson-state">Planned</span></div>
+      <div class="lesson-card"><div class="lesson-num">06</div><div class="lesson-card-title">k-NN, Naive Bayes and SVMs</div><span class="lesson-state">Planned</span></div>
+      <div class="lesson-card"><div class="lesson-num">07</div><div class="lesson-card-title">Trees and ensembles</div><span class="lesson-state">Planned</span></div>
+      <div class="lesson-card"><div class="lesson-num">08</div><div class="lesson-card-title">Unsupervised learning</div><span class="lesson-state">Planned</span></div>
+      <div class="lesson-card"><div class="lesson-num">09</div><div class="lesson-card-title">Neural networks</div><span class="lesson-state">Planned</span></div>
+      <div class="lesson-card"><div class="lesson-num">10</div><div class="lesson-card-title">Convolutional networks and course synthesis</div><span class="lesson-state">Planned</span></div>
+    </div>
+  </section>
+  <section class="hub-about" id="about" aria-label="About this laboratory">
+    <div><h2>Designed for learning by experimentation</h2><p>Begin with a prediction, vary one factor, inspect the visual and numerical result, and explain it. Each activity complements the lesson handout and implementation notebook; it does not replace them.</p></div>
+    <div><h2>Portable and reproducible</h2><p>The interface and datasets are stored locally. Open this page as a file, or host the same directory on GitHub Pages. No account, external API, network request, or build step is needed to run it.</p></div>
+  </section>
+</main>
+<footer><span>TAI Interactive Learning Lab · Technologies for Artificial Intelligence · Università degli Studi dell'Aquila</span><span><a href="https://github.com/fabioantonini/technologies-for-artificial-intelligence" rel="noopener noreferrer" target="_blank">Course repository (optional, online)</a></span></footer>
+</body>
+</html>

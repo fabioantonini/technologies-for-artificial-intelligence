@@ -1,0 +1,9 @@
+# TAI Interactive Learning Lab — L03 Polynomial Regression Explorer v0.3
+
+Open `index.html` directly in a modern browser. No web server or installation needed. All runtime code and reference data are embedded. The default experiment uses the temperature sample, noise draws and 70/30 split from `Lessons/03_regression/Notebooks/02_polynomial_and_overfitting.ipynb` (NumPy default_rng seed 42, train_test_split seed 42). All selectable sample sizes at seed 42 now use the notebook generator and split. Other seeds use an explicitly labelled illustrative JavaScript PRNG and are not NumPy-identical. Noise changes keep the sample and standard-normal draws fixed at the selected size/seed.
+
+## Validation
+`node test.js` compares 48 combinations (degrees 1–12, alpha 0, 0.01, 1, 100), each on train and test, against scikit-learn 1.8.0. Maximum relative discrepancy observed: 2.032e-7 (denominator max(1, reference RMSE)). Reference uses training-only StandardScaler on polynomial powers, and OLS or Ridge with unpenalised intercept. Householder QR solves the augmented least-squares system. To regenerate reference, run `python build_reference.py` with NumPy and scikit-learn; rebuild HTML using `python Labs/scripts/build_all.py` from the repository root. The script syntax has been checked; browser smoke tests pass via injection, with direct file navigation and full manual accessibility still pending.
+
+## Teaching scope
+This is one module only: polynomial complexity and Ridge. Gradient descent and Ridge/Lasso are sibling modules. The largest absolute coefficient and the guided experiment reproduce the Lesson 3 headline. `alpha` is the scikit-learn argument, λ = `alpha`/(2m) is derived; α remains the learning rate. Test metrics are shown for teaching; do not select a final model on this exposed test set. True-curve RMSE is a grid-based synthetic diagnostic. No external runtime dependencies. The interface is English, date-neutral, and uses the notebook palette.

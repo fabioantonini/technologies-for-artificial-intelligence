@@ -19,8 +19,9 @@ Labs/
 ## Rules every lab follows
 
 1. **Offline.** It runs with no network: no CDN, no web fonts, no remote scripts, no
-   API calls. Either a single self-contained HTML file that opens in a browser, or
-   Python that runs in the course container with the packages already in
+   API calls. Static HTML, CSS and JavaScript open directly in a browser via
+   `file://`, using local relative paths for shared assets. For Python-based labs,
+   use the course container with the packages already in
    `requirements.txt`. Anything that needs a new package is a dependency change and a
    new Docker image, so ask first.
 2. **No LLMs, no API keys, no paid services.** The degree programme excludes them.
@@ -56,6 +57,10 @@ can be read later.
 
 ## Publication
 
-Nothing in `Labs/` is committed until a lab has passed its review. Once it has, it is
-committed, linked from the README and from the lesson it serves, and reaches students
-with `git pull` like everything else.
+Development candidates and review rounds may be committed to `interactive-lab`.
+Only versions that have passed independent review and received instructor approval
+may be merged into `main`. Once approved, a lab is linked from the README and the
+lesson it serves and reaches students with `git pull`.
+
+Open [the lab homepage](index.html) to try the development candidate. See the
+[developer guide](LAB_GUIDE.md) and [current handoff](docs/HANDOFF.md).
