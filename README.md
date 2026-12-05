@@ -27,6 +27,7 @@ Ten lessons of three hours, one a week. The dates are in
 4. [**Syllabus**](Course/SYLLABUS.md) — aims, outcomes, assessment
 5. [**Assessment**](Assessment/) — how the exam works, and what it asks of you
 6. [**Bibliography**](Course/BIBLIOGRAPHY.md) — optional books that explain the same material in another voice
+7. [**A note on λ and `alpha`**](Course/regularisation_notation_note.md) — a correction to lessons 3, 4 and 6: scikit-learn's `alpha` is not the λ of the formulas. Two minutes; nothing you have to redo
 
 New material appears on the day of each lesson. Run `git pull` to get it.
 

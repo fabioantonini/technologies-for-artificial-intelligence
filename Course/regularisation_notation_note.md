@@ -44,9 +44,12 @@ against. For `LogisticRegression`, against the mean log loss, $\lambda = 1/(2mC)
 - **The algorithms and every numerical result.** Every fit, table, figure value and
   printed number is the same as before.
 - **The notebook code.** Every scikit-learn call passes the same `alpha` it always did.
-- **The exercises.** Exercise 3's requirements, experiments, expected results and
-  assessment criteria are unchanged, and work you have already done remains valid.
-  Choosing `alpha` on a validation set *is* choosing $\lambda$, because one fixes the other.
+- **The exercises.** Exercise 3's experiments, expected results and assessment
+  criteria are unchanged by this correction, and work you have already done remains
+  valid. Choosing `alpha` on a validation set *is* choosing $\lambda$, because one fixes
+  the other. (A separate review of lesson 3 moved one existing request in exercise 3,
+  counting your negative predictions, into task 7 and asks for the count and its
+  fraction there; if your notebook already counts them, it is done.)
 
 Only the words around the numbers changed. Handout section 6.1 of lesson 3 has the
 details.
