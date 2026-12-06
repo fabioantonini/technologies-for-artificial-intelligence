@@ -78,6 +78,9 @@ may be asked at a job interview, with short answers.
 [`Course/MATHEMATICAL_TOOLKIT.md`](Course/MATHEMATICAL_TOOLKIT.md) gathers every
 mathematical tool the lessons use — linear algebra, calculus, probability, statistics —
 each with a worked example and a pointer to the handout sections that need it.
+[`Course/REAL_APPLICATIONS.md`](Course/REAL_APPLICATIONS.md) shows where each family of
+models in the course is used today, from credit scoring to eye-disease screening, with
+a published source for every case.
 
 ---
 
