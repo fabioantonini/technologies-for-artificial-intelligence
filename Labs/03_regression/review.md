@@ -284,3 +284,66 @@ screen-reader and 200% zoom checks have not been done. These three stay open gat
 the readiness verdict. Manual keyboard, screen-reader and 200% zoom checks
 remain open. The instructor's three items above are outside this correction
 round.
+
+## Round 2 · Claude Code · 6 December 2026
+
+**Under review:** `interactive-lab` at `126a2db` (pushed), worktree
+`/home/fabio/tai-interactive-lab`. Course sources: `main` at `462b2c4`.
+
+**Verdict: ready for instructor approval.** All six required points of round 1
+are resolved, and every value I recomputed still matches the notebooks. Points
+1-16 are done as the response says, with three residues noted under the points
+below. The five items under "Still open" are wording and display details a
+student would notice but that change no number. They can go in one short
+commit, which I check before any merge to `main`, without a third full round.
+The manual screen-reader check is still open (see "Not done").
+
+### What I ran
+
+| Check | Environment | Result |
+|---|---|---|
+| `build_all.py --check`, `tests/run_all.py` | host, Node 22 | PASS: 3 pages current; 4 pages offline-clean; 298 assertions; 96 polynomial comparisons (max rel. 2.1e-7); 81 gradient (3.5e-13); 1,000 geometry cases (KKT 1.0e-14) |
+| Regenerate the three `build_reference.py` | `tai_course` (NumPy 1.26.4, scikit-learn 1.3.1, Python 3.11.10), scratch copy, `TAI_COURSE_ROOT=/home/jovyan/work` | all three fixtures **identical** to the committed ones, value for value |
+| Fixture provenance | `git hash-object` on `main` | polynomial `c57d481…` = Notebook 02; gradient and regularisation `ee25416…` = `housing_data.py`: match |
+| `test_course_equivalence.py --require-notebooks` | `tai_course` | PASS, no skips |
+| `tests/browser_smoke.py` (real `file://`, offline context) | Playwright 1.65.3, Chromium headless shell 159, scratch venv | PASS: 8 configurations (4 pages × 390 and 1280 px, DPR 2), no browser exceptions |
+| Presets driven in the page | same Chromium, my own script | Polynomial: degree 12 OLS 13.58/24,655.73, ≈ 3.1 billion; `Ridge(alpha=0.01)` 18.04/22.82, 364.7, λ = 0.0002381 (m = 21); `alpha=1` 44.48/105.16, 156.49; `alpha=100` 96.03/227.59, 6.27; 120 observations: 84/36, degree 12 test 22.09 and largest 4,641,699.77, degree 2 test 21.27. Gradient, notebook preset at 4,000 steps: w = 2,368.61, b = −1,350.91, J = 7.684e+8; standardised preset reaches 2,785.24 / −51,025.22 in raw units, excess cost 0. Ridge & Lasso: `Ridge(alpha=10)` λ = 0.01111 (m = 450); Lasso text "here `Lasso(alpha=1)`"; correlation 0.999999; seed-42 combined 2,424 €/m². All match round 1's independent values |
+| Visual | full-page screenshots, 390 and 1280 px | point 15 fixed: landscape ticks and intercept title clear at both widths; no horizontal scroll on any page |
+| Keyboard and zoom, automated proxy | Chromium, 640 CSS px at DPR 2 (a 1280 px window at 200%) | no horizontal scroll on the four pages; every input and select has a label; every canvas has `role="img"` and a label; 80 Tab presses reach 11/26/28/17 stops on home/polynomial/gradient/regularisation, each with a visible focus outline |
+
+### Points of round 1
+
+1-4, 6-16: **Resolved** as the response states, with the residues in "Still open" 1, 3 and 5.
+5: **Resolved.** The Ridge buttons on tab 02 keep the `alpha` labels, and the note under them now says they are points on the housing path and that the handout's §6.4 table is the degree-12 temperature fit in the Polynomial explorer. That removes the false attribution; the Lasso "Notebook preset" is Notebook 03 §4, as checked in round 1.
+
+### Still open (minor)
+
+1. `polynomial/page.template`, status line. For every seed-42 size the status
+   reads "(the notebook's `n = 60`)", "`n = 90`", "`n = 300`". Notebook 02 runs
+   only `n = 30` (cell 4) and suggests `n = 120` in its "Try this" note; the other
+   sizes are the notebook's generator, not the notebook's `n`. Change: keep
+   "(the notebook's `n = 30`)" and "(the notebook's "Try this" `n = 120`)"; for the
+   other sizes write "(Notebook 02's generator with `n = 60`)".
+2. `regularisation/ui.js` line 15, `derived()`. At OLS, tabs 02 and 03 print
+   "Mathematical λ = alpha/(2m) = 0.000 (m = 450)". Change: the same text the
+   polynomial page now uses, "λ = 0: ordinary least squares, no penalty".
+3. `polynomial/page.template`. The footnote still says "True curve RMSE
+   compares …" while the tile is now "Distance from the true curve"; the fourth
+   prompt still says "increase dataset size". Change: "The distance from the true
+   curve compares …" and "increase the number of observations".
+4. `gradient/page.template`, parameter table. At the optimum the gradients print
+   "-0" (∂J/∂w and ∂J/∂b, standardised preset). At 390 px the "Current" and
+   "Exact" columns touch ("0-51,025.22" reads as one number). Change: print
+   `0` for |x| below display precision; add right padding to the "Current"
+   column.
+5. Docs. `docs/COURSE_ALIGNMENT.md` still writes "n=30, seed=42, σ=22; m=21";
+   change to "30 observations (notebook `n = 30`), noise standard deviation
+   22 kWh; m = 21". `docs/NUMERICAL_VALIDATION.md` line 41 still says direct file
+   navigation "NOT PASSED" while lines 5-6 say it passed; update the row.
+
+### Not done
+
+- Screen reader: not tested by either of us. It stays on `docs/RELEASE_CHECKLIST.md`
+  line 11 as a manual check. Whether it is a condition for merging into `main` is
+  the instructor's decision.
+- Real 200% browser zoom and a real phone: approximated above, not done.
