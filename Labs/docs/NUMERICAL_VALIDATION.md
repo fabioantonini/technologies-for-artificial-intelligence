@@ -1,5 +1,25 @@
 # Numerical validation — v0.3, 29 November 2026
 
+## LAB-004 integration evidence
+
+Claude verified page loading and computation via `file://` with networking
+blocked in Windows Chrome. Codex subsequently ran the full `file://` smoke
+suite in Linux Chromium 147 with Playwright, in an offline context at 390 and
+1280 CSS pixels and device pixel ratio 2. All eight configurations passed,
+including homepage links and return navigation. Static checks and this run
+found no external runtime dependencies. Manual keyboard, screen-reader and
+200% zoom checks remain open.
+
+All three fixtures were regenerated in `tai_course` (NumPy 1.26.4 and
+scikit-learn 1.3.1) and carry the source blob and library versions. The strict
+course-equivalence suite passed there, including all committed notebook
+output audits. Compared with the import commit, gradient values are identical,
+polynomial has 62 numeric differences (maximum scaled relative difference
+3.11 × 10⁻⁹), and regularisation has 2,113 (5.40 × 10⁻⁹). The Node and static
+checks passed with the regenerated fixtures.
+
+The following sections record the original package validation.
+
 ## Provenance and environment
 
 Course main verified remotely: `016c29915ef4572b50555f2d10970572012336b7` (C-5 corrections). Source `Lessons/03_regression/Notebooks/housing_data.py` was retrieved from the repository and copied to a temporary source tree; its Git blob hash matched `5c169bcb3c6c255d89b52ef6d76a6760571279cd` exactly. Both housing reference builders now import that actual module. The course notebook guide, handout and relevant code/output cells of all three notebooks were inspected remotely at the approved head. No course files were modified.

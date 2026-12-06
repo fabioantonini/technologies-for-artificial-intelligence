@@ -1,5 +1,21 @@
 # LAB-003 v0.3 import handoff
 
+## Current task — LAB-004
+
+On 6 December 2026, Codex applied Claude Code's first-round findings 1–16
+and rebuilt the Lesson 3 pages. The [review log](../03_regression/review.md)
+records each change and the remaining acceptance checks. The strict test
+passed in the pinned course container. Chromium passed the offline
+`file://` suite at 390 and 1280 CSS pixels. The three regenerated fixtures
+include their source blob and library versions.
+
+For the second round, inspect the terminology, method-specific presets,
+new guided experiment and gradient chart, then check manual accessibility.
+See [validation evidence](NUMERICAL_VALIDATION.md) for the environments and
+fixture comparisons. Instructor approval of merge and release is pending.
+
+## Import baseline
+
 **Status on 5 December 2026** · Integrated on `interactive-lab`, awaiting
 Claude Code's independent review (LAB-004). Base commit
 `aa9a94ce6d2b78bc023e58906aa34cb014632636`.

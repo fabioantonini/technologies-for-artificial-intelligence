@@ -24,7 +24,7 @@ Course `main` observed at **016c29915ef4572b50555f2d10970572012336b7**, the appr
 
 - α: learning rate, never a penalty symbol. `alpha`: estimator argument in code type when possible.
 - J = SSE/(2m), with m the number of training rows, SSE the sum of squared errors.
-- Ridge: J + λ‖w‖₂², `alpha = 2mλ`. Lasso: J + λ‖w‖₁, `alpha = λ` in the same target units. Do not penalise the intercept. Centre training data for the closed form or exclude the intercept from the penalty matrix.
+- Ridge: J + λ‖w‖², `alpha = 2mλ`. Lasso: J + λ‖w‖₁, `alpha = λ` in the same target units. Do not penalise the intercept. Centre training data for the closed form or exclude the intercept from the penalty matrix.
 - Logistic regression with mean log loss and squared L2 penalty: λ = 1/(2mC) under the unweighted objective in the course. SVM with summed hinge: λ = 1/(2C); mean hinge: λ = 1/(2mC). Always specify the objective. Never assert a universal numerical equality C = 1/λ.
 - Experiments quote the actual estimator argument. Preserve the course headline: `Ridge(alpha=0.01)` reduces the largest coefficient from approximately 3.1 billion to 365. The mathematical value at m=21 is 0.01/42.
 - Units matter: Lasso `alpha` is divided by 1000 when changing target units from euros to kEUR; Ridge `alpha` is unchanged. v0.3 uses euros for the housing paths and raw coefficients, as the course does.

@@ -71,7 +71,11 @@ def main():
                     if name=='home':
                         assert page.locator('.lab-feature-card a').count()==3
                         assert page.locator('.lesson-card').count()==10
-                        assert all(page.locator('.lab-feature-card img').evaluate_all('(imgs)=>imgs.map(i=>i.complete && i.naturalWidth>0)'))
+                        previews=page.locator('.lab-feature-card img')
+                        for preview in previews.all():
+                            preview.scroll_into_view_if_needed()
+                            preview.evaluate('img => img.decode()')
+                            assert preview.evaluate('img => img.naturalWidth > 0')
                         if args.mode=='file':
                             for target,rel in PAGES[1:]:
                                 page.locator(f'.lab-feature-card a[href="{rel}"]').click()
@@ -89,9 +93,11 @@ def main():
                         assert abs(float(page.locator('#largestCoeff').inner_text().replace(',',''))-364.7)<.05
                         assert 'm = 21' in page.locator('#derivedLambda').inner_text()
                         page.locator('[data-n="120"]').click()
-                        assert 'm = 84' in page.locator('#derivedLambda').inner_text()
+                        assert 'λ = 0: ordinary least squares' in page.locator('#derivedLambda').inner_text()
+                        assert page.locator('#status code').inner_text()=='n = 120'
+                        assert '84 training (m), 36 test' in page.locator('#status').inner_text()
                         assert abs(float(page.locator('#test').inner_text())-22.1)<.06
-                        page.locator('summary').filter(has_text='Guided experiment').click()
+                        page.get_by_text('Guided experiment: the lesson’s one number',exact=True).click()
                         page.locator('input[name="guess"][value="big"]').check()
                         page.locator('#checkGuess').click()
                         assert page.locator('#guessFeedback').inner_text().startswith('Correct.')
@@ -118,8 +124,11 @@ def main():
                         assert check_charts(page)==1
                         page.locator('[data-tab="paths"]').click()
                         assert page.locator('#paths').is_visible()
+                        assert page.locator('#pReset').inner_text()=='Example point on the path'
+                        assert 'degree-12 temperature fit' in page.locator('#pPresetNote').inner_text()
                         assert check_charts(page)==2
                         page.locator('#pMethod').select_option('Lasso')
+                        assert page.locator('#pReset').inner_text()=='Notebook preset'
                         for a,count in [(1000,6),(10000,5),(20000,3),(40000,1)]:
                             page.get_by_role('button',name=f'Lasso(alpha={a})',exact=True).click()
                             assert page.locator('#pnz').inner_text()==f'{count}/6'

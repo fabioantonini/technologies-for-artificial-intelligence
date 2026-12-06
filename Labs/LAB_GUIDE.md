@@ -10,7 +10,7 @@ The TAI Interactive Learning Lab is a small, entirely client-side learning envir
 
 In the local course checkout, **open `Labs/index.html`** in a browser. All CSS, JavaScript, and datasets required to run are local. External links to source notebooks and the course repository are informational and optional. A network connection is not required for any simulation. No accounts, package managers, or server are required **at runtime**.
 
-Direct `file://` loading is the intended delivery mode. In the authoring sandbox, browser policy blocked navigations to both local files and localhost; consequently this release has **not yet passed a direct file double-click acceptance test**. Browser rendering and interactions passed via locally injected HTML/CSS (see `tests/browser_smoke.py`). This limitation is documented, not hidden.
+Open the homepage directly from the file manager, or open `Labs/index.html` in a browser. The four pages passed offline `file://` loading, navigation and interaction checks in Chromium at 390 and 1280 CSS pixels. Manual accessibility checks remain open. See [the review log](03_regression/review.md) for the evidence.
 
 ## Available experiments
 

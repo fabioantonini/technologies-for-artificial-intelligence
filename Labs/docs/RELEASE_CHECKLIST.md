@@ -6,9 +6,10 @@
 - [x] Node, static, independent course-generator and housing-path checks pass in available environment.
 - [x] Eight offline-context injected Chromium tests at 390/1280 CSS px, DPR=2, expanded interactions and nonblank chart/backing-store checks.
 - [x] One deterministic build entry point; proposed PR validation and explicit dispatch deployment workflows separated.
-- [ ] Regenerate fixtures and run strict source equivalence in pinned tai_course; review differences.
-- [ ] Direct `file://` round-trip and navigation in ordinary Chrome/Edge/Firefox with network off.
-- [ ] Independent Claude scientific/technical review of v0.3, source-equivalence test and actual UI.
+- [x] Regenerate fixtures and run strict source equivalence in pinned `tai_course` and review differences.
+- [x] Automated offline `file://` round-trip and navigation in Chromium at desktop and mobile widths.
+- [ ] Manual browser and accessibility checks with keyboard, screen reader and 200% zoom.
+- [ ] Independent Claude acceptance after the first-round corrections.
 - [ ] Common registry, full shared chart/experiment components, broader accessibility and manual review (v0.4).
 - [ ] Instructor approval of design/teaching language and licensing.
 - [ ] Dedicated PR reviewed and merged; validation runs in GitHub CI.

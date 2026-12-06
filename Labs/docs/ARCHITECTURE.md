@@ -46,6 +46,6 @@ No network calls, cookies, browser storage, user accounts or telemetry are neede
 
 ## Proposal for a new experiment
 
-Use `labs/lNN/short-kebab-name/{page.template,model.js,reference.json,test.js,index.html,README.md}`. Add `ui.js` or `style.css` only if useful. If the experiment is simple enough that a reference fixture is not necessary, document an independent mathematical validation instead. Update `scripts/build_all.py`, the homepage, smoke tests, validation notes and lesson source mapping in the same commit/PR.
+Use `Labs/NN_topic/name/{page.template,model.js,reference.json,test.js,index.html,README.md}`. Add `ui.js` or `style.css` only if useful. If the experiment is simple enough that a reference fixture is not necessary, document an independent mathematical validation instead. Update `scripts/build_all.py`, the homepage, smoke tests, validation notes and lesson source mapping in the same commit/PR.
 
 The educational interface should always include **question, prediction, controls, visual change, numerical readout, explanation and return-to-course link**. Never invent dataset details; consult the corresponding notebook and handout first.
