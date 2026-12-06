@@ -1,5 +1,13 @@
 # Numerical validation — v0.3, 29 November 2026
 
+## Standardised gradient contour geometry
+
+After review commit `1af3369`, the static and numerical suite passed.
+The offline Chromium suite passed all eight configurations. At both 390 and
+1280 CSS pixels (DPR 2), with landscape zoom on and off, every standardised
+contour's horizontal and vertical diameters agreed within 0.1 CSS pixel.
+The browser test measures the contour vertices after the canvas axis transforms.
+
 ## LAB-004 integration evidence
 
 Claude verified page loading and computation via `file://` with networking

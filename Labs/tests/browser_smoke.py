@@ -51,6 +51,27 @@ def check_charts(page):
     return len(result)
 
 
+def check_circular_contours(page):
+    # Measure the contour vertices in screen coordinates after both axis transforms.
+    diameters = page.evaluate("""() => {
+        const original = window.line;
+        const result = [];
+        window.line = (graph, points, ...style) => {
+            if (graph.ctx.canvas.id === 'land' && points.length === 241) {
+                const xs = points.map(([w]) => graph.px(w));
+                const ys = points.map(([, b]) => graph.py(b));
+                result.push([Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]);
+            }
+            return original(graph, points, ...style);
+        };
+        try { draw(); } finally { window.line = original; }
+        return result;
+    }""")
+    assert diameters
+    for horizontal, vertical in diameters:
+        assert horizontal > 0 and abs(horizontal - vertical) < 0.1, (horizontal, vertical)
+
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--mode',choices=('file','injected'),default='file');parser.add_argument('--previews',action='store_true');args=parser.parse_args()
     options=dict(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -115,6 +136,9 @@ def main():
                         assert abs(float(page.locator('#cost').inner_text().replace(',',''))-768409572)<100000
                         page.locator('#scaled').click()
                         assert page.locator('#mode').input_value()=='scaled'
+                        check_circular_contours(page)
+                        page.locator('#zoom').click()
+                        check_circular_contours(page)
                         page.locator('#lr').fill('2')
                         assert 'oscillates without shrinking' in page.locator('#status').inner_text()
                         page.locator('#lr').fill('2.1')

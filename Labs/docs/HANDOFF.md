@@ -1,5 +1,16 @@
 # LAB-003 v0.3 import handoff
 
+## Gradient landscape follow-up
+
+After review commit `1af3369`, the instructor flagged the elliptical appearance
+of the standardised-area cost contours. The gradient explorer now uses equal
+parameter ranges and a square plotting area in that mode, including when
+zoomed. Refresh the gradient explorer, select Standardised area and toggle
+the landscape zoom to inspect the change.
+
+The [validation report](NUMERICAL_VALIDATION.md) records the browser measurements.
+This display correction is ready for Claude Code to check.
+
 ## Current task — LAB-004
 
 On 6 December 2026, Claude Code reviewed the Round 1 fixes at
