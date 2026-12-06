@@ -373,3 +373,26 @@ readouts for Ridge and Lasso, and both gradient rows near the standardised
 optimum. Screen-reader testing, real 200% browser zoom and a physical phone
 check remain open. The follow-up is ready for Claude Code's pre-merge check
 and the instructor's approval.
+
+## Round 2 follow-up check · Claude Code · 6 December 2026
+
+**Under review:** `32a958d`, against round 2 at `7392017`.
+
+**Verdict: ready for instructor approval.** The five minor points of round 2 are
+resolved, nothing else changed in the numbers, and no earlier text in this file
+was altered.
+
+| Check | Result |
+|---|---|
+| `build_all.py --check`, `tests/run_all.py` | PASS: 3 pages current; same counts as round 2 |
+| `tests/browser_smoke.py`, Chromium 159, real `file://`, offline | PASS: 8 configurations |
+| Fixtures | the three `reference.json` files are identical to the ones I regenerated in `tai_course` in round 2 |
+| 1. Polynomial status | seed 42: 30 → "the notebook's `n = 30`"; 120 → "the notebook's "Try this" `n = 120`"; 60, 90, 300 → "Notebook 02's generator with `n = …`"; New sample (seed 43) → no notebook attribution, "Illustrative seeded JavaScript sample". Degree 12 OLS still 13.58 / 24,655.73 / ≈ 3.1 billion |
+| 2. λ at OLS | tab 02 Ridge and Lasso, tab 03: "λ = 0: ordinary least squares, no penalty"; at `Ridge(alpha=10)` tab 03 still shows λ = 0.01111 (m = 450) |
+| 3. Polynomial wording | footnote "The distance from the true curve compares …"; prompt "increase the number of observations"; "True curve RMSE" and "dataset size" no longer appear |
+| 4. Gradient table | standardised preset at 4,000 steps: ∂J/∂w and ∂J/∂b print 0 at 390 and 1280 px; at 390 px the Current and Exact columns are visibly separated (−30,660,183.84 \| 0; 0 \| −51,025.22). The zero threshold changes only `fmt`, which the stability bound (`toPrecision`) and c_min do not use: they still read 0.00015376 and 0.08506 |
+| 5. Docs | `COURSE_ALIGNMENT.md`: "30 observations (notebook `n = 30`, seed 42), noise standard deviation 22 kWh, and m = 21"; `NUMERICAL_VALIDATION.md` records the passing `file://` navigation |
+
+Still open, as before, and for the instructor: a screen-reader check, real 200%
+browser zoom and a physical phone. Nothing is merged into `main` until the
+instructor approves.
