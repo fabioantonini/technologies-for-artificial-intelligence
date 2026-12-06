@@ -366,9 +366,19 @@ check("  and how far short it still is", 0.9847 - 0.5423, 0.4424, 5e-5,
 check("dense shortfall at 8,000 images", 0.9800 - 0.7455, 0.2345, 5e-5)
 check("permutation cost, defect typing", 0.9970 - 0.9523, 0.0447, 5e-5)
 check("permutation cost, defect detection", 0.9800 - 0.9798, 0.0002, 5e-5)
-check("transfer gain at 100 images", 0.8640 - 0.7220, 0.1420, 5e-5)
-check("transfer gain at 200 images", 0.8940 - 0.7270, 0.1670, 5e-5)
-check("transfer at 400 images has gone negative", 0.7877 - 0.8447, -0.0570, 5e-5)
+# Section 10.2-10.3: means of six initialisations, quoted to four places, and
+# gains to three from the unrounded means; two of them (0.0975, 0.1105) sit
+# exactly on a rounding boundary, so the tolerance is just over half a unit.
+check("transfer gain at 25 images", 0.5267 - 0.5100, 0.017, 6e-4)
+check("transfer gain at 50 images", 0.7022 - 0.5898, 0.112, 6e-4)
+check("transfer gain at 100 images", 0.8573 - 0.7598, 0.098, 6e-4)
+check("transfer gain at 200 images", 0.8763 - 0.7658, 0.111, 6e-4)
+check("transfer gain at 400 images, under a point", 0.8703 - 0.8613, 0.009, 6e-4)
+check("frozen good source behind trainable, 50", 0.7022 - 0.6247, 0.078, 6e-4)
+check("frozen good source behind trainable, 100", 0.8573 - 0.7547, 0.103, 6e-4)
+check("frozen good source behind trainable, 200", 0.8763 - 0.8236, 0.053, 6e-4)
+check("trainable bad source behind scratch, 50", 0.5898 - 0.5387, 0.051, 6e-4)
+check("trainable bad source behind scratch, 100", 0.7598 - 0.6282, 0.132, 6e-4)
 check("convolutional over dense, synthesis table", 0.9800 - 0.7430, 0.2370, 5e-5)
 check("random forest behind the convolutional network by",
       0.9800 - 0.9780, 0.0020, 5e-5, "handout says two thousandths")

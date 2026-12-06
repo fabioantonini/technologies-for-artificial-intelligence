@@ -144,22 +144,24 @@ photographs. The previous notebook needed hundreds. This one asks what can be bo
    particle) rather than grading pass/fail, because it teaches more than one detector:
    **0.9993** — and the notebook says plainly that **this number is not a result, it is
    a receipt** showing the source task was learned.
-2. **Starting from those weights instead of from noise:**
+2. **Starting from those weights instead of from noise**, six runs per cell:
 
    | labelled images | from scratch | warm-started | gain |
    |---|---|---|---|
-   | 25 | 0.5100 | 0.5100 | 0.000 |
-   | 50 | 0.5707 | 0.6603 | +0.090 |
-   | 100 | 0.7220 | **0.8640** | **+0.142** |
-   | 200 | 0.7270 | 0.8940 | +0.167 |
-   | 400 | 0.8447 | 0.7877 | **−0.057** |
+   | 25 | 0.5100 | 0.5267 | +0.017 |
+   | 50 | 0.5898 | 0.7022 | +0.112 |
+   | 100 | 0.7598 | **0.8573** | **+0.098** |
+   | 200 | 0.7658 | 0.8763 | +0.111 |
+   | 400 | 0.8613 | 0.8703 | +0.009 |
 
-   Read the gain column *across* the rows: nothing at 25, most at 100–200, and
-   **negative at 400**, where the borrowed weights have become a constraint rather than
-   a head start.
+   Read the gain column *across* the rows: nothing at 25, about ten points from 50 to
+   200, and **nothing again at 400**, where the from-scratch network has seen enough to
+   learn its own features. The notebook also prints the worst of the six runs: one
+   frozen-base run at 100 images fell to 0.3453, below chance.
 3. **When transfer makes things worse.** A badly chosen source — kernels trained only
-   on dark scratches — is **stuck at chance** (0.5047 at 100 images) because it is
-   committed to reporting darkness where the new defect is faint.
+   on dark scratches — is **stuck at chance** when frozen (0.5073 at 100 images),
+   because it is committed to reporting darkness where the new defect is bright. Left
+   trainable it recovers slowly: 0.6282 at 100, level with starting from noise at 200.
 4. **What the course adds up to**, every family on the raw 576 pixels and then on four
    hand-made features:
 
@@ -179,10 +181,10 @@ photographs. The previous notebook needed hundreds. This one asks what can be bo
 
 **The two-minute version.** *Forty images of a new defect is not enough to train
 anything, so we borrow. Pre-train on a related task — naming which defect rather than
-grading pass/fail — and then warm-start. The gain is zero at 25 images, fourteen points
-at 100, and negative at 400, where the borrowed weights start to constrain rather than
-help. A badly chosen source, trained only on dark scratches, stays at chance on a faint
-defect. Then the synthesis: run every family from the whole course on the raw pixels
+grading pass/fail — and then warm-start. The gain is nothing at 25 images, about ten
+points from 50 to 200, and nothing again at 400, where the from-scratch network has
+seen enough to learn its own features. A badly chosen source, trained only on dark
+scratches and frozen, stays at chance on a bright defect. Then the synthesis: run every family from the whole course on the raw pixels
 and on four hand-made features. On raw pixels k-NN is at chance and logistic regression
 at 0.89; on four good numbers every classical method sits on the ceiling, the forest one die short. The
 convolutional network gets to the same place from the raw pixels with 1,537 parameters

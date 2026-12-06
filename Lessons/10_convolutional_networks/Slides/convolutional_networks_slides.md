@@ -131,8 +131,8 @@ is the sentence the course closes on, and section 12 is where it is measured.
 # Three results that contradict a slogan
 
 - Permuting the pixels costs the convolution **nothing** on detection
-- Transfer learning helps in a **window**, and is negative outside it
-- Freezing a pre-trained base hurt even the **good** source
+- Transfer learning helps in a **window**, and adds nothing outside it
+- Freezing even the **good** source cost points, and once collapsed
 - All three are measured this afternoon, in front of you
 
 ::: notes
@@ -1230,29 +1230,35 @@ trained from scratch. Expect someone to assume the whole classifier is copied. H
 
 | labelled images | from scratch | warm-started | gain = warm − scratch |
 |---|---|---|---|
-| 25 | 0.5100 | 0.5100 | 0.0000 |
-| 50 | 0.5707 | 0.6603 | +0.0897 |
-| 100 | 0.7220 | **0.8640** | **+0.1420** |
-| 200 | 0.7270 | **0.8940** | **+0.1670** |
-| 400 | 0.8447 | 0.7877 | **−0.0570** |
+| 25 | 0.5100 | 0.5267 | +0.017 |
+| 50 | 0.5898 | **0.7022** | **+0.112** |
+| 100 | 0.7598 | **0.8573** | **+0.098** |
+| 200 | 0.7658 | **0.8763** | **+0.111** |
+| 400 | 0.8613 | 0.8703 | +0.009 |
 
 ::: notes
 The received wisdom is that transfer helps most when data is scarcest. These
-numbers do not say that, and the shape they do describe is more useful.
+numbers do not say that, and the shape they do describe is more useful. Each
+cell is the mean of six initialisations of the network.
 
-At 25 images nothing works - both arms sit at chance. There is too little data
-to fit even a small head onto good features, so the borrowed weights have
-nothing to attach to. Between 50 and 200 the warm start is worth 9 to 17 points
-and the gain *grows* across that range. By 400 it is negative: the from-scratch
-network has now seen enough of the new defect to learn its own features, and
-the borrowed ones are a constraint rather than a head start.
+At 25 images nothing works - both arms sit near chance, under two points
+apart. There is too little data to fit even a small head onto good features,
+so the borrowed weights have nothing to attach to. From 50 to 200 the warm
+start is worth about ten points at every size. By 400 the gain is under a
+point: the from-scratch network has now seen enough of the new defect to learn
+its own features, and the borrowed ones add nothing it could not find itself.
 
 So, in this experiment, transfer occupies a window. Too little data and it has
-nothing to attach to, too much and it has nothing to add. Each cell is the mean
-of two seeds at one of five sizes, so where the window sits is a property of
-this source and this target, not a law; that it has edges is the point. Ask the room how they would find that
-window on a real problem where they cannot see this table. The answer is the
-lesson 5 answer: measure it. Handout section 10.2.
+nothing to attach to, too much and it has nothing to add. Where the window
+sits is a property of this source and this target, not a law; that it has
+edges is the point.
+
+A story worth telling, because it is the lesson 5 habit in action: the first
+version of this table averaged two runs, and it said the gain went negative at
+400 images. One of the two runs had collapsed. Six runs put it back near zero.
+Ask the room how they would find the window on a real problem where they cannot
+see this table. The answer is the lesson 5 answer: measure it, more than twice.
+Handout section 10.2.
 :::
 
 # The window, drawn
@@ -1260,7 +1266,8 @@ lesson 5 answer: measure it. Handout section 10.2.
 ![](transfer_curve.png)
 
 ::: notes
-The same table as a picture. Two things to point at.
+The same table as a picture, with a third line and some crosses. Three things
+to point at.
 
 First, the gap between the warm-started curve and the from-scratch curve opens
 and then closes. That is the window. If you had run this experiment at a single
@@ -1268,45 +1275,55 @@ dataset size - which is what most people do - you could have concluded anything
 you liked, including that transfer is useless, depending on which size you
 picked.
 
-Second, the frozen-base curve, which is below the from-scratch curve at 50 and
-100 images. That is the surprise of the next slide, and it is worth letting
-them see it here first and ask about it themselves.
+Second, the frozen-base curve, dashed. On average it sits between the other
+two from 50 to 200 images: better than starting from noise at 50 and 200,
+level at 100, and always behind the same features left trainable.
+
+Third, the crosses: the worst of the six runs in each arm. The frozen base's
+cross at 100 images is at 0.35, below chance. A mean of six hides that run; a
+single run could have been it. That is the next slide's subject.
 
 The methodological point is one lesson 5 made: a single operating point is not
-a finding. The shape of the curve was the finding, and it needed five sizes to
-appear. Handout section 10.2.
+a finding. The shape of the curve was the finding, and it needed five sizes and
+several runs per size to appear. Handout section 10.2.
 :::
 
 # When transfer makes things worse
 
-| labelled images | from scratch | frozen, typing source | frozen, scratches only |
-|---|---|---|---|
-| 50 | 0.5707 | 0.5273 | 0.5150 |
-| 100 | **0.7220** | 0.5390 | 0.5047 |
-| 200 | 0.7270 | 0.7150 | 0.5350 |
+| labelled images | from scratch | frozen, typing | frozen, scratches only | trainable, scratches only |
+|---|---|---|---|---|
+| 50 | 0.5898 | 0.6247 | 0.5083 | 0.5387 |
+| 100 | 0.7598 | 0.7547 | 0.5073 | 0.6282 |
+| 200 | 0.7658 | 0.8236 | 0.5380 | 0.7709 |
 
 ::: notes
-Read the right-hand column first. A base pre-trained only on scratches, then
-frozen and pointed at the bright cluster defect, never leaves chance at any
-dataset size. This is **negative transfer**, and it is real rather than
-theoretical: those kernels are committed to reporting local darkness where the
-new defect is bright, and a frozen layer cannot change its mind.
+Means of six runs again; the first two columns are the previous slide's.
 
-Now read the middle column, which was included as a control and turned out to
-be the more interesting result. The *good* source, the typing task, is also
-behind starting from noise at 50 and 100 images when frozen, and only pulls
-level at 200. Yet the same source, unfrozen, was fourteen points ahead at
-exactly 100 images.
+Read the third column first. A base pre-trained only on scratches, then frozen
+and pointed at the bright cluster defect, never leaves chance at any dataset
+size. This is **negative transfer**, and it is real rather than theoretical:
+those kernels are committed to reporting local darkness where the new defect
+is bright, and a frozen layer cannot change its mind.
 
-So the features were useful. Freezing them was the mistake. Ask the room which
-of the two columns they would have predicted, and how many of them would have
-frozen the base by default. Handout section 10.3.
+Then the fourth: the same bad source, left trainable. It recovers, slowly -
+5 points behind starting from noise at 50 images, 13 behind at 100, level at
+200. Borrowing the wrong features cost data, because the network had to
+unlearn them first.
+
+Then the second column, the good source frozen. Against starting from noise it
+is ahead at 50 and 200 and level at 100; against the same features left
+trainable (previous slide, 0.7022, 0.8573, 0.8763) it is 8, 10 and 5 points
+behind. And one of its six runs at 100 images fell to 0.35. The features were
+useful; freezing them was a bet, and in this window it mostly lost.
+
+Ask the room how many of them would have frozen the base by default. Handout
+section 10.3.
 :::
 
 # Two rules, and neither is "always pre-train"
 - Transfer carries what the source task **forced** the network to learn
 - Ask what the source required before trusting its features
-- Freezing is a **bet** that the borrowed features are already right
+- Freezing is a **bet**: here it cost 5 to 10 points, and one run collapsed
 - **In doubt: warm start, and leave everything trainable**
 
 ::: notes
@@ -1319,13 +1336,16 @@ transferred to a bright defect; the scratch task did not, and did not.
 
 The second is about freezing. Freezing asserts that the borrowed features need
 no adjustment. When that is true it is cheap and it regularises. When it is
-false there is no recovery, because gradients never reach the frozen layers. An
-unfrozen warm start can at least move away from a mediocre source; a frozen
-base cannot. Be honest about the limit: the experiment froze the bad source and
-never tried it unfrozen, so whether it would recover is not measured here.
+false there is no recovery, because gradients never reach the frozen layers. A
+trainable warm start can move away from a bad source - the previous slide
+measured it doing so, given 200 images - and a frozen base cannot.
+
+Be honest about the limit too: at 400 images, where transfer no longer helps,
+the frozen base came out two points ahead, 0.8904 against 0.8703. The rule is
+for the window, where labels are scarce and transfer is worth having.
 
 The asymmetry is the argument: one option has a bad worst case and the other
-does not. Handout section 10.3.
+has a milder one. Handout section 10.3.
 :::
 
 # Notebook 3, live
@@ -1333,8 +1353,8 @@ does not. Handout section 10.3.
 | section, and its slides | you call (→ the number to come back with) |
 |---|---|
 | the task nobody wants solved, 50 | notebook 2's convolutional network with three outputs → 0.9993 on its own training set |
-| the transfer window, 51-52 | `get_weights`, then `set_weights`, at five sizes → +0.1670 at 200 images |
-| negative transfer, 53-54 | `trainable = False` on the borrowed layers → stuck near 0.50 |
+| the transfer window, 51-52 | `get_weights`, then `set_weights`, five sizes, six runs → about +0.10 from 50 to 200 |
+| negative transfer, 53-54 | `trainable = False` on the borrowed layers → the bad source stays near chance |
 | every family on one problem, 61-62 | `make_pipeline(StandardScaler(), ...)` with `LogisticRegression`, `KNeighborsClassifier`, `SVC`, `RandomForestClassifier` → 0.9780 for the forest |
 | **or atoms 14-15** | `Notebooks/atoms.ipynb` |
 

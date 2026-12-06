@@ -118,7 +118,8 @@ before assuming its features generalise. → § 10.1
 
 **Warm start against a frozen base.** Freezing is a bet that the borrowed features are
 already right. When in doubt, warm start and leave everything trainable: a frozen
-base cannot move away from a bad source, a trainable one at least can. → § 10.3
+base cannot move away from a bad source, and in this lesson a trainable one did,
+given 200 images. → § 10.3
 
 **A window, not a slope.** In this lesson's experiment, too little data and transfer has nothing to attach to; too
 much and it has nothing to add. The gain is largest in between, not at the scarcest

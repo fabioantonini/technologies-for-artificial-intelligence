@@ -657,71 +657,100 @@ feature extractor, not the old classifier.
 
 ### 10.2 A window, not a slope
 
-| labelled images | from scratch | warm-started | frozen base | gain from warm start |
+Each cell is the mean of **six** initialisations:
+
+| labelled images | from scratch | warm-started | frozen base | gain = warm − scratch |
 |---|---|---|---|---|
-| 25 | 0.5100 | 0.5100 | 0.5000 | 0.0000 |
-| 50 | 0.5707 | 0.6603 | 0.5273 | +0.0897 |
-| 100 | 0.7220 | **0.8640** | 0.5390 | **+0.1420** |
-| 200 | 0.7270 | **0.8940** | 0.7150 | **+0.1670** |
-| 400 | 0.8447 | 0.7877 | 0.8727 | −0.0570 |
+| 25 | 0.5100 | 0.5267 | 0.5128 | +0.017 |
+| 50 | 0.5898 | **0.7022** | 0.6247 | **+0.112** |
+| 100 | 0.7598 | **0.8573** | 0.7547 | **+0.098** |
+| 200 | 0.7658 | **0.8763** | 0.8236 | **+0.111** |
+| 400 | 0.8613 | 0.8703 | 0.8904 | +0.009 |
+
+and, because a mean can hide a run that collapsed, the worst of the six:
+
+| labelled images | from scratch | warm-started | frozen base |
+|---|---|---|---|
+| 25 | 0.5100 | 0.5100 | 0.4900 |
+| 50 | 0.5100 | 0.5100 | 0.4900 |
+| 100 | 0.6993 | 0.7273 | **0.3453** |
+| 200 | 0.6560 | 0.7860 | 0.5433 |
+| 400 | 0.8320 | **0.6627** | 0.8373 |
 
 ![](transfer_curve.png)
 
-*Look at the gap between the blue line and the red one, not at either line alone. It is zero at 25 images, widest at 200, and has closed and reversed by 400 — the shape of a window, not of a slope. The dashed line is the frozen base, which never competes until the very end.*
+*Look at the gap between the blue line and the red one, not at either line alone. It is near zero at 25 images, about ten points from 50 to 200, and near zero again at 400: the shape of a window, not of a slope. The crosses are the worst of the six runs in each arm; the frozen base's at 100 images is below chance.*
 
-Each cell is the mean of two initialisations, at five training sizes, so the
-shape is a measurement on this source and this target, not a law.
+Five training sizes, six initialisations each: the shape is a measurement on
+this source and this target, not a law.
 
 The received wisdom is that transfer helps most when data is scarcest. **These
 numbers do not say that**, and the shape they do describe is more useful:
 
-- **At 25 images nothing works.** Both arms sit at chance. There is too little
-  to fit even a head onto good features.
-- **Between 50 and 200 the warm start is worth 9 to 17 points**, and the gain
-  *grows* across that range rather than shrinking.
-- **By 400 it has stopped helping.** The from-scratch network has now seen
-  enough of the new defect to learn its own features, and the borrowed ones are
-  a constraint rather than a head start.
+- **At 25 images nothing works.** All three arms sit near chance, and the warm
+  start's gain is 0.5267 − 0.5100 = 0.017. There is too little to fit even a
+  head onto good features.
+- **From 50 to 200 the warm start is worth about ten points** at every size:
+  0.7022 − 0.5898 = 0.112, 0.8573 − 0.7598 = 0.098, 0.8763 − 0.7658 = 0.111.
+- **By 400 the gain has gone**: 0.8703 − 0.8613 = 0.009, less than a point.
+  The from-scratch network has now seen enough of the new defect to learn its
+  own features, and the borrowed ones add nothing it could not find itself.
 
 In this experiment transfer occupies a **window**: too little data and it has
 nothing to attach to, too much and it has nothing to add. Where the window
 sits depends on the source task, the training procedure and the target data;
 the lesson to carry is that it has edges, and that they have to be measured.
 
+**Checks.** An earlier version of this section averaged two initialisations
+and reported the gain as negative at 400 images, −0.057, and freezing as
+worse than starting from noise. Both came from one of the two runs, which had
+collapsed (0.6627 for the warm start at 400, 0.3453 for the frozen base at
+100). Six runs put the gain at 400 back near zero. The habit to take from it:
+before a two-run mean becomes a sentence, look at the two runs.
+
 ### 10.3 When transfer makes things worse
 
 Repeat the experiment with a source chosen badly — pre-train only on
 scratches, which are dark lines, and transfer to clusters, which are bright
-specks. With the base frozen so the borrowed features must stand alone:
+specks — once with the borrowed layers frozen and once left trainable. The
+first two columns are section 10.2's runs.
 
-| labelled images | from scratch | frozen, from the typing task | frozen, from scratches only |
-|---|---|---|---|
-| 50 | 0.5707 | 0.5273 | 0.5150 |
-| 100 | 0.7220 | 0.5390 | 0.5047 |
-| 200 | 0.7270 | 0.7150 | 0.5350 |
+| labelled images | from scratch | frozen, typing task | frozen, scratches only | trainable, scratches only |
+|---|---|---|---|---|
+| 50 | 0.5898 | 0.6247 | 0.5083 | 0.5387 |
+| 100 | 0.7598 | 0.7547 | 0.5073 | 0.6282 |
+| 200 | 0.7658 | 0.8236 | 0.5380 | 0.7709 |
 
-Two findings, and the second was not planned.
+Three findings.
 
-**The badly chosen source never leaves chance.** Its kernels are committed to
-reporting darkness where the new defect is bright, and a frozen layer cannot
-change its mind. This is **negative transfer**, and it is real.
+**The badly chosen source, frozen, never leaves chance**: 0.5083, 0.5073,
+0.5380. Its kernels are committed to reporting darkness where the new defect
+is bright, and a frozen layer cannot change its mind. This is **negative
+transfer**, and it is real.
 
-**But freezing hurt the good source too.** The typing features, frozen, are
-also behind starting from noise at 50 and 100 images, and only pull level by
-200 — while the *unfrozen* warm start from the same source was 14 points ahead
-at exactly 100. The features were useful; freezing them was the mistake.
+**Left trainable, the bad source recovers, slowly.** It is
+0.5898 − 0.5387 = 0.051 behind starting from noise at 50 images and
+0.7598 − 0.6282 = 0.132 behind at 100, and level at 200 (0.7709 against
+0.7658). Borrowing the wrong features cost data: the network had to unlearn
+them first.
+
+**Freezing the good source cost points, and once it cost everything.** Frozen,
+the typing features are behind the same features left trainable by
+0.7022 − 0.6247 = 0.078 at 50 images, 0.8573 − 0.7547 = 0.103 at 100 and
+0.8763 − 0.8236 = 0.053 at 200, and one of the six frozen runs at 100 fell to
+0.3453, below chance. Only at 400, where transfer no longer helps, did the
+frozen base come out ahead, 0.8904 against 0.8703.
 
 So the rule is neither "always pre-train" nor "freeze the base":
 
 - **Transfer carries whatever the source task forced the network to learn, and
   nothing else.** Ask what the source actually required before assuming its
   features generalise.
-- **Freezing is a bet that the borrowed features are already right.** It is
-  cheap, and safe only when source and target are close. When in doubt, warm
-  start and leave everything trainable. A frozen base cannot move away from a
-  bad source; a trainable one at least can, although this experiment did not
-  test whether an unfrozen model started from the scratch-only source
-  actually does.
+- **Freezing is a bet that the borrowed features are already right.** Here,
+  in the window where transfer pays, it lost 5 to 10 points on average and
+  once collapsed. When in doubt, warm start and leave everything trainable: a
+  frozen base cannot move away from a bad source, and the trainable one here
+  did, given 200 images.
 
 ---
 
@@ -815,7 +844,7 @@ two thousandths of it.
 | the answer depends on a few features crossing thresholds | a tree ensemble, and it may be unbeatable |
 | you can write the right feature down yourself | do that first, and check whether anything beats it |
 | distances between whole examples are meaningful | k-nearest neighbours; check the dimensionality first |
-| labels are scarce and a related task is not | transfer, warm start, do not freeze |
+| labels are scarce and a related task is not | transfer: warm start, keep the base trainable, measure the gain at your size |
 | you cannot say what assumption your model encodes | you have not chosen a model, you have chosen a default |
 
 ### 12.2 And after this
@@ -856,8 +885,8 @@ build one of these systems from being able to say whether it is any good.
   points on typing: weight sharing and locality are two assumptions, and only
   the second concerns arrangement.
 - In this experiment transfer occupies a **window** — nothing at 25 images,
-  +17 points at 200, negative by 400 — and freezing a base is a bet that the borrowed features
-  are already right.
+  about ten points from 50 to 200, nothing at 400 — and freezing a base is a bet
+  that the borrowed features are already right: here it cost 5 to 10 points.
 - On raw pixels a random forest came within 0.002 of the convolutional network
   and a dense network lost to logistic regression. **The representation is doing most of
   the work; the only question is who builds it.**
