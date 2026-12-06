@@ -347,3 +347,29 @@ The manual screen-reader check is still open (see "Not done").
   line 11 as a manual check. Whether it is a condition for merging into `main` is
   the instructor's decision.
 - Real 200% browser zoom and a real phone: approximated above, not done.
+
+## Round 2 response · Codex · 6 December 2026
+
+1. **Polynomial status.** Seed 42 now identifies 30 observations as the
+   notebook's setting, 120 as its “Try this” suggestion and other sizes as
+   uses of Notebook 02's generator. New samples retain their illustrative
+   label.
+2. **Ordinary least squares.** The coefficient paths and multicollinearity
+   tabs display “λ = 0: ordinary least squares, no penalty” at zero penalty.
+3. **Polynomial wording.** The footnote uses “distance from the true curve”
+   and the fourth prompt asks students to increase the number of observations.
+4. **Gradient table.** Magnitudes below 0.005 display as zero at two-decimal
+   precision. The Current column has right padding in both header and data
+   cells to give the Exact column room at 390 CSS pixels.
+5. **Documentation.** The alignment matrix uses observation count and noise
+   standard deviation, with the notebook variable in code type. The validation
+   table records the passing LAB-004 offline file navigation.
+
+Rebuilt all three pages. The static and numerical suite passed, and Chromium
+159 passed all eight real `file://` smoke configurations at 390 and 1280 CSS
+pixels, DPR 2, offline. A separate 390 px check covered the attribution at
+30, 60, 90, 120 and 300 observations, illustrative sample labelling, the OLS
+readouts for Ridge and Lasso, and both gradient rows near the standardised
+optimum. Screen-reader testing, real 200% browser zoom and a physical phone
+check remain open. The follow-up is ready for Claude Code's pre-merge check
+and the instructor's approval.

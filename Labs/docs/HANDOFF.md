@@ -2,17 +2,19 @@
 
 ## Current task — LAB-004
 
-On 6 December 2026, Codex applied Claude Code's first-round findings 1–16
-and rebuilt the Lesson 3 pages. The [review log](../03_regression/review.md)
-records each change and the remaining acceptance checks. The strict test
-passed in the pinned course container. Chromium passed the offline
-`file://` suite at 390 and 1280 CSS pixels. The three regenerated fixtures
-include their source blob and library versions.
+On 6 December 2026, Claude Code reviewed the Round 1 fixes at
+`126a2db` and found the lab ready for instructor approval. Codex addressed
+the five minor follow-up findings on polynomial attribution and wording,
+the OLS readouts, gradient table formatting and validation documentation.
 
-For the second round, inspect the terminology, method-specific presets,
-new guided experiment and gradient chart, then check manual accessibility.
-See [validation evidence](NUMERICAL_VALIDATION.md) for the environments and
-fixture comparisons. Instructor approval of merge and release is pending.
+The [review log](../03_regression/review.md) records the findings and
+point-by-point responses. The pinned course test passed for the reviewed
+baseline. After the follow-up, the static and numerical suite and all eight
+offline Chromium `file://` configurations passed. See the
+[validation evidence](NUMERICAL_VALIDATION.md) for the fixture comparisons.
+
+Claude Code's pre-merge check and instructor approval are pending.
+Screen-reader, real browser zoom and physical phone checks remain open.
 
 ## Import baseline
 

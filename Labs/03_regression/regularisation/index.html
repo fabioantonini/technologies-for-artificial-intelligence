@@ -63,6 +63,7 @@ function geo(){let m=$('method').value,l=val('gLambda'),r=val('rho'),u=val('u'),
 function axis(method){const values=REF.alphas[method],lo=Math.log10(values[1])-.7,hi=Math.log10(values.at(-1)),x=i=>i===0?lo:Math.log10(values[i]);return {values,lo,hi,x,ticks:[[lo,'OLS'],...Array.from({length:Math.floor(hi)-Math.ceil(Math.log10(values[1]))+1},(_,i)=>{let p=Math.ceil(Math.log10(values[1]))+i;return [p,`10^${p}`]})]}}
 const alphaLabel=a=>a.toLocaleString('en-US',{maximumSignificantDigits:5});
 function derived(method, a) {
+    if (a === 0) return 'λ = 0: ordinary least squares, no penalty';
     if (method === 'Ridge') {
         return `Mathematical λ = <code>alpha</code>/(2m) = ${(a/900).toPrecision(4)} (m = 450)`;
     }
