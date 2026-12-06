@@ -72,8 +72,8 @@ away where the response was and keeps whether it happened.*
 ## A convolutional network on the wafer line
 
 **What it is for.** The counting and the checking are worth nothing until they are
-measured against the alternative — lesson 9's dense network, on exactly the same
-images.
+measured against the alternative — a dense network of the kind lesson 9 built,
+on exactly the same images.
 
 **The setup.** 8,000 training images, 2,000 test, ceiling realised on the test set
 **0.9800**.

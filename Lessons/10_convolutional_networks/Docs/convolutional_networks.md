@@ -137,6 +137,14 @@ Notebook 01 implements it in eleven lines and checks it against `scipy`, which
 is an independent implementation by other people: the largest disagreement is
 $8.9 \times 10^{-16}$, which is floating-point rounding and not an error.
 
+*A little history.* The idea is older than the training. In 1959 David Hubel and
+Torsten Wiesel found neurons in the cat's visual cortex that each respond to a
+small patch of the visual field, its **receptive field**, work that earned them
+a Nobel prize in 1981. In 1980 Kunihiko Fukushima's *neocognitron* stacked layers
+of local detectors, each copied across the image, with pooling-like stages
+between them; what it lacked was backpropagation, which Yann LeCun's group added
+in 1989 to read handwritten postcodes.
+
 ### 3.2 How big is the output?
 
 With an $H \times H$ input, an $f \times f$ kernel, padding $p$ and stride $s$:
@@ -315,6 +323,11 @@ The predictable mistake here is to take "often identical" for "always
 identical" after one 2×2 pooling. Students see the maximum survive four
 sizes in the figure and generalise; the figure shows one map, pooled, not a
 map shifted by one pixel across a window edge.
+
+*Where the name comes from.* "Receptive field" is the neuroscientists' term from
+section 3.1: Hubel and Wiesel used it for the patch of the visual field a single
+neuron responds to, and deep learning borrowed it for the patch of image a
+single output depends on.
 
 ---
 
@@ -619,7 +632,10 @@ now.
 
 **Transfer learning** starts the new network from the weights of one trained on
 a related task, on the argument that early layers detect local contrast and
-nothing about that is specific to scratches.
+nothing about that is specific to scratches. Jason Yosinski and colleagues
+measured this layer by layer in 2014: the first layers of an image network
+transferred almost regardless of the task, the last ones were the most specific
+to the task they were trained on.
 
 ### 10.1 The source task is the whole game
 

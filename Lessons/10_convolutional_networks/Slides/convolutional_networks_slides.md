@@ -77,8 +77,8 @@ brightness values.
 
 Ask the room the obvious follow-up before moving on: if the convolution is the
 architecture that *does* use the arrangement, what should happen to it under
-that same permutation? Hold their answer. We measure it at 2:43, and most
-people in the room will be wrong. Handout section 1.
+that same permutation? Hold their answer. We measure it in the last segment,
+about two hours and forty minutes in, and most people in the room will be wrong. Handout section 1.
 :::
 
 # One assumption changes
@@ -90,8 +90,8 @@ people in the room will be wrong. Handout section 1.
 
 ::: notes
 Reassure them about scope. Nothing derived in lesson 9 is superseded: the chain
-rule right to left, the ŷ − y gradient at the output, the initialisation and
-optimiser advice all apply unchanged. A convolutional layer is a layer, and it
+rule right to left, the ŷ − y gradient at the output, and the Adam optimiser
+all apply unchanged. A convolutional layer is a layer, and it
 trains the way every other layer trains.
 
 What is new is the *shape* of the layer, and the two assumptions that shape
@@ -107,8 +107,9 @@ Handout sections 1 and 9.
 # Not "convolution wins on images"
 
 - A random forest on raw pixels will come within **0.002** today
-- Lesson 9's dense network will lose to plain logistic regression
-- Four hand-written numbers bring every classical family within one die of the ceiling
+- A dense network like lesson 9's will lose to plain logistic regression
+- Four hand-written numbers per image bring every classical family to the best score
+  the data allows, or one image in 2,000 short of it
 - What wins is the **representation**, not the model family
 
 ::: notes
@@ -119,8 +120,8 @@ the final segment of this lesson does not support it.
 
 On the same wafer photographs, a random forest given raw pixels and no notion
 whatsoever of which pixel adjoins which reaches 0.9780 against the
-convolutional network's 0.9800. Lesson 9's dense network reaches 0.7430,
-behind logistic regression's 0.8905. The spread across families is enormous,
+convolutional network's 0.9800. A dense network of the kind lesson 9 built
+reaches 0.7430, behind logistic regression's 0.8905. The spread across families is enormous,
 and it does not line up with how modern each family is.
 
 The thing that changes everything is what the model is given to look at. That
@@ -153,19 +154,20 @@ wrote them, which is the only reason they are in the lesson.
 Handout sections 9 and 10.
 :::
 
-# Five numbers so far; today the sixth
+# Five of nine numbers; today the tenth
 
-- **77%** accuracy on coin-flip labels, from leakage alone
+- **77%** accuracy on coin-flip labels, from leakage
 - **94 of 128** imputed rows borrowed from the test set
-- **365**: the largest coefficient a 0.01 penalty leaves
-- **37 of 40** disguised accounts caught by reconstruction error
-- A hidden layer: worth **39** points on one problem, **2.8** on another
+- **365**: the largest coefficient `Ridge(alpha=0.01)` leaves
+- **37 of 40** disguised accounts caught
+- A hidden layer: **39** points on one problem, **2.8** on another
 
 ::: notes
 This course has produced one number per lesson worth carrying out of the room,
-and this is the last time the list gets extended. Read the five out - they are
-lessons 1, 2, 3, 8 and 9 - and say that the sixth arrives at about half past
-one this afternoon.
+and this is the last time the list gets extended. Read the five on the slide
+out - they are lessons 1, 2, 3, 8 and 9; lessons 4 to 7 have one each too,
+left off only to keep the slide short - and say that the tenth arrives about an
+hour and a half into the lesson.
 
 The point of the list is not nostalgia. Each of these numbers was a surprise to
 somebody who had the correct general principle already: leakage is bad,
@@ -180,7 +182,7 @@ what they think it will be about.
 # Meridian's wafers
 
 - Lesson 9's optical sensors are cut from silicon wafers
-- Every die is photographed at **24×24 pixels** and graded
+- Every **die** (one sensor chip) is photographed at **24×24 pixels** and graded
 - Rejected if it carries a defect: a scratch of about seven pixels, or a bright particle
 - Film thickness varies smoothly across each die
 
@@ -218,8 +220,8 @@ is useless here. Then point at how few pixels the defect actually occupies  -
 about seven of 576, roughly one percent of the image.
 
 Ask the room: how many of these twelve images would you need to see before you
-could grade a thirteenth? People answer two or three. Lesson 9's dense network
-is still 0.235 short of the ceiling with eight thousand, and the reason why is
+could grade a thirteenth? People answer two or three. A dense network of the
+kind lesson 9 built is still 0.235 short of the ceiling with eight thousand, and the reason why is
 the whole first half of this lesson. Handout section 1.1.
 :::
 
@@ -249,8 +251,8 @@ Hold the answers - section 9 measures it, and the answer is not an even split.
 
 # The grading station is wrong 2% of the time
 
-- Published error rate **2%**; notebook 01's batch drew **2.55%**
-- A high draw at 2.5 standard deviations, not a bug
+- Published error rate **2%**, so the **ceiling**, the best expected score, is 1 − 0.02 = **0.98**
+- Notebook 01's 4,000 dies drew **2.55%**: 2.5 standard deviations high, unusual but not a bug
 - Every score today is read against the ceiling of the set it was measured on
 - For the 2,000-image test set that ceiling is **0.9800**
 
@@ -260,11 +262,12 @@ discipline, new number: this station mislabels 2% of dies, so a classifier that
 knows every true grade is *scored* at 0.98 on average, however good it is.
 
 The 2.55% is worth a sentence of its own because a student who checks will find
-it and assume something is broken. It is not: with a few thousand dies, a 2%
-process draws 2.55% about as often as you would expect, and 2.5 standard
-deviations above the mean is an ordinary event when you look at several
-batches. The response is to quote the ceiling realised on the set actually
-used, not the design figure.
+it and assume something is broken. It is not, but it is not typical either.
+Over 4,000 dies the standard deviation of the error rate is
+√(0.02 × 0.98 / 4000) = 0.0022, so 2.55% is (0.0255 − 0.02) / 0.0022 = 2.5
+standard deviations high: roughly one batch in 160 draws that high, and eight
+other seeds give 2.01% on average. A rare draw, not a bug. The response is to
+quote the ceiling realised on the set actually used, not the design figure.
 
 Put the question to the room: if the station is wrong 2% of the time and a
 model is right about every die, what accuracy will you measure? The answer is
@@ -298,12 +301,12 @@ covers a 3×3 patch. About 576 of them - trained separately. Handout section 2.
 
 # 80 parameters against 147,712
 
-| layer | parameters |
-|---|---|
-| dense, 256 units | 147,712 |
-| dense, 1024 units | 590,848 |
-| convolutional, 8 kernels of 3×3 | **80** |
-| convolutional, 32 kernels of 5×5 | 832 |
+| layer | counted as | parameters |
+|---|---|---|
+| dense, 256 units | 576 × 256 + 256 | 147,712 |
+| dense, 1024 units | 576 × 1024 + 1024 | 590,848 |
+| convolutional, 8 kernels of 3×3 | 8 × 9 + 8 | **80** |
+| convolutional, 32 kernels of 5×5 | 32 × 25 + 32 | 832 |
 
 ::: notes
 The eight kernels of 3×3 come to 80 parameters: eight kernels of nine weights,
@@ -324,7 +327,7 @@ together. Handout section 2.
 # Compression is the least interesting reading
 
 - The convolutional layer produces **more** numbers, not fewer
-- Eight feature maps of 24×24 is **4,608** outputs, against 256
+- Eight feature maps of 24×24 is 8 × 576 = **4,608** outputs, against 256
 - It is not a smaller layer: it is a differently **tied** one
 - The 1,846-fold parameter ratio is a side effect
 
@@ -365,7 +368,7 @@ scratches at 576 positions. The convolutional network needs scratches.
 The phrase "inductive bias" belongs here, and it is worth defining carefully:
 an assumption built into the model's structure rather than learned from data.
 Weight sharing is one. It is not free - it is only correct because of the
-second property two slides ago - but when it is correct, it is worth more than
+second property of slide 11 - but when it is correct, it is worth more than
 any amount of tuning. Handout section 2.
 :::
 
@@ -401,6 +404,7 @@ Handout section 1.1.
 - At each position, write down the weighted sum of the pixels it covers
 - The result is a **feature map**: one number per position
 - The kernel is small; the image is not
+- In code: `layers.Conv2D(8, 3, padding="same")`, eight kernels of 3×3
 
 ::: notes
 Say it in words first and let them picture the sliding window before the
@@ -417,6 +421,11 @@ the previous segment made concrete.
 Ask the room what the output of the sliding window means at each position. It
 is the answer to one fixed question - "how much does the pattern I encode look
 like what is here?" - asked everywhere at once. Handout section 3.1.
+
+A line of history if the room is with you: in 1980 Kunihiko Fukushima's
+neocognitron already stacked local detectors copied across the image; what it
+lacked was backpropagation, which Yann LeCun's group added in 1989 to read
+handwritten postcodes.
 :::
 
 # One weighted sum, at every position
@@ -484,18 +493,18 @@ of the image, and it is simply not taken - those pixels are never looked at by
 that layer. Students who have only ever used `padding="same"` meet this the
 first time they set a stride and lose a row.
 
-Get them to predict the next slide's five answers before it appears. Handout
+Get them to predict the next slide's four answers before it appears. Handout
 section 3.2.
 :::
 
 # Worked on this lesson's 24×24 images
 
-| kernel | padding | stride | output |
-|---|---|---|---|
-| 3 | 0 | 1 | 22 |
-| 3 | 1 | 1 | **24** |
-| 5 | 2 | 1 | **24** |
-| 3 | 1 | 2 | **12** |
+| kernel f | padding p | stride s | ⌊(24 + 2p − f) / s⌋ + 1 | output |
+|---|---|---|---|---|
+| 3 | 0 | 1 | 21 / 1 + 1 | 22 |
+| 3 | 1 | 1 | 23 / 1 + 1 | **24** |
+| 5 | 2 | 1 | 23 / 1 + 1 | **24** |
+| 3 | 1 | 2 | ⌊23 / 2⌋ + 1 = 11 + 1 | **12** |
 
 ::: notes
 Walk two of these out loud. Row one: 24 plus nothing, minus 3, over 1, plus 1
@@ -577,7 +586,6 @@ neighbours, which is a scratch. Flip every sign and the sum is still zero, but
 the kernel now looks for bright spots. Expect someone to say the zero sum is
 what finds the scratch - it is the property the algebra proves, so the
 confusion is reasonable. Handout section 3.3.
-Handout section 3.3.
 :::
 
 # Nine numbers, no training: 3.129 against 1.118
@@ -612,11 +620,14 @@ nearly zero. Nobody told it to. Handout sections 3.3 and 12.
 
 # Notebook 1, live
 
-- The convolution in eleven lines, checked against scipy
-- Output sizes measured, then compared with the formula
-- Four kernels by hand, and the zero-sum one that works
-- Equivariance checked at four offsets, then pooling
-- **Or atoms 1-7**, in `Notebooks/atoms.ipynb`
+| section, and its slides | you call (→ the number to come back with) |
+|---|---|
+| what a dense layer would have to learn, 13-16 | NumPy only → 147,712 parameters against 80 |
+| the operation in eleven lines, 18-20 | NumPy, checked against `scipy.signal.correlate2d` → 8.9 × 10⁻¹⁶ |
+| output sizes, 21-23 | the formula against the shape measured → six of six agree |
+| kernels by hand, 24-26 | four 3×3 arrays of weights → 3.129 against 1.118 |
+| equivariance, then pooling, 29-34 | `np.roll`, then a 2×2 maximum → difference 0; maximum 3.129 |
+| **or atoms 1-7** | `Notebooks/atoms.ipynb`: `layers.Conv2D`, `keras.Sequential`, `keras.Input` |
 
 ::: notes
 Run `Notebooks/01_what_a_convolution_is.ipynb`. Twenty minutes. Or atoms
@@ -652,7 +663,7 @@ produces today's number. Worth saying so before they leave the room.
 
 - **Equivariance**: the response does not change, it **moves**
 - It follows in one line from the definition
-- Notebook 01 checks it at four offsets: largest difference exactly **0**
+- Notebook 01 checks it at four offsets: away from the border, largest difference exactly **0**
 - A dense layer has nothing of the kind
 - Shift by one pixel and all 576 weights meet different pixels
 
@@ -719,7 +730,7 @@ and it is worse than noise - it is below chance. Handout section 4.1.
 - Equivariance says the response **moves** with the defect
 - To grade a die we do not want it to move
 - We want one number: did a strong response occur **anywhere**?
-- Max pooling takes the maximum over a window, discarding the position
+- **Max pooling**, `layers.MaxPooling2D(2)`: the maximum of each 2×2 window
 - 24×24 down to 3×3, and the maximum is still 3.129
 
 ::: notes
@@ -761,10 +772,10 @@ of them use architectures that undo this pooling later. Handout section 4.2.
 
 # Three things pooling does
 
-- Turns equivariance into **approximate invariance**: one pixel of shift often changes nothing
-- Enlarges the receptive field: 3×3 after pooling covers 8×8 of the image
-- Discards spatial precision, which is a **cost** when *where* is the answer
-- **Global** max pooling: one number per kernel, over the whole map
+- **Approximate invariance**: one pixel of shift often changes nothing
+- A larger **receptive field** (the image patch one output sees): 8×8 here
+- Lost precision: a **cost** when *where* is the answer
+- **Global** max pooling, `GlobalMaxPooling2D`: one number per kernel
 
 ::: notes
 Separate the three, because they are usually presented as one benefit and only
@@ -777,13 +788,16 @@ neighbouring window. That is why the bullet says approximate.
 
 On the receptive field, count it once with them: a 3×3 kernel after a 2×2
 pooling spans 6×6 of the map it pooled, and the first 3×3 layer underneath adds
-one pixel on each side, so 8×8 of the image. Handout section 4.2. Receptive field growth is the reason
+one pixel on each side, so 8×8 of the image. The name is borrowed from
+neuroscience: in 1959 David Hubel and Torsten Wiesel found neurons in the cat's
+visual cortex that each answer to a small patch of the visual field, and won a
+Nobel prize for it in 1981. Receptive field growth is the reason
 depth works at all - stack pooling and small kernels and a 3×3 window at layer
 four sees most of the die, for nine weights. Precision loss is the bill.
 
 The last bullet is the design choice that makes today's headline result
-possible. Global max pooling reduces each of the 16 feature maps to a single
-number: did this kernel ever fire strongly, anywhere on this die? There is no
+possible. Global max pooling reduces each feature map of the last
+convolutional layer to a single number: did this kernel ever fire strongly, anywhere on this die? There is no
 position left in the representation for the dense head to depend on, which is
 why this network barely cares where the defect is. Barely, not at all: the
 zero padding at the border and the strided pooling before the global maximum
@@ -794,23 +808,26 @@ Handout section 4.2.
 
 # 1,537 parameters, in full
 
-| layer | output shape | parameters |
-|---|---|---|
-| conv, 8 kernels of 3×3, same | 24 × 24 × 8 | 80 |
-| max pool 2×2 | 12 × 12 × 8 | 0 |
-| conv, 16 kernels of 3×3, same | 12 × 12 × 16 | 1,168 |
-| max pool 2×2 | 6 × 6 × 16 | 0 |
-| global max pool | 16 | 0 |
-| dense 16, then dense 1 | 1 | 289 |
-| **total** | | **1,537** |
+| layer | output shape | counted as | parameters |
+|---|---|---|---|
+| conv, 8 kernels of 3×3, same | 24 × 24 × 8 | 8 × 9 + 8 | 80 |
+| max pool 2×2 | 12 × 12 × 8 | nothing to learn | 0 |
+| conv, 16 kernels of 3×3, same | 12 × 12 × 16 | 16 × (9 × 8) + 16 | 1,168 |
+| max pool 2×2 | 6 × 6 × 16 | nothing to learn | 0 |
+| global max pool | 16 | nothing to learn | 0 |
+| dense 16, then dense 1 | 1 | (16 × 16 + 16) + (16 + 1) | 289 |
+| **total** | | | **1,537** |
 
 ::: notes
 Read the shape column down the middle: 24, 12, 6, then 16 numbers, then one.
 The image is progressively traded for depth, and then the global maximum
 collapses the spatial dimensions entirely.
 
-Against this, lesson 9's dense network on the same images has 213,761
-parameters - a factor of 139. Both are trained with the same optimiser, the same
+Against this, a dense network of the kind lesson 9 built - flatten the image,
+two hidden layers of 256 ReLU units, one sigmoid output - has 213,761
+parameters on these images: 576 × 256 + 256, plus 256 × 256 + 256, plus
+256 + 1. A factor of 213,761 / 1,537 = 139. Lesson 9's own digit networks were
+smaller because its images were 8×8. Both are trained with the same optimiser, the same
 loss and the same epoch budget throughout this lesson, which is what makes
 every comparison today about architecture rather than about tuning.
 
@@ -848,7 +865,7 @@ Ask the room what the third convolutional layer would cost if we added one with
 # Head to head, and where the missing 2% lives
 
 - Mean, then standard deviation, over two seeds
-- Dense network, lesson 9: **0.6928**, 0.0342
+- Dense network (two layers of 256, lesson 9's kind): **0.6928**, 0.0342
 - Convolutional: **0.9800**, 0.0000
 - Against the **true** grade the convolutional network scores **1.0000**
 - Its visible 0.98 is the grading station's error and nothing else
@@ -919,9 +936,9 @@ and it is wrong here. Handout section 6.
 
 # The number to carry out of the room
 
-| network | trained band | moved to the other half | cost |
+| network | trained band | moved to the other half | cost = moved − trained |
 |---|---|---|---|
-| dense (lesson 9) | 0.8567 | **0.4617** | **−0.3950** |
+| dense (lesson 9's kind) | 0.8567 | **0.4617** | **−0.3950** |
 | convolutional | 0.9800 | 0.9847 | +0.0047 |
 
 ::: notes
@@ -935,7 +952,7 @@ the moved defect; it is confidently wrong about it, because the pixels that
 used to carry evidence of "clean" are now the ones carrying the defect. Nothing
 degraded gracefully. Thirty-nine and a half points, from moving a scratch.
 
-This is the sixth carry-home number of the course and the last one it will
+This is the tenth carry-home number of the course and the last one it will
 produce. Ask them to write it down now: 0.8567 to 0.4617, against 0.9800 to
 0.9847. Everything else today is commentary on that line. Handout section 6.
 :::
@@ -957,7 +974,7 @@ Right panel: the result from the previous slide, drawn. The dense network's bar
 falls through the chance line; the convolutional network's does not move.
 
 Point at the averaged panels once more and note what they say about the dense
-network's task. During training, every defect it ever saw was in the top third
+network's task. During training, every defect it ever saw was in the top band
 of the image. It had no reason whatsoever to build a detector anywhere else,
 and no mechanism that would have shared one if it had. Handout section 6.
 :::
@@ -1019,7 +1036,7 @@ true? Handout section 6.
 # Augmentation buys 8 points and leaves it 44 short
 
 - Show the dense network shifted copies: a moved scratch is still a scratch
-- Dense: 0.4617 → **0.5423**, a real gain of **+0.0807**
+- Dense: 0.4617 → **0.5423**, about **8 points** gained
 - Convolutional: 0.9847 → 0.9847, unchanged, with nothing to gain
 - Augmentation **teaches** an invariance: approximate, and forgettable
 - Architecture **asserts** it: exact, free, permanent
@@ -1069,12 +1086,13 @@ optimiser, or a correct assumption. Handout section 8.
 
 # Notebook 2, live
 
-- Both architectures trained head to head, with seed spreads
-- The translation experiment, run in front of you
-- Augmentation with the epoch budget equalised
-- The learning curve from 100 images to 8,000
-- The permutation test: hold your prediction
-- **Or atoms 8-13**, in `Notebooks/atoms.ipynb`
+| section, and its slides | you call (→ the number to come back with) |
+|---|---|
+| two architectures, 35-36 | `Sequential`, `Input`, `Flatten`, `Dense`; `Conv2D`, `MaxPooling2D`, `GlobalMaxPooling2D`, `Model`; `Adam` → 213,761 and 1,537 |
+| head to head, the defect moved, 37-43 | `fit`, `evaluate`, two seeds → 0.6928 against 0.9800; moved, 0.8567 to 0.4617 |
+| augmentation, how much data, 44-45 | `np.roll` per image → 0.5423; 100 to 8,000 images → ceiling at 500 |
+| the permutation, 56-59 | one fixed shuffle of the 576 pixels → typing 0.9970 to 0.9523 |
+| **or atoms 8-13** | `Notebooks/atoms.ipynb`; `AveragePooling2D`, `tf.Variable`, `tf.GradientTape` count the receptive field |
 
 ::: notes
 Run `Notebooks/02_convnets_on_wafers.ipynb`. Twenty-two minutes. Or atoms
@@ -1107,7 +1125,7 @@ room will be wrong, and that is the point of the final segment.
 
 - A contamination **cluster**: several faint specks together
 - By Friday, a few dozen labelled photographs
-- Section 8 says the network needs several hundred
+- The learning curve of slide 45 says the network needs several hundred
 - Waiting six months is no answer: the line ships now
 - Can we borrow from a network trained on something else?
 
@@ -1154,7 +1172,7 @@ Handout section 10.
 
 - **Transfer learning**: initialise from a network trained on a related task
 - The argument: early layers detect local contrast, which is not scratch-specific
-- Two knobs: which **source** task, and which layers stay **frozen**
+- Two knobs: which **source** task, and which layers stay **frozen** (not updated by training)
 - Both knobs matter more than the received wisdom suggests
 
 ::: notes
@@ -1167,6 +1185,10 @@ image network learns local contrast operators - we saw eight of them
 rediscovering the zero-sum trick - and there is nothing about local contrast
 that is specific to scratches. If that is true, those layers are worth
 borrowing.
+
+One date worth giving: in 2014 Jason Yosinski and colleagues measured layer by
+layer how far an image network's features transfer, and found the first layers
+the most general and the last ones the most specific to their task.
 
 Flag the two knobs now, because the next three slides are one measurement each
 of them. Which source task, and how much of the borrowed network you allow to
@@ -1206,9 +1228,10 @@ trained from scratch. Expect someone to assume the whole classifier is copied. H
 
 # A window, not a slope
 
-| labelled images | from scratch | warm-started | gain |
+| labelled images | from scratch | warm-started | gain = warm − scratch |
 |---|---|---|---|
 | 25 | 0.5100 | 0.5100 | 0.0000 |
+| 50 | 0.5707 | 0.6603 | +0.0897 |
 | 100 | 0.7220 | **0.8640** | **+0.1420** |
 | 200 | 0.7270 | **0.8940** | **+0.1670** |
 | 400 | 0.8447 | 0.7877 | **−0.0570** |
@@ -1307,11 +1330,13 @@ does not. Handout section 10.3.
 
 # Notebook 3, live
 
-- Pre-training on the task nobody wants solved, up to 0.9993
-- The transfer window, measured at five dataset sizes
-- Negative transfer, from a source chosen badly on purpose
-- Every family the course has met, on one problem
-- **Or atoms 14-15**, in `Notebooks/atoms.ipynb`
+| section, and its slides | you call (→ the number to come back with) |
+|---|---|
+| the task nobody wants solved, 50 | notebook 2's convolutional network with three outputs → 0.9993 on its own training set |
+| the transfer window, 51-52 | `get_weights`, then `set_weights`, at five sizes → +0.1670 at 200 images |
+| negative transfer, 53-54 | `trainable = False` on the borrowed layers → stuck near 0.50 |
+| every family on one problem, 61-62 | `make_pipeline(StandardScaler(), ...)` with `LogisticRegression`, `KNeighborsClassifier`, `SVC`, `RandomForestClassifier` → 0.9780 for the forest |
+| **or atoms 14-15** | `Notebooks/atoms.ipynb` |
 
 ::: notes
 Run `Notebooks/03_transfer_and_synthesis.ipynb`. Eighteen minutes. Or atoms
@@ -1342,7 +1367,9 @@ needs on screen.
 
 ::: notes
 This is the experiment lesson 9 set up in its closing sentence, and the result
-is the one that surprised the person who wrote it.
+is the one that surprised the person who wrote it. Its runs use 30 epochs
+rather than 40, two seeds each, which is why the photographed detection score
+is 0.9798 here and 0.9800 on slide 37.
 
 Apply one fixed permutation to the 576 pixel positions, apply it to every image
 in the dataset, and retrain from scratch. Adjacency is destroyed - neighbouring
@@ -1417,8 +1444,9 @@ chosen a default rather than a model. Handout section 9.
 
 ::: notes
 The eight 3×3 kernels the first layer learned, red positive and blue negative.
-Seven of the eight sum to less than 0.6 in absolute value, against a scale of
-2.16 if all nine weights had pointed the same way.
+Seven of the eight sum to less than 0.6 in absolute value. The scale to compare
+with: the average weight is 0.240 in absolute value, so nine weights all
+pointing the same way would sum to about 9 × 0.240 = 2.16.
 
 Say what that means and let it close the loop with the first hour. Before the
 break we wrote a zero-sum kernel by hand, from an argument about film thickness
@@ -1435,7 +1463,7 @@ is every leakage story from lesson 1, in a new architecture. Handout sections
 
 # What this lesson did not need
 - Today ran on a laptop processor, no graphics card
-- Deeper networks revive lesson 9's gradient problem
+- Deeper networks revive lesson 9's vanishing gradient
 - **Batch normalisation** rescales each layer's activations
 - **Residual connections** let the gradient skip a layer
 - Neither is needed at 24×24
@@ -1449,7 +1477,10 @@ Deep stacks attenuate gradients exactly as lesson 9's sigmoid layers did, and
 the two standard repairs are on the slide. Batch normalisation keeps each
 layer's activations at a sane scale so the signal neither dies nor explodes.
 Residual connections add a layer's input to its output, so there is always a
-path along which the gradient reaches earlier layers undiminished.
+path along which the gradient reaches earlier layers undiminished. Both date
+from 2015: batch normalisation from Sergey Ioffe and Christian Szegedy at
+Google, residual connections from Kaiming He and colleagues at Microsoft
+Research, whose 152-layer network lesson 9's history slide mentioned.
 
 Both are direct descendants of what was derived in lesson 9, which is the point
 worth making. Our images are 576 pixels with one defect, and 1,537 parameters
@@ -1459,13 +1490,13 @@ solve them perfectly, so neither repair would have anything to do here.
 
 # Ten lessons on one problem
 
-| family | raw pixels | 4 hand-made features |
+| family | raw pixels | 4 numbers from the contrast kernel: max, min, sd, largest absolute |
 |---|---|---|
 | logistic regression (3, 4) | 0.8905 | 0.9800 |
 | k-nearest neighbours (6) | **0.4970** | 0.9800 |
 | support vector machine (6) | 0.9660 | 0.9800 |
 | random forest (7) | **0.9780** | 0.9795 |
-| dense network (9) | 0.7430 | - |
+| dense network, lesson 9's kind | 0.7430 | - |
 | convolutional network (10) | **0.9800** | - |
 
 ::: notes
@@ -1481,8 +1512,11 @@ it happens to fit.
 
 Two failures are instructive. k-nearest neighbours collapses to 0.4970 because
 Euclidean distance over 576 pixels is dominated by the smooth background - the
-curse of dimensionality from lesson 6, exactly. And lesson 9's dense network,
-at 0.7430, sits *behind* plain logistic regression. Handout section 12.
+curse of dimensionality from lesson 6, exactly. And the dense network, at
+0.7430, sits *behind* plain logistic regression. Its 0.7430 is one seed at
+40 epochs, where slide 37's 0.6928 is the mean of two: the same network, two
+measurements, and the gap between them is the run-to-run spread lesson 9
+warned about. Handout section 12.
 :::
 
 # Four hand-written numbers: within one die of the ceiling
@@ -1570,7 +1604,7 @@ is 0.98, and a model reported at 0.98 may be perfect rather than merely good.
 Close on the number. A dense network scoring 0.8567 on defects in the half of
 the die it was trained on scores 0.4617, below chance, on the identical defect
 moved to the other half, while the convolutional network goes 0.9800 to 0.9847.
-That is the sixth and last carry-home number of this course, and it is the
+That is the tenth and last carry-home number of this course, and it is the
 whole argument in one line: the convolutional network won by being *less*
 expressive.
 
