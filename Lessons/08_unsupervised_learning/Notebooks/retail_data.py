@@ -189,3 +189,47 @@ def make_customer_features(seed=8003):
 
     df = pd.concat([normal_df, anomaly_df], ignore_index=True)
     return df.sample(frac=1.0, random_state=seed).reset_index(drop=True)
+
+
+# ---------------------------------------------------------------------------
+# 4. Resellers — Notebook 03, the reverse test for anomaly detectors
+# ---------------------------------------------------------------------------
+
+TRUE_N_RESELLERS = 20
+TRUE_RESELLER_SPENDING = (4.0, 5.5)  # spending propensity, in standard deviations
+
+
+def make_resellers(n=TRUE_N_RESELLERS, seed=8004):
+    """Accounts buying for resale: odd in the opposite way to the takeovers.
+
+    Each one follows the same three-tendency recipe as a genuine account in
+    ``make_customer_features``, with the same coefficients and noise, except
+    that its spending propensity is drawn between 4 and 5.5 standard
+    deviations instead of around 0. So every column is in proportion to every
+    other, the account lies on the band genuine accounts form, and it is far
+    out along it: extreme, but consistent. A detector that looks for broken
+    relationships between columns should miss these; one that looks for
+    extreme values should find them.
+
+    Returns the eight feature columns only, no ``is_anomaly`` column: the
+    notebook labels each account by where it came from.
+    """
+    rng = np.random.default_rng(seed)
+    z1 = rng.uniform(*TRUE_RESELLER_SPENDING, n)  # spending propensity, far out
+    z2 = rng.normal(0, 1, n)                      # engagement, ordinary
+    z3 = rng.normal(0, 1, n)                      # price sensitivity, ordinary
+
+    def noisy(signal, noise_std):
+        return signal + rng.normal(0, noise_std, n)
+
+    # The same eight formulas as make_customer_features, in the same order.
+    return pd.DataFrame({
+        "annual_spend_eur": noisy(500 + 300 * z1, 30),
+        "avg_basket_value_eur": noisy(60 + 20 * z1 - 10 * z3, 4),
+        "purchase_frequency": noisy(5 + 2.0 * z2, 0.5),
+        "discount_usage_rate": np.clip(noisy(0.30 + 0.15 * z3 - 0.05 * z1, 0.03), 0, 1),
+        "days_since_last_purchase": np.clip(noisy(30 - 5 * z2, 2.5), 0, None),
+        "weekend_purchase_ratio": np.clip(noisy(0.40 + 0.10 * z2, 0.03), 0, 1),
+        "mobile_session_count": np.clip(noisy(10 + 4 * z2 + 2 * z1, 1.3), 0, None),
+        "return_rate": np.clip(noisy(0.05 + 0.03 * z3, 0.012), 0, 1),
+    })

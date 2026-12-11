@@ -24,11 +24,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Notebooks"))
 
 from retail_data import (                                        # noqa: E402
     make_customer_segments, make_bot_sessions, make_customer_features,
+    make_resellers,
     TRUE_N_SESSIONS, TRUE_BOT_FRACTION, TRUE_ANOMALY_FRACTION, TRUE_N_CUSTOMERS,
 )
 from sklearn.cluster import KMeans, AgglomerativeClustering, DBSCAN  # noqa: E402
 from sklearn.metrics import adjusted_rand_score, silhouette_score, silhouette_samples  # noqa: E402
-from sklearn.neighbors import NearestNeighbors                   # noqa: E402
+from sklearn.neighbors import NearestNeighbors, LocalOutlierFactor  # noqa: E402
+from sklearn.ensemble import IsolationForest                     # noqa: E402
 from sklearn.preprocessing import StandardScaler                 # noqa: E402
 from sklearn.decomposition import PCA                            # noqa: E402
 from scipy.cluster.hierarchy import linkage                      # noqa: E402
@@ -343,6 +345,115 @@ t2 = TSNE(n_components=2, perplexity=30, random_state=1, init="pca").fit_transfo
 mid = t2[~anomaly].mean(axis=0)
 check("t-SNE, another seed: anomalies closer to the middle",
       float(np.linalg.norm(t2[anomaly] - mid, axis=1).mean() < np.linalg.norm(t2[~anomaly] - mid, axis=1).mean()), 1, 0)
+
+# =====================================================================
+section("5.5 Isolation Forest")
+check("first cut isolates 20: 15 / 19", (20 - 5) / (20 - 1), 0.789, 5e-4)
+
+
+def cuts(points, i, rng):
+    """Random cuts until point i is alone, written afresh: one column at random, a value at random."""
+    points = np.atleast_2d(points.T).T
+    alive = np.arange(len(points))
+    n = 0
+    while len(alive) > 1:
+        col = rng.integers(points.shape[1])
+        v = points[alive, col]
+        c = rng.uniform(v.min(), v.max())
+        n += 1
+        alive = alive[v < c] if points[i, col] < c else alive[v >= c]
+    return n
+
+
+rng = np.random.default_rng(11)                      # not the atoms' seed
+six = np.array([1.0, 2, 3, 4, 5, 20])
+runs20 = [cuts(six, 5, rng) for _ in range(20000)]
+runs3 = [cuts(six, 2, rng) for _ in range(20000)]
+check("first cut isolates 20, simulated", np.mean(np.array(runs20) == 1), 0.789, 0.01)
+check("mean cuts to isolate 20 (atoms: 1.22)", np.mean(runs20), 1.22, 0.03)
+check("mean cuts to isolate 3 (atoms: 3.91)", np.mean(runs3), 3.91, 0.06)
+check("3 is never isolated by fewer than two cuts", min(runs3), 2, 0)
+middle_i = np.linalg.norm(pair, axis=1).argmin()
+check("two columns: far along the band, mean cuts", np.mean([cuts(pair, g, rng) for _ in range(3000)]), 5.5, 0.2)
+check("two columns: nearest the middle, mean cuts", np.mean([cuts(pair, middle_i, rng) for _ in range(3000)]), 19.2, 0.4)
+
+dist8 = np.sqrt((Z ** 2).sum(axis=1))                # distance from the middle, eight columns
+for seed in range(0, 11):                            # the notebook's six forests, and five more
+    odd = -IsolationForest(random_state=seed).fit(Z).score_samples(Z)
+    top = np.argsort(odd)[::-1]
+    check(f"Isolation Forest, forest {seed}: anomalies among 40 alarms", anomaly[top[:40]].sum(), 0, 0)
+    if seed == 0:
+        check("Isolation Forest's 40 flagged, distance from the middle", dist8[top[:40]].mean(), 5.61, 5e-3)
+        check("first anomaly in Isolation Forest's ranking", np.flatnonzero(anomaly[top])[0] + 1, 167, 0)
+check("genuine accounts, distance from the middle", dist8[~anomaly].mean(), 2.62, 5e-3)
+check("anomalies, distance from the middle", dist8[anomaly].mean(), 2.70, 5e-3)
+
+# =====================================================================
+section("5.6 The local outlier factor")
+pts = [0.0, 1, 2, 3, 6]
+
+
+def near2(i):
+    return sorted((j for j in range(len(pts)) if j != i), key=lambda j: abs(pts[j] - pts[i]))[:2]
+
+
+density = [1 / (sum(abs(pts[j] - pts[i]) for j in near2(i)) / 2) for i in range(len(pts))]
+lof_hand = [sum(density[j] for j in near2(i)) / 2 / density[i] for i in range(len(pts))]
+check("density of 0", density[0], 0.667, 5e-4)
+check("density of 6", density[4], 0.286, 5e-4)
+check("LOF(6), simplified", lof_hand[4], 2.92, 5e-3)
+check("LOF(1), simplified", lof_hand[1], 0.83, 5e-3)
+sk = -LocalOutlierFactor(n_neighbors=2).fit(np.array(pts).reshape(-1, 1)).negative_outlier_factor_
+check("scikit-learn LOF(6)", sk[4], 2.33, 5e-3)
+check("scikit-learn LOF of 0 to 3, largest gap from 1", np.abs(sk[:4] - 1).max(), 0, 1e-9)
+odd_lof = -LocalOutlierFactor(n_neighbors=10).fit(Z).negative_outlier_factor_
+lof40 = np.argsort(odd_lof)[::-1][:40]
+check("LOF: anomalies among 40 alarms", anomaly[lof40].sum(), 34, 0)
+caught_pca = set(np.flatnonzero(flagged & anomaly))
+check("LOF's catches also caught by reconstruction error",
+      len(set(lof40[anomaly[lof40]]) & caught_pca), 34, 0)
+
+# =====================================================================
+section("5.7 The reverse test")
+
+
+def reverse(seed, reseller_seed):
+    """Counts of each kind among 60 alarms, reconstruction error via the SVD."""
+    table = make_customer_features(seed=seed)
+    extra = make_resellers(seed=reseller_seed)
+    kind = np.r_[np.where(table["is_anomaly"], 1, 0), np.full(len(extra), 2)]   # 1 takeover, 2 reseller
+    import pandas as pd
+    X = StandardScaler().fit_transform(pd.concat([table[cols], extra[cols]]).values)
+    centred = X - X.mean(axis=0)
+    _, _, vt = np.linalg.svd(centred, full_matrices=False)
+    scores = {"rec": ((centred - centred @ vt[:3].T @ vt[:3]) ** 2).sum(axis=1),
+              "if": -IsolationForest(random_state=0).fit(X).score_samples(X),
+              "lof": -LocalOutlierFactor(n_neighbors=10).fit(X).negative_outlier_factor_}
+    return {k: (int((kind[np.argsort(v)[::-1][:60]] == 1).sum()), int((kind[np.argsort(v)[::-1][:60]] == 2).sum()))
+            for k, v in scores.items()}
+
+
+this = reverse(8003, 8004)
+for key, name, t, r_ in (("rec", "reconstruction error", 38, 0), ("if", "Isolation Forest", 0, 19),
+                         ("lof", "local outlier factor", 36, 0)):
+    check(f"{name}: takeovers of 40, 60 alarms", this[key][0], t, 0)
+    check(f"{name}: resellers of 20, 60 alarms", this[key][1], r_, 0)
+batches = [reverse(seed, seed + 1) for seed in (8003, 1, 2, 3, 4, 5, 6, 7)]
+for key, name, t_lo, t_hi, r_lo, r_hi in (("rec", "reconstruction error", 35, 39, 0, 1),
+                                          ("if", "Isolation Forest", 0, 0, 17, 20),
+                                          ("lof", "local outlier factor", 33, 38, 0, 6)):
+    tk = [b[key][0] for b in batches]
+    rs = [b[key][1] for b in batches]
+    check(f"{name}, 8 batches: fewest takeovers", min(tk), t_lo, 0)
+    check(f"{name}, 8 batches: most takeovers", max(tk), t_hi, 0)
+    check(f"{name}, 8 batches: fewest resellers", min(rs), r_lo, 0)
+    check(f"{name}, 8 batches: most resellers", max(rs), r_hi, 0)
+
+# =====================================================================
+section("5.8 Judging a detector")
+check("flag nobody: accuracy 1,960 / 2,000", (~anomaly).sum() / len(anomaly), 0.980, 5e-4)
+check("reconstruction error: 37 / 40", (flagged & anomaly).sum() / 40, 0.925, 5e-4)
+check("LOF: 34 / 40", anomaly[lof40].sum() / 40, 0.850, 5e-4)
 
 # =====================================================================
 section("Result")

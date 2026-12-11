@@ -2,7 +2,7 @@
 title: "Unsupervised Learning"
 subtitle: "Lesson 8 — Technologies for Artificial Intelligence"
 author: "Fabio Antonini — Università degli Studi dell'Aquila"
-date: "Lesson 8 · academic year 2026/27 · reading time about 70 minutes"
+date: "Lesson 8 · academic year 2026/27 · reading time about 85 minutes"
 ---
 
 ## Lesson plan
@@ -10,16 +10,17 @@ date: "Lesson 8 · academic year 2026/27 · reading time about 70 minutes"
 | Time | Minutes | Segment | Material |
 |---|---|---|---|
 | 0:00–0:10 | 10 | Exercise 7 discussed; what changes when there is no $y$; three problems | Slides 2–6 |
-| 0:10–0:40 | 30 | k-means: one centre per group, two moves, six customers by hand, a bad start, how many groups, the check against the truth | Slides 7–21 |
-| 0:40–1:05 | 25 | **Notebook 01** — k-means by hand | Slide 22 |
-| 1:05–1:20 | 15 | When groups are not round: the sessions, why k-means must fail, a tree of merges | Slides 23–27 |
-| 1:20–1:32 | 12 | **Break** | Slide 28 |
-| 1:32–1:50 | 18 | DBSCAN (density-based spatial clustering of applications with noise): core, border and noise; choosing `eps`; what the silhouette cannot see | Slides 29–36 |
-| 1:50–2:10 | 20 | **Notebook 02** — merge trees and DBSCAN | Slide 37 |
-| 2:10–2:35 | 25 | Principal component analysis (PCA): the widest shadow; fraud that breaks the pattern; reconstruction error; why a 2-D plot misses it | Slides 38–51 |
-| 2:35–2:55 | 20 | **Notebook 03** — PCA and anomalies | Slide 52 |
-| 2:55–3:00 | 5 | What to take away; homework | Slides 53–54 |
-| | **180** | **Total** | **54 slides, 3 notebooks** |
+| 0:10–0:37 | 27 | k-means: one centre per group, two moves, six customers by hand, a bad start, how many groups, the check against the truth | Slides 7–21 |
+| 0:37–0:59 | 22 | **Notebook 01** — k-means by hand, or atoms 1–7 | Slide 22 |
+| 0:59–1:07 | 8 | When groups are not round: the sessions, why k-means must fail; a tree of merges (25–27 optional) | Slides 23–27 |
+| 1:07–1:19 | 12 | **Break** | Slide 28 |
+| 1:19–1:37 | 18 | DBSCAN (density-based spatial clustering of applications with noise): core, border and noise; choosing `eps`; what the silhouette cannot see | Slides 29–36 |
+| 1:37–1:55 | 18 | **Notebook 02** — merge trees and DBSCAN, or atoms 8–12 | Slide 37 |
+| 1:55–2:19 | 24 | Principal component analysis (PCA): the widest shadow; fraud that breaks the pattern; reconstruction error; why a 2-D plot misses it | Slides 38–51 |
+| 2:19–2:35 | 16 | Each detector has its own idea of odd: Isolation Forest, the local outlier factor (LOF), the reverse test, judging a detector within a budget of alarms | Slides 52–59 |
+| 2:35–2:55 | 20 | **Notebook 03** — PCA and anomalies, or atoms 13–19 | Slide 60 |
+| 2:55–3:00 | 5 | What to take away; homework | Slides 61–62 |
+| | **180** | **Total** | **62 slides, 3 notebooks** |
 
 ---
 
@@ -57,7 +58,9 @@ questions, one per notebook. None of them has a $y$.
    (**hierarchical clustering and DBSCAN**, notebook 02).
 3. **Summarise an 8-column account table, and catch 40 fraudulent accounts
    hidden in it**, accounts that look ordinary on every single column
-   (**principal component analysis and reconstruction error**, notebook 03).
+   (**principal component analysis and reconstruction error**, notebook 03),
+   and then find out what two other detectors, **Isolation Forest** and the
+   **local outlier factor**, make of the same accounts.
 
 Every dataset is synthetic, and the structure that generated it is published
 in `Notebooks/retail_data.py` as `TRUE_*` constants. That lets this lesson
@@ -761,6 +764,186 @@ and notebook 01 showed a scatter plot finding groups faster than any
 algorithm. But in many columns an anomaly can be far from the pattern while
 sitting near the middle of every picture.
 
+### 5.5 Each detector has its own idea of odd
+
+Reconstruction error is one anomaly detector, and it carries one idea of
+what "odd" means: **an account the pattern cannot rebuild**. Other detectors
+carry other ideas, and the choice between them is a choice of idea before it
+is a choice of method. Three are enough to see the point:
+
+| Idea of odd | Detector | The question it asks of each account |
+|---|---|---|
+| far from the pattern | PCA reconstruction error | can the kept components rebuild it? |
+| easy to cut away | Isolation Forest | how few random cuts leave it alone? |
+| a thin spot next to a crowd | local outlier factor (LOF) | is its neighbourhood emptier than its neighbours' are? |
+
+**Isolation Forest** is the one most often used in practice, and its idea
+is simple enough to run by hand. Pick a column at random, and a cutting value
+at random between the smallest and largest value still in play. Keep only
+the side the account is on. Repeat until the account is alone, and count the
+cuts. An account in the crowded middle needs many cuts, because every cut
+leaves plenty of neighbours on its side; an account at the edge of the data
+is often cut away in a few. Fei Tony Liu, Kai Ming Ting and Zhi-Hua Zhou
+proposed it in 2008, and its appeal was exactly this: no distances, no
+densities, only cuts, so it stays fast on large tables.
+
+**A worked example, on six numbers.** The values are 1, 2, 3, 4, 5 and 20,
+one column, and we want to isolate 20. The first cut falls at random between
+1 and 20, a range of $20 - 1 = 19$. Any cut between 5 and 20 leaves 20 alone
+on its side, and that stretch is $20 - 5 = 15$ long, so the first cut
+isolates 20 with probability $15/19 = 0.789$. The value 3 can never be
+isolated by the first cut: it has neighbours on both sides, so at least two
+cuts are needed, one on each side. Atom 17 of `Notebooks/atoms.ipynb` repeats the cutting
+1,000 times: 20 needs 1.22 cuts on average, 3 needs 3.91. **Fewer cuts means
+odder.**
+
+![](isolation_cuts.png)
+
+*One run of the cutting on the two columns of section 4.2, for the genuine
+account farthest along the band (left) and the account nearest the middle
+(right). Look at where the lines bunch up: on the right the cuts close in on
+the point through the crowd, on the left a few cuts suffice. Over 2,000 runs
+the average is 5.5 cuts against 19.2.*
+
+Isolation Forest makes a detector of this. It grows 100 random cutting
+trees, each on 256 accounts drawn at random, and averages how many cuts each
+account needs. In scikit-learn, `IsolationForest(random_state=0).fit(X)`
+followed by `score_samples(X)` returns a score that is **higher for accounts
+that need more cuts**, so the most negative scores are the oddest; notebook
+03 flips the sign, so that larger means odder, as with the reconstruction
+error.
+
+**Given the same budget of 40 alarms, Isolation Forest catches none of the
+40 anomalies.** Five other forests, grown with other seeds, catch none
+either. It is not broken: it flags genuine accounts lying far out along the
+band. Measure each account's distance from the middle in all eight
+standardised columns, the square root of the sum of its eight squared
+values: the 40 accounts Isolation Forest flags sit at 5.61 on average, a
+typical genuine account at 2.62, and the anomalies at 2.70, no farther out
+than genuine accounts. Built from values between the 5th and 95th
+percentiles of every column, the anomalies are never at the edge of the
+data, so random cuts do not reach them early. Going down Isolation Forest's
+ranking, the first anomaly appears at alarm 167.
+
+**The predictable mistake** is to expect Isolation Forest to do at least as
+well as reconstruction error, and the expectation is reasonable: it is the
+standard choice, it is built for anomalies, and it uses all eight columns.
+It caught none because its idea of odd, easy to cut away, does not describe
+this fraud. 37 of 40 does not say "reconstruction error is a good anomaly
+detector"; it says "reconstruction error is a good detector of accounts that
+break the pattern".
+
+### 5.6 The local outlier factor
+
+The third idea comes from the neighbours, as in lesson 6 and in DBSCAN. The
+**local outlier factor (LOF)** compares how crowded the space around an
+account is with how crowded it is around that account's $k$ nearest
+neighbours. Inside a crowd the two are alike, and the factor is about 1. An
+account in a thin spot beside a crowd has a factor well above 1: its
+neighbours live somewhere denser than it does. Markus Breunig, Hans-Peter
+Kriegel, Raymond Ng and Jörg Sander published it in 2000; Kriegel and Sander
+had co-authored DBSCAN four years earlier, and the two methods share the
+same instinct, that density says more than distance from a centre.
+
+In a simplified form, with the density of a point taken as one over its mean
+distance to its $k$ nearest neighbours,
+
+$$\text{LOF}(x) = \frac{\text{mean density of the } k \text{ nearest neighbours of } x}{\text{density of } x}$$
+
+**A worked example, with $k = 2$,** on five points of one column: 0, 1, 2,
+3 and 6. Each density is 1 divided by the mean of the two distances to the
+two nearest neighbours.
+
+| Point | Two nearest neighbours | Mean distance | Density $= 1 / \text{mean}$ |
+|---|---|---|---|
+| 0 | 1, 2 | $(1 + 2)/2 = 1.5$ | $1/1.5 = 0.667$ |
+| 1 | 0, 2 | $(1 + 1)/2 = 1$ | $1/1 = 1$ |
+| 2 | 1, 3 | $(1 + 1)/2 = 1$ | $1/1 = 1$ |
+| 3 | 2, 1 | $(1 + 2)/2 = 1.5$ | $1/1.5 = 0.667$ |
+| 6 | 3, 2 | $(3 + 4)/2 = 3.5$ | $1/3.5 = 0.286$ |
+
+The point 6 has neighbours 3 and 2, with densities 0.667 and 1, so
+
+$$\text{LOF}(6) = \frac{(0.667 + 1)/2}{0.286} = \frac{0.833}{0.286} = 2.92$$
+
+Its neighbours live in a place about three times as crowded as it does. The
+point 1 has neighbours 0 and 2, with the same two densities, and its own
+density is 1, so $\text{LOF}(1) = 0.833 / 1 = 0.83$: inside the crowd. scikit-learn uses a slightly smoothed distance (the *reachability
+distance*), so its factors differ a little: on these five points
+`LocalOutlierFactor(n_neighbors=2)` gives 1 for each of 0 to 3 and 2.33 for
+6. The reading is the same: one point stands out.
+
+`LocalOutlierFactor(n_neighbors=10).fit(X)` stores minus each factor in
+`negative_outlier_factor_`. On the 2,000 accounts, with 40 alarms, **LOF
+catches 34 of the 40 anomalies, and every one of them is among the 37
+reconstruction error caught.** An account off the band in eight columns is
+also in a thin spot, because genuine accounts crowd along the band. So far
+the data has favoured the pattern-based detectors, because its fraud was
+built to break the pattern. The fair test is the opposite case.
+
+### 5.7 The reverse test: extreme but consistent
+
+`make_resellers()` creates 20 accounts that buy for resale. Each follows the
+same recipe as a genuine account, with the same coefficients and the same
+noise, except that its spending propensity is drawn between 4 and 5.5
+standard deviations above the average. Every column stays in proportion to
+every other: the account lies **on** the band, far out along it. Extreme, but
+consistent. Notebook 03 adds them to the 2,000 accounts, standardises the
+2,020 again, and gives each detector 60 alarms, one per planted account of
+either kind.
+
+![](two_kinds_of_odd.png)
+
+*Left: the takeovers (red) off the band, the resellers (gold) far along it,
+on two of the eight columns. Right: the share of each kind caught with 60
+alarms. Look at the empty places: each detector's bar for the other kind is
+at zero, or nearly.*
+
+| Detector, 60 alarms | Takeovers caught, of 40 | Resellers caught, of 20 | Over 8 batches: takeovers, resellers |
+|---|---|---|---|
+| reconstruction error | 38 | 0 | 35 to 39, 0 to 1 |
+| Isolation Forest | 0 | 19 | 0 to 0, 17 to 20 |
+| local outlier factor | 36 | 0 | 33 to 38, 0 to 6 |
+
+A clean split. A reseller is rebuilt almost perfectly from three components,
+because it follows the pattern, so reconstruction error never ranks it high;
+and it is cut away in a few random cuts, because it is far out, so Isolation
+Forest finds it first. LOF behaves like reconstruction error, with a twist of
+its own: 20 resellers resembling each other form a small crowd, so with 10
+neighbours each reseller sits among its own kind and does not look thin.
+
+The 8 batches are the seeds of section 5.3, each with its own set of
+resellers, and the split survives every one of them: Isolation Forest never
+catches a takeover, reconstruction error catches at most one reseller. **No
+detector is the best in general.** Each is the best at its own idea of odd,
+and picking a detector is a guess about what the odd cases will look like.
+Nothing inside the method tells you whether the guess was right.
+
+### 5.8 Judging a detector: what it catches within a budget of alarms
+
+Accuracy is useless here, for the reason lesson 4 met with its rare
+failures, where a model finding none of the 76 failures scored 96.20%. A
+"detector" that flags nobody is right about every genuine account:
+$1{,}960 / 2{,}000 = 0.980$ accuracy, and no anomaly caught.
+
+The useful question is the fraud team's: **of the accounts we can afford to
+check, how many turn out to be fraud?** Fix the budget first, here 40
+alarms, 2% of the accounts, then count the hits among the alarms:
+
+| Detector | Anomalies among its 40 alarms | Share of the alarms that are right |
+|---|---|---|
+| reconstruction error | 37 | $37/40 = 0.925$ |
+| local outlier factor | 34 | $34/40 = 0.850$ |
+| Isolation Forest | 0 | $0/40 = 0.000$ |
+
+That share is lesson 4's precision, read at the top of the ranking. It has
+one more virtue: in real use nobody knows the planted anomalies, but the team
+does learn, account by account, whether each checked alarm was real, so this
+is the number it can actually measure. What it cannot measure is the fraud
+the detector never ranks high. A team checking only reconstruction error's
+alarms would never meet a reseller, and would never learn that resellers
+exist. That is section 5.7's warning, seen from the team's desk.
+
 ---
 
 ## 6. Choosing among today's methods
@@ -772,6 +955,9 @@ sitting near the middle of every picture.
 | See the groups at every scale at once, on a few hundred records | hierarchical clustering and its dendrogram |
 | Reduce many correlated columns to a few | PCA, with the number of components from the scree plot |
 | Flag records that break the relationship between columns | PCA reconstruction error |
+| Flag records at the edge of the data, extreme on some columns | Isolation Forest |
+| Flag records in a thin spot beside a crowd | the local outlier factor |
+| Judge any of the three | hits within a fixed budget of alarms, never accuracy |
 | Draw a 2-D picture for a person to look at | t-SNE, or PCA when a fixed, reusable transform is needed |
 
 ---
@@ -804,6 +990,15 @@ sitting near the middle of every picture.
   ordinary. On a 2-D picture, PCA's or t-SNE's, the same accounts sit closer
   to the middle than genuine ones: far from the pattern is not the same as far
   from the middle.
+- Every anomaly detector carries an idea of what "odd" means. **Isolation
+  Forest**, odd as easy to cut away, caught none of the 40 with the same 40
+  alarms, flagging genuine accounts far along the band; the **local outlier
+  factor**, odd as a thin spot beside a crowd, caught 34. On 20 resellers,
+  extreme but consistent, the split reverses: Isolation Forest 19 of 20,
+  reconstruction error 0. Choosing a detector is a guess about what the odd
+  cases look like.
+- Judge a detector by its hits within a budget of alarms: flagging nobody
+  scores 98.0% accuracy and catches nothing.
 
 ### Homework
 
@@ -832,5 +1027,8 @@ sitting near the middle of every picture.
 | [scikit-learn: decomposition (PCA)](https://scikit-learn.org/stable/modules/decomposition.html) | Official docs | PCA's parameters and its variants |
 | Ester, Kriegel, Sander & Xu, *A Density-Based Algorithm for Discovering Clusters* (1996) | Paper | The original DBSCAN paper: section 3.4's algorithm from its source |
 | van der Maaten & Hinton, *Visualizing Data using t-SNE* (2008) | Paper | How t-SNE works, which this lesson leaves out |
+| Liu, Ting & Zhou, *Isolation Forest* (2008) | Paper | Isolation Forest from its source, with why a tree of 256 points is enough |
+| Breunig, Kriegel, Ng & Sander, *LOF: Identifying Density-Based Local Outliers* (2000) | Paper | The local outlier factor and the reachability distance this lesson simplifies |
+| [scikit-learn: novelty and outlier detection](https://scikit-learn.org/stable/modules/outlier_detection.html) | Official docs | Isolation Forest, LOF and other detectors compared on the same toy data |
 | James, Witten, Hastie & Tibshirani, *An Introduction to Statistical Learning*, ch. 12 | Book | Clustering and PCA at the level of this lesson, with more examples |
 | The advanced version of this lesson, in the repository's `Advanced/` folder | This repository | The proofs this lesson states: why k-means stops, PCA derived and computed from the singular value decomposition, four linkages compared, whether `eps` transfers to the following week's data |

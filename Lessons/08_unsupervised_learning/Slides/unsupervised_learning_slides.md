@@ -11,7 +11,8 @@ date: "Lesson 8 · academic year 2026/27"
 - k-means: one centre per group, two moves, how many groups
 - When groups are not round: a tree of merges, and grouping by density
 - Principal component analysis (PCA): the widest shadow
-- Fraud that looks ordinary on every column, and how to catch it
+- Fraud that looks ordinary on every column: three detectors, three ideas
+  of "odd"
 
 ::: notes
 Frame the three hours before any content. Every method in this course so far
@@ -25,6 +26,9 @@ methods. They are in the advanced version of the lesson, in
 Advanced/08_unsupervised_learning_advanced/, for anyone curious, and nothing
 there is examined. Every method today is built from a picture and a small
 worked example.
+
+Say once, now: the slides marked (optional), the tree of merges, are left for
+self-study, with the handout. Nobody has missed anything if they are skipped.
 
 Handout section 1.
 :::
@@ -462,7 +466,7 @@ Handout section 2.6.
 
 ::: notes
 k-means by hand, on Aurora's customers. Run
-Notebooks/01_kmeans_by_hand.ipynb. 25 minutes. Or atoms 1-7 of the lesson 8
+Notebooks/01_kmeans_by_hand.ipynb. 22 minutes. Or atoms 1-7 of the lesson 8
 atoms notebook, Notebooks/atoms.ipynb, in the same time.
 
 Before section 3.1 runs, have them predict where the two centres will end up
@@ -519,10 +523,13 @@ one cluster, together with 780 humans.
 The ARI of -0.046 is from notebook 2. The point of the last bullet: this is a
 wrong assumption, not a bad run, so the remedy of slide 15 does not apply.
 
+If the optional slides 25-27 on the tree of merges are skipped, go from here
+to the break: the second half opens with DBSCAN.
+
 Handout section 3.2.
 :::
 
-# Hierarchical clustering: a tree of merges
+# Hierarchical clustering: a tree of merges (optional)
 
 - From single points, merge the two **closest**; repeat
 - **Ward linkage**: closest = adding least to the WCSS
@@ -531,6 +538,9 @@ Handout section 3.2.
 - In code: `AgglomerativeClustering(n_clusters=2)`
 
 ::: notes
+Optional: skip in class if time is short, and say it is left for
+self-study, with the handout.
+
 A different idea from k-means: no centres to place, just repeated merging of
 whatever is closest. One tree serves every k at once: cutting higher gives
 fewer groups, cutting lower gives more.
@@ -548,11 +558,14 @@ points it is simply their distance.
 Handout section 3.3.
 :::
 
-# Eight points, five merges, one cut
+# Eight points, five merges, one cut (optional)
 
 ![](merge_tree.png)
 
 ::: notes
+Optional: skip in class if time is short, and say it is left for
+self-study, with the handout.
+
 Eight points in three loose clumps. Left, the first five merges, numbered.
 Right, the dendrogram of the same merges.
 
@@ -569,11 +582,14 @@ is a natural number of groups". The dashed cut at 4 crosses three branches.
 Handout section 3.3, worked example.
 :::
 
-# Ward on the sessions: the same failure
+# Ward on the sessions: the same failure (optional)
 
 ![](round_methods_fail.png)
 
 ::: notes
+Optional: skip in class if time is short, and say it is left for
+self-study, with the handout.
+
 Hierarchical clustering with Ward linkage on the 1,500 sessions, cut at two
 groups, next to k-means and the truth.
 
@@ -798,7 +814,7 @@ Handout section 3.8.
 
 ::: notes
 Merge trees and DBSCAN, on Aurora's sessions. Run
-Notebooks/02_merge_trees_and_dbscan.ipynb. 20 minutes. Or atoms 8-12 of the
+Notebooks/02_merge_trees_and_dbscan.ipynb. 18 minutes. Or atoms 8-12 of the
 lesson 8 atoms notebook, in the same time.
 
 Before section 3, have them predict, from the scatter alone, what k-means with
@@ -808,6 +824,9 @@ any bot among the noise.
 If time runs short, keep section 6: the silhouette preferring the wrong answer
 is the lesson's second warning, after the bad start, and the one easiest to
 forget.
+
+When the optional slides 25-27 were skipped, skip the notebook's merge-tree
+section too and spend the time on DBSCAN.
 
 If somebody finishes early: rerun DBSCAN with eps = 0.20 and with eps = 0.50 and
 explain each result with the two failure modes of slide 31.
@@ -1101,22 +1120,237 @@ this course; the further reading of the handout points to the original paper.
 Handout section 5.4.
 :::
 
+# Each detector has its own idea of odd
+
+- Reconstruction error: odd = **the pattern cannot rebuild it**
+- **Isolation Forest**: odd = **easy to cut away**
+- **Local outlier factor (LOF)**: odd = **a thin spot beside a crowd**
+- Choosing a detector is choosing an idea of odd
+
+::: notes
+37 of 40 is one detector's result. Before calling it a good anomaly detector,
+ask what it counts as odd: an account the three kept components cannot
+rebuild. That is one idea among several.
+
+Next: give the other two detectors the same 2,000 accounts and the same 40
+alarms. Two other ideas are in wide use. Isolation Forest calls an account odd if a few
+random cuts are enough to separate it from everyone else. The local outlier
+factor, LOF, calls an account odd if it sits in an emptier spot than its own
+neighbours do. Each is a sensible idea. The question for the next slides is
+what each one makes of Aurora's 40 takeovers.
+
+Handout section 5.5.
+:::
+
+# Isolation Forest: cut at random until the account is alone
+
+![](isolation_cuts.png)
+
+::: notes
+How the cutting works, on the two columns we have been drawing. Pick one of
+the two columns at random, and a cutting value at random between the smallest
+and the largest value still in play. Keep only the side the account is on.
+Repeat until it is alone, and count the cuts.
+
+Left: the genuine account farthest along the band. In this run it was alone
+after 8 cuts, and over 2,000 runs it needs 5.5 on average. Right: the account
+nearest the middle needs 19.2 on average: every cut leaves plenty of
+neighbours on its side. Point at how the blue lines close in through the
+crowd.
+
+Fewer cuts means odder. Ask the room: on one column holding 1, 2, 3, 4, 5 and
+20, how often does the very first cut isolate 20? Any cut between 5 and 20
+does it: 15 of the 19 units of range, so 15/19 = 0.789. Atom 17 runs it.
+
+Historical note: Fei Tony Liu, Kai Ming Ting and Zhi-Hua Zhou proposed the
+method in 2008. Its appeal was speed: no distances, only cuts.
+
+Handout section 5.5.
+:::
+
+# Isolation Forest, as a score
+
+- **100** random cutting trees, each on **256** accounts drawn at random
+- Each account's cuts, averaged: **fewer cuts = odder**
+- In code: `IsolationForest(random_state=0)`, then `score_samples`
+- `score_samples` is **higher for more cuts**: flip its sign, so larger
+  means odder
+
+::: notes
+One run of cutting is luck, as the left panel of the previous slide showed: 8
+cuts against an average of 5.5. So the method grows many cutting trees and
+averages. 100 trees and 256 accounts per tree are scikit-learn's defaults;
+each tree sees only a random sample, which is what keeps it fast on large
+tables.
+
+The sign is a trap worth saying out loud. scikit-learn's score_samples follows
+the convention "higher means more normal", the opposite of the reconstruction
+error. The notebook flips it with a minus sign so that, for every detector
+today, a larger score means odder and the alarms are the largest scores.
+
+Handout section 5.5.
+:::
+
+# Isolation Forest on the 2,000 accounts: 0 of 40
+
+- Same budget: the **40** accounts it finds oddest
+- Anomalies among them: **0 of 40**; five other forests: 0 each time
+- It flags genuine accounts **far along the band**
+- Distance from the middle (square root of the sum of the 8 squared
+  standardised values): flagged **5.61**, genuine **2.62**, anomalies **2.70**
+- Down its ranking, the first anomaly is alarm number **167**
+
+::: notes
+Before showing the result, ask the room for a prediction: Isolation Forest is
+built for anomalies and uses all eight columns, so more than 37, about the
+same, or fewer? Most will say about the same or more. That is the predictable
+mistake, and the reasoning behind it is sound as far as it goes.
+
+It catches none. It is not broken: it flags genuine accounts lying far out
+along the band, about twice as far from the middle as a typical account. The
+distance is measured in all eight standardised columns, the square root of the
+sum of an account's eight squared values. The anomalies sit at 2.70, no
+farther out than genuine accounts at 2.62, because every one of their values
+was drawn between the 5th and 95th percentiles of its column: random cuts do
+not reach them early. To catch even one, the fraud team would have to check
+167 accounts.
+
+Five other forests, with random_state 1 to 5, give the same 0. Notebook 3
+section 8.
+
+Handout section 5.5.
+:::
+
+# LOF: a thin spot next to a crowd
+
+- **Local outlier factor (LOF)**: an account's crowding against its
+  $k$ nearest neighbours' crowding
+- About **1** inside a crowd; well **above 1** in a thin spot beside one
+- 40 alarms: **34 of 40**, all among reconstruction error's 37
+- In code: `LocalOutlierFactor(n_neighbors=10)`, `negative_outlier_factor_`
+
+::: notes
+The third idea comes from the neighbours, as in lesson 6 and in DBSCAN before
+the break. Take an account's 10 nearest neighbours. If they live somewhere as
+crowded as the account itself, the factor is about 1. If they live somewhere
+denser, the factor is above 1: the account is in a thin spot next to a crowd.
+
+On the board, five points on one column make it concrete, 0, 1, 2, 3 and 6
+with k = 2: 6 is three units from its
+nearest neighbour, while 0 to 3 sit one unit apart, so 6 is the one that
+stands out: scikit-learn gives 1 for each of 0 to 3 and 2.33 for 6.
+negative_outlier_factor_ is minus the factor, so the notebook flips the sign. The handout works the example by hand with a simplified
+density, one over the mean distance to the two nearest neighbours, which gives
+2.92 for 6; scikit-learn smooths the distances slightly and gives 2.33. Same
+reading.
+
+On the accounts: 34 of 40, and every one of them is among the 37 that
+reconstruction error caught. An account off the band in eight columns is also
+in a thin spot, because genuine accounts crowd along the band.
+
+Historical note: Breunig, Kriegel, Ng and Sander published LOF in 2000. Kriegel
+and Sander had co-authored DBSCAN four years earlier: the same instinct, that
+density says more than distance from a centre.
+
+Notebook 3 section 9; handout section 5.6.
+:::
+
+# The reverse test: 20 resellers, extreme but consistent
+
+![](two_kinds_of_odd.png)
+
+::: notes
+So far the data favoured the pattern-based detectors, because its fraud was
+built to break the pattern. The fair test is the opposite case.
+
+Notebook 3 adds 20 resellers: accounts that follow the genuine recipe exactly,
+same coefficients, same noise, but with a spending propensity 4 to 5.5
+standard deviations above average. Every column stays in proportion: on the
+left they sit on the band, in gold, far out along it. The takeovers, in red,
+sit off the band near the middle.
+
+Each detector gets 60 alarms, one per planted account of either kind. Right:
+reconstruction error catches 38 of the 40 takeovers and 0 of the 20 resellers;
+Isolation Forest 0 takeovers and 19 resellers; LOF 36 and 0.
+
+Ask the room why LOF misses the resellers although they are far out: 20
+resellers resemble each other, so with 10 neighbours each one sits among its
+own kind and does not look thin.
+
+Notebook 3 section 10; handout section 5.7.
+:::
+
+# Each detector catches its own kind, with 60 alarms
+
+| Detector | Takeovers, of 40 | Resellers, of 20 | Over 8 batches: takeovers; resellers |
+|---|---|---|---|
+| reconstruction error | 38 | 0 | 35 to 39; 0 to 1 |
+| Isolation Forest | 0 | 19 | 0 to 0; 17 to 20 |
+| local outlier factor | 36 | 0 | 33 to 38; 0 to 6 |
+
+::: notes
+The first two columns are this batch; the last gives the range over 8
+batches, each with its own resellers. The split is not one lucky batch. Over the 8 batches of slide 49, each with a
+different set of resellers, Isolation Forest never catches a takeover, and
+reconstruction error catches at most one reseller.
+
+The conclusion of this block: no detector is the best in general. Each is the
+best at its own idea of odd, and picking a detector is a guess about what the
+odd cases will look like. Nothing inside the method tells you whether the guess
+was right: the detector that misses the resellers reports its 60 alarms with
+the same confidence as the one that finds them.
+
+Handout section 5.7.
+:::
+
+# Judging a detector: hits within a budget of alarms
+
+- Flag nobody: accuracy 1,960 / 2,000 = **0.980**, no anomaly caught
+- Instead: fix the budget (40 alarms), count the hits among them
+- Reconstruction error 37/40 = **0.925**, LOF 34/40 = **0.850**,
+  Isolation Forest 0/40 = **0**
+- Measurable in real use; blind to what is never ranked high
+
+::: notes
+Accuracy is useless when the odd cases are 2% of the data: a detector that
+flags nobody is right about all 1,960 genuine accounts, 0.980, and useless.
+
+So fix how many accounts the fraud team can check, the budget, and count how
+many of those alarms are real. That share is lesson 4's precision, read at the
+top of the ranking.
+
+It has one practical virtue: without any labels in advance, the team still
+learns, alarm by alarm, whether each checked account was fraud, so this is a
+number it can measure in real use. What it cannot measure is the fraud the
+detector never ranks high. A team checking only reconstruction error's alarms
+would never meet a reseller, and would never learn resellers exist.
+
+Remind the room where they met the accuracy trap before: lesson 4's rare
+failures, 96.20% accuracy from a model that found none of the 76 failures.
+
+Notebook 3 section 11; handout section 5.8.
+:::
+
 # Notebook 3, live
 
 | section, and its slides | you call (→ the number to come back with) |
 |---|---|
-| eight columns, 38 | `StandardScaler` → correlation 0.859 |
-| the widest shadow, 39-42 | NumPy, then `PCA` → 1.859 and 0.141; shares 0.9297 and 0.0703 |
-| scree, 43 | `PCA().fit`, `explained_variance_ratio_` → 93.5% in 3 components |
-| fraud, 44-47 | `PCA(n_components=1)`, `inverse_transform` → errors 0.01 and 3.75 |
-| 37 of 40, 48-49 | `PCA(n_components=3)` → 37 of 40; 32 to 38 over 8 batches |
+| two, then eight columns, 38-43 | `StandardScaler`, `PCA`, `explained_variance_ratio_` → 1.859 and 0.141; 93.5% in 3 |
+| fraud, 37 of 40, 44-49 | `inverse_transform`, `PCA(n_components=3)` → 37 of 40; 32 to 38 |
 | 2-D pictures, 50-51 | `PCA(n_components=2)`, `TSNE` → 1.30 against 2.20 |
-| **or atoms 13-16** | `Notebooks/atoms.ipynb` |
+| other detectors, 52-56 | `IsolationForest`, `LocalOutlierFactor` → 0 and 34 of 40 |
+| reverse test, budget, 57-59 | `make_resellers` → 38 and 0, 0 and 19; 0.980 |
+| **or atoms 13-19** | `Notebooks/atoms.ipynb` |
 
 ::: notes
 PCA and anomalies, on Aurora's account table. Run
-Notebooks/03_pca_and_anomalies.ipynb. 20 minutes. Or atoms 13-16 of the
+Notebooks/03_pca_and_anomalies.ipynb. 20 minutes. Or atoms 13-19 of the
 lesson 8 atoms notebook, in the same time.
+
+The notebook is longer than 20 minutes now: in class run sections 1 to 7, and
+sections 8 and 10 (Isolation Forest and the reverse test); sections 9 and 11
+can be read at home. With the atoms, 13-16 for PCA and the 37 of 40, 18-19
+for the other detectors.
 
 Before section 3 prints, have them guess the angle with the widest shadow from
 the scatter alone. Before section 7, have them predict where the red points
@@ -1124,7 +1358,8 @@ will sit on the 2-D pictures, and why.
 
 If time runs short, keep sections 6 and 7 together: the reconstruction error
 catching the anomalies and the 2-D pictures missing them are one argument, and
-half of it is not worth much.
+half of it is not worth much. Then keep section 10: the reverse test is the
+argument of the last block.
 
 If somebody finishes early: flag 1% and 5% instead of 2%, and report how many
 anomalies are caught and how many genuine accounts are flagged in each case.
@@ -1133,10 +1368,10 @@ anomalies are caught and how many genuine accounts are flagged in each case.
 # What to take away
 
 - k-means always stops, not always at the best: **374.1** against **1,390.4**
-- A core inside a ring defeats k-means and Ward; DBSCAN scores **0.941**
-- The silhouette measures compactness: it preferred the wrong answer
-- **37 of 40** disguised accounts caught by reconstruction error, invisible
-  on a 2-D picture of all eight columns
+- Core inside a ring: k-means and Ward fail, DBSCAN **0.941**, the
+  silhouette prefers the wrong split
+- **37 of 40** caught by reconstruction error, invisible on a 2-D picture
+- Isolation Forest: **0 of 40**; each detector finds its own kind of odd
 
 ::: notes
 The number to carry out of the room is the last one: 37 of 40 accounts caught
@@ -1152,7 +1387,8 @@ finds no failure; 0.885 to 1.000 from 200 splits of the same data; 0.613 to
 
 The habit to keep: before trusting an unlabelled result, ask what the measure
 in front of you is able to see. A silhouette cannot see a wrong idea of what a
-group is, and a 2-D picture cannot see what the discarded dimensions held.
+group is, a 2-D picture cannot see what the discarded dimensions held, and an
+anomaly detector cannot see a kind of odd it was not built around.
 Handout summary.
 :::
 

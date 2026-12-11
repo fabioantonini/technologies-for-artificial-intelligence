@@ -136,4 +136,28 @@ measuring. → § 5.4
 **Far from the middle, far from the pattern.** Why a two-dimensional picture can hide
 anomalies that reconstruction error finds. → § 5.4
 
+**An idea of odd.** What a detector counts as an anomaly: a record the pattern cannot
+rebuild, one easy to cut away, one in a thin spot beside a crowd. A detector finds
+only the records its idea describes. → § 5.5
+
+**Isolation Forest.** Random cuts, a column and a value at random, until a record is
+alone; averaged over many random trees, fewer cuts means odder. It finds records at
+the edge of the data. → § 5.5
+
+**Local outlier factor (LOF).** How crowded a record's neighbourhood is, against how
+crowded its nearest neighbours' neighbourhoods are: about 1 inside a crowd, well
+above 1 in a thin spot beside one. → § 5.6
+
+**The reverse test.** Planting a second kind of odd record, built to suit a different
+detector, to see whether each detector's success was its idea of odd fitting the
+data. → § 5.7
+
+**Extreme but consistent.** A record far out on several columns that still keeps
+their usual relationship: invisible to reconstruction error, obvious to Isolation
+Forest. → § 5.7
+
+**Budget of alarms.** How many records the team can afford to check; fix it first,
+then judge a detector by the share of its alarms that are real, never by
+accuracy. → § 5.8
+
 **Choosing a method.** Which of today's tools fits which task. → § 6

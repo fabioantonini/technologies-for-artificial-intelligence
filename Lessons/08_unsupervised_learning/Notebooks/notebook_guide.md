@@ -118,13 +118,28 @@ planted anomalies.
 7. **2-D pictures**: on PCA's first two components the anomalies sit **1.30** from
    the middle against **2.20** for genuine accounts; t-SNE shows the same
    (`pca_tsne_anomalies.png`).
+8. **Isolation Forest**, odd as easy to cut away: by hand, the account far along
+   the band needs **5.5** random cuts on average, the one in the middle **19.2**
+   (`isolation_cuts.png`). With the same 40 alarms it catches **0 of 40**, in six
+   forests out of six, flagging genuine accounts at **5.61** from the middle
+   against 2.62; the first anomaly is alarm **167**.
+9. **Local outlier factor (LOF)**, odd as a thin spot beside a crowd: **34 of 40**,
+   all among reconstruction error's 37.
+10. **The reverse test**: 20 resellers, extreme but consistent, added; with 60 alarms
+    reconstruction error catches **38** takeovers and **0** resellers, Isolation
+    Forest **0** and **19**, LOF 36 and 0 (`two_kinds_of_odd.png`); the split holds
+    over eight batches.
+11. **A budget of alarms**: flagging nobody scores **0.980** accuracy and catches
+    nothing; hits within 40 alarms are 0.925, 0.850 and 0.
 
 **The two-minute version.** PCA finds the directions along which the data spreads
 most; three of them describe Aurora's eight columns. An account that every one of
 its columns calls ordinary can still break how the columns move together, and the
 kept components then rebuild it badly: that catches 37 of 40. Squashed into a 2-D
 picture, the same accounts sit near the middle, so looking for points at the edge
-finds the wrong ones.
+finds the wrong ones. Isolation Forest, which calls odd what is easy to cut away,
+catches none of them and finds extreme-but-consistent resellers instead: every
+detector carries an idea of odd, and finds only that.
 
 ---
 
@@ -135,7 +150,7 @@ finds the wrong ones.
 **What it is for.** Each step of the lesson on its own, as a question to answer
 before running the cell: a few points where a pencil can follow it, or the lesson's
 own data where the slides' numbers come from. In class, atoms 1-7 can replace
-notebook 1, atoms 8-12 notebook 2, and atoms 13-16 notebook 3, in the same time.
+notebook 1, atoms 8-12 notebook 2, and atoms 13-19 notebook 3, in the same time.
 The whole notebook runs in a few seconds.
 
 | # | Atom | Lesson source |
@@ -156,3 +171,6 @@ The whole notebook runs in a few seconds.
 | 14 | The scree, 93.5% in three; the first component mixes four columns | *How many components* |
 | 15 | Reconstruction by hand equals `inverse_transform`; 37 of 40 | *Rebuild each account from its shadow*; *37 of 40* |
 | 16 | Precision and recall at 1%, 2%, 5%; the edge of the 2-D picture catches 0 | *37 of 40*; *Why not just plot it and look?* |
+| 17 | Random cuts on 1, 2, 3, 4, 5, 20: the first cut isolates 20 in 79% of runs, 1.22 cuts against 3.91 for 3 | *Each detector has its own idea of odd*; *Isolation Forest: cut at random* |
+| 18 | Isolation Forest 0 of 40, its alarms at 5.61 from the middle; LOF 34 of 40 | *Isolation Forest on the 2,000 accounts*; *LOF* |
+| 19 | The reverse test: reconstruction error 38 and 0, Isolation Forest 0 and 19 | *The reverse test*; *Each detector catches its own kind* |
