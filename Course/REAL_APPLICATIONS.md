@@ -151,7 +151,11 @@ principal components of a set of face images (Turk & Pentland, 1991).
 that are isolated after few splits, because unusual points are easy to separate
 from the rest (Liu et al., 2008). It is in scikit-learn as `IsolationForest` and
 is a common first tool for fraud, intrusion and equipment monitoring, where
-labelled anomalies are rare or absent — the situation lesson 8 starts from.
+labelled anomalies are rare or absent. Lesson 8 runs it beside two other
+detectors and shows the catch: it finds what is easy to isolate, and on the
+lesson's accounts that was the resellers, not the account takeovers it was
+meant to find. Which detector to deploy depends on what kind of odd you are
+looking for.
 
 **Why this family.** Labels are expensive and often do not exist. These methods
 find structure, compress it and flag what does not fit, with nobody marking the
