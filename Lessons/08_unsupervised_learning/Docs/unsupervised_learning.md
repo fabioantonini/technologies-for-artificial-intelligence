@@ -126,6 +126,10 @@ scikit-learn reports the same number as `inertia_`. The letter $J$ is the
 course's symbol for the quantity a method makes small (lessons 3 and 4); here
 there is no $y$ in it, only the data and the centres.
 
+The two moves are older than most of this course. Stuart Lloyd devised them at
+Bell Labs in 1957, to compress signals, and published them only in 1982; the
+name "k-means" is James MacQueen's, from 1967.
+
 ### 2.3 Six customers, by hand
 
 Six customers, with spend in hundreds of euros a year and visits per month, so
@@ -285,7 +289,9 @@ not, which is why the silhouette is easier to act on.*
 
 Both point to 4, the number of segments the data was built with. They agree
 because the data really is four round, well separated clouds; section 3.7
-shows a case where the silhouette alone points the wrong way.
+shows a case where the silhouette alone points the wrong way. The silhouette
+is Peter Rousseeuw's, from 1987, proposed as a way to draw how well each point
+sits in its group.
 
 ### 2.6 Checking against the truth: the adjusted Rand index
 
@@ -316,6 +322,9 @@ is synthetic.
 a reliable way to find groups. The reasoning is sound as far as it goes: on a
 few round clouds of similar spread, k-means is fast and close to the best
 possible. What fails is the assumption under it, and section 3 is about that.
+
+William Rand proposed the pair-counting index in 1971; Lawrence Hubert and
+Phipps Arabie added the correction for chance in 1985.
 
 ---
 
@@ -399,7 +408,9 @@ side. Both draw two compact halves and neither separates core from ring.*
 
 Other linkages exist: merging by the closest pair of points, or by the
 farthest, or by the average distance. On this data none of them separates the
-bots either; the advanced lesson compares all four.
+bots either; the advanced lesson compares all four. Ward's rule is named after
+Joe Ward, a statistician working for the US Air Force, who published it in
+1963.
 
 ### 3.4 DBSCAN: crowded places, not centres
 
@@ -431,6 +442,9 @@ noise. One group, plus four noise points.
 *Core, border and noise, drawn. The three shaded discs are one of each kind.
 Look at the rust disc: its noise point is only a little farther than 0.9 from
 the group, but no core point is within its reach, so it joins nobody.*
+
+Martin Ester, Hans-Peter Kriegel, Jörg Sander and Xiaowei Xu published DBSCAN
+in 1996, in Munich; it is still among the most cited clustering papers.
 
 ### 3.5 Choosing `eps`
 
@@ -586,6 +600,10 @@ The total variance of the two columns is $1 + 1 = 2$, and the two components
 split it as $1.859 + 0.141$. So the first component alone carries
 $1.859 / 2 = 92.97\%$ of the variance: one number per account, its shadow on
 the diagonal, describes both columns almost completely.
+
+The idea is more than a century old: Karl Pearson described the line of
+closest fit to a cloud of points in 1901, and Harold Hotelling gave principal
+components their name in 1933.
 
 ### 4.3 Any number of columns: the eigenvectors of the covariance matrix
 

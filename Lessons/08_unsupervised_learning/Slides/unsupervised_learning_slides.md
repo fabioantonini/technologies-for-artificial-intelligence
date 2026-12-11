@@ -51,9 +51,10 @@ rule that made the labels.
 
 Link forward. Today there is no accuracy to fall back on, because there is no
 target. The duty to check a result does not disappear; it changes shape, and
-the lesson returns to it three times: the check against a truth only synthetic
-data has (slide 20), the silhouette that prefers a wrong answer (slide 35), and
-the 2-D picture that points at the wrong accounts (slide 50).
+the lesson returns to it four times: the check against a truth only synthetic
+data has (slide 20), the silhouette that prefers a wrong answer (slide 35), the
+2-D picture that points at the wrong accounts (slide 51), and the detector that
+catches none of the fraud (slide 55).
 :::
 
 # No target at all
@@ -86,7 +87,7 @@ Handout section 1.
   density-based spatial clustering of applications with noise (DBSCAN)**,
   notebook 2
 - **Catch fraud** in 8 columns where every value looks ordinary: **PCA**,
-  notebook 3
+  then two other detectors, notebook 3
 
 ::: notes
 Aurora is a fictional online retailer, and the three problems are three
@@ -149,7 +150,8 @@ Handout section 2, the opening figure.
 - Every customer goes to the **nearest** centre
 - **k-means** finds $k$ centres that keep customers close to their own
 - $k$, the number of groups, is **your choice**
-- "Nearest" is straight-line distance: **standardise** first (lesson 2)
+- "Nearest" is straight-line distance: **standardise** first, each column
+  as (value − its mean) / its standard deviation (lesson 2)
 
 ::: notes
 State the idea in words before any symbol. If customers really fall into a few
@@ -184,6 +186,10 @@ In code the full call notebook 1 uses is KMeans(n_clusters=4, n_init=10). The
 parameter n_init comes back on slide 15: it is the number of different starts
 scikit-learn tries. labels_ holds one group number per customer, and
 cluster_centers_ the coordinates of the centres.
+
+Historical note: Stuart Lloyd devised these two moves at Bell Labs in 1957,
+to compress signals, and published them only in 1982; the name "k-means" is
+James MacQueen's, from 1967.
 
 Handout section 2.2.
 :::
@@ -385,6 +391,9 @@ Dividing by the larger of the two keeps s between -1 and 1 whatever the units.
 The silhouette of a whole grouping is the average over all points, and in code
 it is silhouette_score(X, labels). Customer B: 0.859.
 
+Historical note: Peter Rousseeuw proposed the silhouette in 1987, as a way to
+draw how well each point sits in its group.
+
 Handout section 2.5.
 :::
 
@@ -401,8 +410,8 @@ after. Right, the mean silhouette: highest at the same k = 4, with 0.690.
 Point out why the silhouette is easier to act on: reading a bend takes
 judgement, and two people can disagree about where it is; reading a maximum
 does not. Both agree here because the data really is four round, well
-separated clouds. Slide 35 shows a case where the silhouette points the wrong
-way.
+separated clouds. We come back to the silhouette in the second half, on data
+where it is not so easy.
 
 Handout section 2.5.
 :::
@@ -428,6 +437,9 @@ even score below 0.
 Then the distinction to carry through the lesson. The silhouette is internal:
 it needs only the data and the grouping, so Aurora could compute it. The ARI is
 external: it needs the truth, which Aurora does not have.
+
+Historical note: William Rand proposed the pair-counting index in 1971;
+Lawrence Hubert and Phipps Arabie added the correction for chance in 1985.
 
 Handout section 2.6.
 :::
@@ -503,10 +515,9 @@ section 3.1.
 # Why k-means must fail here
 
 - With $k = 2$, the points equally far from the two centres form a
-  **straight line**
-- So k-means' two groups are always the two sides of a straight line
+  **straight line**: the two groups are its two sides
 - No straight line separates a core from the ring around it
-- Result: ARI **−0.046**, no better than chance
+- Notebook 2, 1,500 sessions: ARI **−0.046**, like a random grouping
 - Not bad luck with the start: more starts cannot fix it
 
 ::: notes
@@ -554,6 +565,9 @@ nearest. Ward is what AgglomerativeClustering uses unless told otherwise
 
 The height of a join in the tree is the cost of that merge; for two single
 points it is simply their distance.
+
+Historical note: Joe Ward, a statistician working for the US Air Force,
+published the merge-by-least-added-variance rule in 1963.
 
 Handout section 3.3.
 :::
@@ -617,12 +631,12 @@ a crowded place?"
 
 # DBSCAN: is this point in a crowded place?
 
-- Look at the disc of radius `eps` around each point
-- **Core** point: at least `min_samples` points in its disc, **itself included**
-- **Border** point: not core, but inside a core point's disc; it joins that group
-- **Noise**: neither; it belongs to no group (label $-1$)
-- A group is a chain of core points plus their border points: **no centres,
-  no $k$**
+- **Core** point: at least `min_samples` points in its disc of radius
+  `eps`, **itself included**
+- **Border** point: not core, but inside a core point's disc: joins its group
+- **Noise**: neither; in no group
+- A group: chained core points plus their border points; **no centres, no $k$**
+- In code: `DBSCAN(eps=0.30, min_samples=10)`; noise is −1 in `labels_`
 
 ::: notes
 DBSCAN stands for density-based spatial clustering of applications with noise.
@@ -635,8 +649,14 @@ centre or a shape: a group can be a ring, a band, or any connected crowded
 region, which is exactly what the sessions need. DBSCAN does not ask for k
 either: the number of groups is however many chains there turn out to be.
 
-In code: DBSCAN(eps=0.30, min_samples=10), with the noise labelled -1 in
-labels_. Handout section 3.4.
+The In code line carries the values notebook 2 uses on the sessions; the next
+slide draws the three kinds on twelve points with smaller settings.
+
+Historical note: Martin Ester, Hans-Peter Kriegel, Jörg Sander and Xiaowei Xu
+published DBSCAN in 1996, in Munich; it is still among the most cited
+clustering papers.
+
+Handout section 3.4.
 :::
 
 # Core, border and noise, drawn
@@ -715,8 +735,8 @@ ARI 0.941, from notebook 2. All 180 bots form one group. 1,303 of the 1,320
 humans form the other. 4 humans are placed with the bots, and 13 sessions, the
 black points, are noise.
 
-Compare with slide 27, where k-means and Ward scored below zero on the same
-data. The difference is not tuning: it is a different definition of what a
+Compare with slide 24, where k-means scored −0.046 on the same data, and
+the optional slide 27, where Ward scored −0.062. The difference is not tuning: it is a different definition of what a
 group is, crowded and connected rather than compact. Handout section 3.6.
 :::
 
@@ -868,7 +888,10 @@ shadows are most spread out. A direction where all shadows land in the same
 place would say nothing about anyone.
 
 Standardised means mean 0 and standard deviation 1 per column, so the variance
-of each column on its own is 1. The next slide shows the shadows on two
+of each column on its own is 1.
+
+Historical note: Karl Pearson described the line of closest fit in 1901;
+Harold Hotelling gave principal components their name in 1933. The next slide shows the shadows on two
 directions, and their spread for every direction.
 
 Handout section 4.2.
@@ -914,14 +937,15 @@ describes both columns almost completely. Handout section 4.2.
 
 # Any number of columns: stated, not derived
 
-- 8 columns: no angle to sweep
 - **The components are the eigenvectors of the covariance matrix**
+  (the 8 × 8 table of covariances between every pair of columns)
 - Each **eigenvalue**: the variance of the shadows along it
 - Two columns: $1 + r$ and $1 - r$, on the diagonals, as swept
 - In code: `PCA().fit(X)`, shares in `explained_variance_ratio_`
 
 ::: notes
-State it, do not derive it: the derivation is in the advanced lesson. What
+With 8 columns there is no single angle to sweep, so the result is stated, not
+derived: the derivation is in the advanced lesson. What
 matters is the meaning: sorted by eigenvalue, largest first, the eigenvectors
 are the first, second, third component, each at right angles to the ones
 before, and each eigenvalue says how much of the spread its component carries.
@@ -1076,14 +1100,40 @@ same point about a single train/test split, and it holds with no target at all.
 Handout section 5.3.
 :::
 
+# t-SNE: for looking, not for measuring
+
+- **t-SNE** (t-distributed stochastic neighbour embedding): made for pictures
+- In 2-D, **close neighbours stay close**
+- Large distances are not kept: gaps **mean little**
+- No `transform`: a new account means running it all again
+- In code: `TSNE(n_components=2)`
+
+::: notes
+Before trying the natural move, drawing the eight columns in two dimensions,
+meet the second tool people use for such pictures.
+
+t-SNE is often more striking than PCA at making separate groups visible,
+because that is what it is built for. The price is in the third and fourth
+bullets. Two groups drawn far apart in a t-SNE picture are not necessarily more
+different than two drawn close together. And PCA's transform can place a new
+account into an existing picture, while t-SNE has to be run again on everything.
+
+The next slide puts both pictures, PCA's and t-SNE's, to the test on the fraud
+data. Use t-SNE to look at data, never as the measurement. How t-SNE works inside is outside
+this course; the further reading of the handout points to the original paper,
+by Laurens van der Maaten and Geoffrey Hinton, 2008.
+
+Handout section 5.4.
+:::
+
 # Why not just plot it and look?
 
 ![](pca_tsne_anomalies.png)
 
 ::: notes
 The natural move: squash the eight columns into two and look for the anomalies
-at the edge of the picture. Left, PCA's first two components. Right, t-SNE,
-defined on the next slide. Anomalies in red.
+at the edge of the picture. Left, PCA's first two components. Right, t-SNE, from
+the previous slide. Anomalies in red.
 
 Ask the room to find red points at the edges. There are hardly any. On the PCA
 picture the anomalies sit, on average, 1.30 from the middle, against 2.20 for
@@ -1096,28 +1146,6 @@ partly cancel and its shadow lands near the middle. What gives it away is how
 badly three components rebuild it, and a 2-D picture has thrown that away.
 
 This is the predictable mistake the exercise builds on. Handout section 5.4.
-:::
-
-# t-SNE: for looking, not for measuring
-
-- **t-SNE** (t-distributed stochastic neighbour embedding): made for pictures
-- In 2-D, **close neighbours stay close**
-- Large distances are not kept: gaps **mean little**
-- No `transform`: a new account means running it all again
-- In code: `TSNE(n_components=2)`
-
-::: notes
-t-SNE is often more striking than PCA at making separate groups visible,
-because that is what it is built for. The price is in the third and fourth
-bullets. Two groups drawn far apart in a t-SNE picture are not necessarily more
-different than two drawn close together. And PCA's transform can place a new
-account into an existing picture, while t-SNE has to be run again on everything.
-
-On the fraud data it shares PCA's blind spot, as the previous slide showed. Use
-it to look at data, never as the measurement. How t-SNE works inside is outside
-this course; the further reading of the handout points to the original paper.
-
-Handout section 5.4.
 :::
 
 # Each detector has its own idea of odd
