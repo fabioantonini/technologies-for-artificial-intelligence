@@ -35,7 +35,7 @@ notebooks:
 | [3](Lessons/03_regression) | **365**: `Ridge(alpha=0.01)` brings the largest coefficient down from about 3.1 billion |
 | [4](Lessons/04_classification_and_metrics) | **96.20%** accuracy from a model that finds none of the 76 failures |
 | [5](Lessons/05_experimental_methodology) | **0.885 to 1.000**: 200 legitimate splits of the same data, one reporting a perfect classifier |
-| [6](Lessons/06_knn_naive_bayes_svm) | **0.613 to 0.947**: a linear model stuck at the baseline where a kernel reaches the noise ceiling |
+| [6](Lessons/06_knn_naive_bayes_svm) | **0.613 to 0.947**: a linear model stuck at the baseline where a kernel comes within 0.012 of the noise ceiling, 0.959 |
 | [7](Lessons/07_trees_and_ensembles) | **54%** of a random forest's importance landed on 20 columns of pure noise |
 | [8](Lessons/08_unsupervised_learning) | **37 of 40** disguised accounts caught by reconstruction error, invisible on any 2-D picture |
 | [9](Lessons/09_neural_networks) | **39 against 2.8**: what one hidden layer is worth on two problems |

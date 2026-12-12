@@ -134,7 +134,7 @@ vector machine (SVM), the margin, slack and the parameter C; the kernel trick an
 the radial basis function (RBF) kernel; how to choose between the families.
 
 **Take home:** **0.613 to 0.947** — a linear model stuck exactly at the baseline where
-a kernel reaches the noise ceiling. Choosing the family beats tuning the wrong one.
+a kernel comes within about a point of the noise ceiling. Choosing the family beats tuning the wrong one.
 
 ### Lesson 7 — Trees and ensembles
 
