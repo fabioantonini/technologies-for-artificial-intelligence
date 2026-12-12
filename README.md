@@ -19,6 +19,36 @@ Ten lessons of three hours, one a week. The dates are in
 
 ---
 
+## If you are not enrolled
+
+Everything here is open: ten lessons, each with a handout carrying the full
+derivations, slides, runnable notebooks on synthetic data with a known truth, a
+self-check quiz and an exercise. No large language models, no API keys, no GPU.
+
+Each lesson is built around **one number that surprised someone**, measured in its
+notebooks:
+
+| Lesson | The number |
+|---|---|
+| [1](Lessons/01_introduction_and_workflow) | **77%** accuracy on coin-flip labels, from leakage alone |
+| [2](Lessons/02_data_exploration_and_preparation) | **94 of 128** imputed rows borrowed a value from the test set |
+| [3](Lessons/03_regression) | **365**: `Ridge(alpha=0.01)` brings the largest coefficient down from about 3.1 billion |
+| [4](Lessons/04_classification_and_metrics) | **96.20%** accuracy from a model that finds none of the 76 failures |
+| [5](Lessons/05_experimental_methodology) | **0.885 to 1.000**: 200 legitimate splits of the same data, one reporting a perfect classifier |
+| [6](Lessons/06_knn_naive_bayes_svm) | **0.613 to 0.947**: a linear model stuck at the baseline where a kernel reaches the noise ceiling |
+| [7](Lessons/07_trees_and_ensembles) | **54%** of a random forest's importance landed on 20 columns of pure noise |
+| [8](Lessons/08_unsupervised_learning) | **37 of 40** disguised accounts caught by reconstruction error, invisible on any 2-D picture |
+| [9](Lessons/09_neural_networks) | **39 against 2.8**: what one hidden layer is worth on two problems |
+| [10](Lessons/10_convolutional_networks) | **0.857 to 0.462**: a dense network when the defect moves; a convolutional one goes 0.980 to 0.985 |
+
+Three ways in, short to long:
+[where these models are used today](Course/REAL_APPLICATIONS.md) (20 minutes),
+[the course in one document](Course/COURSE_TAKEAWAYS.md) (40 minutes), or
+[run it yourself](Course/Setup/Docker_Quickstart.md) (15 minutes of setup, then any
+lesson's `Notebooks/`).
+
+---
+
 ## Students start here
 
 1. [**Prerequisites**](Course/PREREQUISITES.md) — what you need to know before Lesson 1
@@ -29,7 +59,7 @@ Ten lessons of three hours, one a week. The dates are in
 6. [**Bibliography**](Course/BIBLIOGRAPHY.md) — optional books that explain the same material in another voice
 7. [**A note on λ and `alpha`**](Course/regularisation_notation_note.md) — a correction to lessons 3, 4 and 6: scikit-learn's `alpha` is not the λ of the formulas. Two minutes; nothing you have to redo
 
-New material appears on the day of each lesson. Run `git pull` to get it.
+All ten lessons are published. Corrections arrive through `git pull`.
 
 **No API keys, no paid accounts, no GPU.** Every notebook in this course runs offline
 on a laptop CPU.
