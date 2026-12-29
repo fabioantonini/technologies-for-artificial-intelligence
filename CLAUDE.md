@@ -623,6 +623,17 @@ pinned, so a rebuild reproduces the published environment package for package.
   lesson's `Figures/`. No screenshots, no images of unknown origin. This keeps figures
   reproducible and slides consistent with the labs.
 - Setup cell opens with a commented `pip install` line carrying pinned versions.
+- **A comment saying *why* before every statement a student would stop at**, in the
+  lesson notebooks and in `atoms.ipynb`: which rows a step is fitted on, what a
+  parameter does, what a printed number is compared with, why a shape or a sign is
+  what it is. Say why, not what the code literally does; one line, two at most; none
+  on plotting code. Students read the notebooks alone, and a step like a scaler fitted
+  on the training rows only, or `[:, 1]` after `predict_proba`, is not obvious from
+  the code. Done for every lesson by 29 December 2026 (`86dd268` on 14 December,
+  lesson 8 after it); a rule since that day. Adding comments to an existing notebook
+  is a comment-only change: re-run it in the container and check its outputs
+  identical to the last commit. `verify_lesson.check_code_comments` fails a code cell
+  of ten lines or more, figure cells aside, that carries no comment at all.
 - **Commit the notebooks with their outputs.** Two reasons: the handout and the
   slides quote numbers that come from these cells, so the committed output is what
   makes those claims checkable; and a student browsing the repository on GitHub sees

@@ -1315,6 +1315,41 @@ def check_no_calendar_dates(lesson: Path, report: Report) -> None:
                                      "Course/SCHEDULE.md")
 
 
+# ------------------------------------------------------------ code comments
+
+#: A code cell this long, with no comment in it, is one a student reading alone
+#: has to decode line by line. Ten non-blank lines is where the course stood on
+#: 29 December 2026: 13 cells at or over it, figure cells aside, in lessons 5, 8
+#: and 10, each one a real gap, all of them commented that day.
+_COMMENT_FREE_LIMIT = 10
+#: A comment is ``#`` followed by a space or the end of the line, so a colour
+#: string such as ``"#1F4E79"`` is not mistaken for one.
+_COMMENT = re.compile(r"#(\s|$)")
+
+
+def check_code_comments(lesson: Path, report: Report) -> None:
+    """Long code cells carry at least one comment saying why.
+
+    Since 29 December 2026 every statement a student would stop at gets a
+    one-line comment saying why it is there (CLAUDE.md, "Notebooks"). Whether
+    a given statement needed one is judgement, which no check can make; what it
+    can see is a long cell with none at all, which is how the rule is forgotten.
+    Figure cells are exempt, because the rule asks for no comments on plotting.
+    """
+    for path in shipped(sorted((lesson / "Notebooks").glob("*.ipynb"))):
+        cells = json.loads(path.read_text(encoding="utf8")).get("cells", [])
+        for index, cell in enumerate(cells):
+            if cell.get("cell_type") != "code":
+                continue
+            source = "".join(cell.get("source", []))
+            if "savefig(" in source or "plt.show(" in source:
+                continue
+            lines = [line for line in source.splitlines() if line.strip()]
+            if len(lines) >= _COMMENT_FREE_LIMIT and not any(_COMMENT.search(l) for l in lines):
+                report.fail("comments", f"{path.name}, cell {index}: {len(lines)} lines of "
+                                        "code and not one comment saying why")
+
+
 def verify(lesson: Path, run: bool) -> Report:
     report = Report()
     check_notebooks(lesson, report, run)
@@ -1331,6 +1366,7 @@ def verify(lesson: Path, run: bool) -> Report:
     check_cross_references(lesson, report)
     check_quoted_numbers(lesson, report)
     check_no_calendar_dates(lesson, report)
+    check_code_comments(lesson, report)
     return report
 
 

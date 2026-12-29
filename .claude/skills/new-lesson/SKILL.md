@@ -129,6 +129,14 @@ Ends when: every notebook is executed with its outputs saved, every figure is in
    notes), in the plan row, at the opening of the commentary's notebook sections,
    and in a "The atoms" section of `notebook_guide.md`.
 
+6. **Comment the code: why, before every statement a student would stop at**, in
+   the notebooks and the atoms alike. Which rows a step is fitted on, what a
+   parameter does, what a printed number is compared with; one line, none on
+   plotting code. Write them with the cells, not afterwards: a comment written
+   later about code that already ran is a claim nobody re-checks, and each one is
+   read beside the output it explains. `verify_lesson.py` names the long code
+   cells that carry no comment at all.
+
 ---
 
 ## Phase B — the handout
